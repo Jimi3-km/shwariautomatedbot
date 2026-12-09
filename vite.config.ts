@@ -41,6 +41,11 @@ export default defineConfig(() => {
           },
         },
       },
+      // Use esbuild for faster, smaller builds (instead of terser)
+      target: 'es2022',
+      minify: 'esbuild',
+      // Warn if a chunk exceeds 500KB (helps catch bundles that may cause lag)
+      chunkSizeWarningLimit: 500 * 1024,
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

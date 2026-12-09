@@ -74,6 +74,10 @@ function arrivedForPasswordReset(): boolean {
 
 export default function App() {
   const [status, setStatus] = useState<Status>('booting');
+  // Simple mount‑time logger – helps spot long‑init periods that could feel like lag.
+  useEffect(() => {
+    console.log('🚀 App mounted', performance.now());
+  }, []);
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [inviteNote, setInviteNote] = useState<{ tone: 'info' | 'error'; text: string } | null>(null);
