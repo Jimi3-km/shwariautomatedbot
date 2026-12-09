@@ -681,6 +681,22 @@ export const getServices = (activeOnly = false) =>
 export const createService = (body: ServiceInput) =>
   request<Service>('/services', { method: 'POST', body });
 
+/** Insert a new order row – used for public bookings. */
+export const createBooking = (body: {
+  service_id: string;
+  logo_url?: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  appointment_date: string;
+  status?: 'pending' | 'confirmed' | 'cancelled';
+  notes?: string;
+}) =>
+  request<{ order: { id: string; created_at: string; status: string } }>(
+    '/orders',
+    { method: 'POST', body }
+  );
+
 export const updateService = (id: string, body: ServiceInput) =>
   request<Service>(`/services/${id}`, { method: 'PUT', body });
 
