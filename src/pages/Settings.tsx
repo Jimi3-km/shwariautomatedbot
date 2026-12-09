@@ -42,6 +42,7 @@ const TABS = [
   { id: 'notifications', label: 'Notifications' },
   { id: 'team', label: 'Team' },
   { id: 'account', label: 'Account' },
+  { id: 'booking', label: 'Booking' },
 ];
 
 export function Settings() {
@@ -75,7 +76,11 @@ export function Settings() {
           ) : tab === 'account' ? (
             <AccountSection />
           ) : (
-            <BusinessForm business={state.data.business} tab={tab} isAdmin={isAdmin} onSaved={state.reload} />
+            tab === 'booking' ? (
+              <BookingSettings />
+            ) : (
+              <BusinessForm business={state.data.business} tab={tab} isAdmin={isAdmin} onSaved={state.reload} />
+            )
           )}
         </div>
       </div>
@@ -289,6 +294,40 @@ function AccountSection() {
           Send password reset link
         </Button>
         <Button variant="subtle" icon={<LogOut size={13} />} onClick={signOut}>Sign out</Button>
+      </div>
+    </Card>
+  );
+}
+
+function BookingSettings() {
+  const { isAdmin } = useSession();
+  const [link, setLink] = useState(window.location.origin + '/booking');
+  const [copied, setCopied] = useState(false);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      // fallback for older browsers
+      const textarea = document.createElement('textarea');
+      textarea.value = link;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopied(true);
+    }
+  };
+
+  return (
+    <Card>
+      <div className="section-label" style={{ marginBottom: 11 }}>Booking page link</div>
+      <div style={{ display: 'grid', gap: 4, fontSize: 13 }}>
+        <Row label="Shareable link" value={link} />
+        <Button variant="outline" onClick={copyLink} disabled={copied}>
+          {copied ? 'Copied!' : 'Copy link'}
+        </Button>
       </div>
     </Card>
   );
