@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { serviceClient } from '../server/supabase';
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -8,6 +9,9 @@ type BeforeInstallPromptEvent = Event & {
  * Hook that handles PWA install UI for:
  *   • Android – native beforeinstallprompt bubble
  *   • iOS     – Share‑sheet “Add to Home Screen” entry
+ *
+ * Also exports a helper to upload a logo file to the Supabase "logos" bucket
+ * and return its public URL.
  */
 export function usePwaInstall() {
   /* ---------- Android state ---------- */
@@ -97,4 +101,21 @@ export function usePwaInstall() {
     /* Unified */
     showInstallUI,
   };
+}
+
+/** Upload a file to the Supabase "logos" bucket and return its public URL. */
+export async function uploadLogoToSupabase(file: File): Promise<string | null> {
+  const filePath = `logos/${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+  const { error: upErr } = await serviceClient
+    .storage
+    .from('logos')
+    .upload(filePath, file, { upsert: true });
+
+  if (upErr) {
+    console.error('Supabase upload error:', upErr);
+    return null;
+  }
+
+  const { data } = serviceClient.storage.from('logos').getPublicUrl(filePath);
+  return data.publicUrl;
 }

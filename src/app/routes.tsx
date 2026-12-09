@@ -29,6 +29,7 @@ const NotFound = lazyPage(() => import('../pages/NotFound'), 'NotFound');
 const Platform = lazyPage(() => import('../pages/Platform'), 'Platform');
 const Invoices = lazyPage(() => import('../pages/Invoices'), 'Invoices');
 const Booking = lazyPage(() => import('../pages/Booking'), 'Booking');
+const BookingWebsite = lazyPage(() => import('../pages/BookingWebsite'), 'BookingWebsite');
 
 const RELOAD_KEY = 'shwari-chunk-reload';
 
@@ -121,6 +122,7 @@ export const router = createBrowserRouter([
       { path: 'orders', element: page(<Orders />) },
       { path: 'appointments', element: page(<Appointments />) },
       { path: 'booking', element: page(<Booking />) },
+      { path: 'booking-website', element: page(<BookingWebsite />) },
       { path: 'support', element: page(<Tickets />) },
       { path: 'payments', element: page(<Payments />) },
       { path: 'analytics', element: page(<Analytics />) },

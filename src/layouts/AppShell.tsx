@@ -74,6 +74,7 @@ const NAV_GROUPS: NavGroup[] = [
   { id: 'growth', label: 'Growth', items: [
     { to: '/marketing', label: 'Marketing', icon: Megaphone, badge: 'marketing' },
     { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+    { to: '/booking-website', label: 'Booking website', icon: CalendarDays },
   ] },
   { id: 'ai', label: 'AI team', items: [
     { to: '/agents', label: 'Agents', icon: Bot },
@@ -83,6 +84,7 @@ const NAV_GROUPS: NavGroup[] = [
   { id: 'setup', label: 'Setup', items: [
     { to: '/integrations', label: 'Integrations', icon: Plug },
     { to: '/settings', label: 'Settings', icon: SettingsIcon },
+    { to: '/booking', label: 'Booking', icon: CalendarDays, adminOnly: true }
   ] },
   { id: 'platform', label: 'Platform', items: [
     { to: '/platform', label: 'All businesses', icon: Building2, badge: 'platform', platformOnly: true },
