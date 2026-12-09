@@ -55,6 +55,7 @@ function clearInvite(): void {
 captureInvite();
 import type { Me } from './types';
 import { legalRoute } from './pages/legalRoute';
+import { PwaInstallButton } from './components/PwaInstallButton';
 
 type Status = 'booting' | 'signed-out' | 'recovery' | 'onboarding' | 'ready' | 'error';
 
@@ -294,6 +295,7 @@ export default function App() {
           <button type="button" className="btn btn-sm btn-subtle" onClick={() => setInviteNote(null)}>Dismiss</button>
         </div>
       )}
+      <PwaInstallButton />
       <Suspense fallback={<Centered><LoadingState label="Loading…" /></Centered>}>
         {content}
       </Suspense>

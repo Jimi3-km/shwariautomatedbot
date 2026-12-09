@@ -1,11 +1,30 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import {VitePWA} from 'vite-plugin-pwa';
 import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), VitePWA({
+      register: true,
+      includeAssets: ['favicon.ico'],
+      manifest: {
+        name: 'Shwari AI Workforce',
+        short_name: 'Shwari',
+        description: 'Multi-tenant AI workforce for WhatsApp, IG, Telegram & WebChat',
+        theme_color: '#14b8a6',
+        background_color: '#ffffff',
+        display: 'standalone',
+        orientation: 'portrait',
+        scope: '/',
+        start_url: '/'
+      },
+      workboxOptions: {
+        skipWaiting: true,
+        clientsClaim: true
+      }
+    })],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
