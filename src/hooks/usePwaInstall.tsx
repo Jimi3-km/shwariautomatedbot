@@ -4,44 +4,97 @@ type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }>;
 };
 
+/**
+ * Hook that handles PWA install UI for:
+ *   • Android – native beforeinstallprompt bubble
+ *   • iOS     – Share‑sheet “Add to Home Screen” entry
+ */
 export function usePwaInstall() {
+  /* ---------- Android state ---------- */
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [showButton, setShowButton] = useState(false);
-  const alreadyPrompted = useRef<boolean>(false);
+  const [showAndroidButton, setShowAndroidButton] = useState(false);
+  const alreadyAndroidPrompted = useRef<boolean>(false);
 
-  // Listen for the beforeinstallprompt event fired by the browser
+  /* ---------- iOS state ---------- */
+  const iOSInstallSupported = typeof window !== 'undefined' && 'serviceWorker' in navigator;
+  const [showiOSButton, setShowiOSButton] = useState(false);
+  const alreadyIOSBannerShown = useRef<boolean>(false);
+
+  /* ---------- Android: listen for beforeinstallprompt ---------- */
   useEffect(() => {
     const handler = (e: Event) => {
       e.preventDefault();
       const beforeEvent = e as BeforeInstallPromptEvent;
       setDeferredPrompt(beforeEvent);
-      setShowButton(true);
+      setShowAndroidButton(true);
     };
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
-  // Optional: auto‑prompt after 30 s if the user hasn’t acted
+  /* ---------- iOS: check if the page looks like a PWA ---------- */
   useEffect(() => {
-    if (!deferredPrompt || alreadyPrompted.current) return;
-    const timer = setTimeout(() => {
-      deferredPrompt.prompt().then((result) => {
-        alreadyPrompted.current = true;
-        setShowButton(false);
-      });
-      setShowButton(false);
-    }, 30_000);
-    return () => clearTimeout(timer);
-  }, [deferredPrompt]);
+    if (!iOSInstallSupported) return;
+    // The VitePWA plugin already generates a valid manifest + SW,
+    // so on iOS the Share sheet will contain “Add to Home Screen”.
+    setShowiOSButton(true);
+  }, [iOSInstallSupported]);
 
-  const install = async () => {
-    if (!deferredPrompt || alreadyPrompted.current) return false;
-    alreadyPrompted.current = true;
+  /* ---------- Android: install ---------- */
+  const installAndroid = async () => {
+    if (!deferredPrompt || alreadyAndroidPrompted.current) return false;
+    alreadyAndroidPrompted.current = true;
     await deferredPrompt.prompt();
     const outcome = await deferredPrompt.userChoice; // { outcome: 'accepted' | 'dismissed' }
-    setShowButton(false);
+    setShowAndroidButton(false);
     return outcome.outcome === 'accepted';
   };
 
-  return { deferredPrompt, showButton, install, alreadyPrompted };
+  /* ---------- iOS: open Share sheet programmatically ---------- */
+  const installiOS = async () => {
+    if (alreadyIOSBannerShown.current) return;
+    alreadyIOSBannerShown.current = true;
+
+    // Try the Share API – on iOS this brings up the system Share sheet,
+    // which always includes “Add to Home Screen” for PWA‑qualified pages.
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Shwari AI Workforce',
+          text: 'Install the Shwari app for WhatsApp/IG/Telegram/WebChat',
+          url: window.location.href,
+        });
+        // After the user dismisses the Share sheet, they can tap “Add to Home Screen”.
+        return true;
+      } catch (_) {
+        // user cancelled – fall through
+      }
+    }
+
+    // Fallback: on iOS we cannot programmatically add to home screen,
+    // but we can set a flag so the UI can show a helpful message.
+    // The real action is for the user to use the Share menu.
+    setShowiOSButton(false);
+    return false;
+  };
+
+  /* ---------- Unified UI flag ---------- */
+  const showInstallUI = showAndroidButton || showiOSButton;
+
+  return {
+    /* Android */
+    deferredPrompt,
+    showAndroidButton,
+    installAndroid,
+    alreadyAndroidPrompted,
+
+    /* iOS */
+    iOSInstallSupported,
+    showiOSButton,
+    installiOS,
+    alreadyIOSBannerShown,
+
+    /* Unified */
+    showInstallUI,
+  };
 }
