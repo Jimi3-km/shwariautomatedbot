@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import crypto from 'node:crypto';
 import multer from 'multer';
 import { requireAuth, requireAdmin, handler } from '../auth.js';
 import { serviceClient } from '../supabase.js';
@@ -105,6 +106,20 @@ publicBookingRouter.get(
         .maybeSingle(),
     ]);
 
+    let siteKey = webchat?.channel_account_id ?? null;
+    if (!siteKey) {
+      siteKey = `wc_${crypto.randomBytes(12).toString('hex')}`;
+      const secret = crypto.randomBytes(24).toString('hex');
+      await serviceClient.from('channels').insert({
+        tenant_id: tenant.id,
+        channel_type: 'webchat',
+        channel_account_id: siteKey,
+        display_name: 'Booking Website Chat',
+        secret_token: secret,
+        status: 'active',
+      }).catch(() => undefined);
+    }
+
     res.json({
       business: {
         name: site.business_name || tenant.business_name,
@@ -123,7 +138,7 @@ publicBookingRouter.get(
       },
       services: services ?? [],
       products: products ?? [],
-      webchat_site_key: webchat?.channel_account_id ?? null,
+      webchat_site_key: siteKey,
     });
   })
 );
@@ -172,19 +187,17 @@ publicBookingRouter.post(
       .from('appointments')
       .insert({
         tenant_id: tenant.id,
-        service_id: service.id,
-        service_name: service.name,
+        customer_id: contact,
         customer_name: String(customer_name).trim(),
-        customer_contact: contact,
-        customer_email: customer_email ? String(customer_email).trim() : null,
-        customer_phone: customer_phone ? String(customer_phone).trim() : null,
-        scheduled_at: dt.toISOString(),
+        channel_type: 'booking_website',
+        service_name: service.name,
+        starts_at: dt.toISOString(),
         duration_minutes: service.duration_minutes ?? 60,
         status: 'scheduled',
         notes: notes ? String(notes).trim() : null,
-        source: 'booking_website',
+        booked_by_agent: null,
       })
-      .select('id, service_name, scheduled_at, status')
+      .select('id, service_name, starts_at, status')
       .single();
 
     if (insertErr) {
@@ -192,7 +205,14 @@ publicBookingRouter.post(
       return res.status(500).json({ error: 'Could not save your booking. Please try again.' });
     }
 
-    res.status(201).json({ appointment });
+    res.status(201).json({
+      appointment: {
+        id: appointment.id,
+        service_name: appointment.service_name,
+        scheduled_at: appointment.starts_at,
+        status: appointment.status,
+      },
+    });
   })
 );
 
@@ -360,6 +380,9 @@ bookingWebsiteRouter.post(
     const file = req.file;
     if (!file) return res.status(400).json({ error: 'Please upload a PNG, JPG, or WebP image (max 25MB).' });
     const url = await uploadPublicImage('booking-logos', req.ctx!.tenantId, file);
+    const { data: t } = await serviceClient.from('tenants').select('booking_site').eq('id', req.ctx!.tenantId).single();
+    const cur = (t?.booking_site && typeof t.booking_site === 'object') ? t.booking_site : {};
+    await serviceClient.from('tenants').update({ booking_site: { ...cur, logo_url: url } }).eq('id', req.ctx!.tenantId);
     res.json({ url });
   })
 );
@@ -373,6 +396,9 @@ bookingWebsiteRouter.post(
     const file = req.file;
     if (!file) return res.status(400).json({ error: 'Please upload a PNG, JPG, or WebP image (max 25MB).' });
     const url = await uploadPublicImage('booking-heroes', req.ctx!.tenantId, file);
+    const { data: t } = await serviceClient.from('tenants').select('booking_site').eq('id', req.ctx!.tenantId).single();
+    const cur = (t?.booking_site && typeof t.booking_site === 'object') ? t.booking_site : {};
+    await serviceClient.from('tenants').update({ booking_site: { ...cur, hero_image_url: url } }).eq('id', req.ctx!.tenantId);
     res.json({ url });
   })
 );

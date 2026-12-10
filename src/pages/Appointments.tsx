@@ -58,7 +58,7 @@ export function Appointments() {
   return (
     <>
       <PageHeader
-        title="Appointments"
+        title="Manage appointments"
         subtitle="Everything booked, by your team and by your agents."
         actions={canWrite && (
           <Button size="sm" variant="accent" icon={<Plus size={14} />} onClick={() => setAdding(true)}>

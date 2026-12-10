@@ -59,7 +59,7 @@ const NAV_GROUPS: NavGroup[] = [
   { id: 'customers', label: 'Customers', items: [
     { to: '/inbox', label: 'Inbox', icon: InboxIcon, badge: 'inbox' },
     { to: '/leads', label: 'Leads', icon: Users, badge: 'leads' },
-    { to: '/appointments', label: 'Appointments', icon: CalendarDays, badge: 'appointments' },
+    { to: '/appointments', label: 'Manage appointments', icon: CalendarDays, badge: 'appointments' },
     { to: '/support', label: 'Support', icon: LifeBuoy, badge: 'support' },
   ] },
   { id: 'sales', label: 'Sales', items: [
