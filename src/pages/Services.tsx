@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Wrench, Plus, Pencil, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getServices, createService, updateService, archiveService } from '../lib/api';
+import { getServices, createService, updateService, archiveService, uploadServiceMedia } from '../lib/api';
 import type { Service, ServiceInput, BookingMode } from '../types';
 import { useAsync, useMutation } from '../hooks';
 import { useSession } from '../app/SessionContext';
@@ -208,6 +208,8 @@ function ServiceEditor({ service, onClose, onSaved }: {
   const [duration, setDuration] = useState(service?.duration_minutes?.toString() ?? '');
   const [mode, setMode] = useState<BookingMode>(service?.booking_mode ?? 'enquiry');
   const [active, setActive] = useState(service?.active ?? true);
+  const [imageUrl, setImageUrl] = useState(service?.image_url ?? '');
+  const [videoUrl, setVideoUrl] = useState(service?.video_url ?? '');
 
   const save = useMutation(async () => {
     const payload: ServiceInput = {
@@ -220,6 +222,8 @@ function ServiceEditor({ service, onClose, onSaved }: {
       duration_minutes: duration.trim() === '' ? null : Number(duration),
       booking_mode: mode,
       active,
+      image_url: imageUrl.trim() || null,
+      video_url: videoUrl.trim() || null,
     };
     if (service) await updateService(service.id, payload);
     else await createService(payload);
@@ -280,6 +284,48 @@ function ServiceEditor({ service, onClose, onSaved }: {
             options={(Object.keys(MODE_LABEL) as BookingMode[])
               .map((m) => ({ value: m, label: MODE_LABEL[m] }))}
           />
+        </Field>
+
+        <Field label="Service photo & video" hint="Optional. Shown on your booking website.">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            {imageUrl && (
+              <img src={imageUrl} alt="Service" style={{ width: 52, height: 52, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border)' }} />
+            )}
+            {videoUrl && (
+              <video src={videoUrl} style={{ width: 72, height: 48, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border)' }} muted />
+            )}
+            <label style={{ cursor: 'pointer' }}>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"
+                style={{ display: 'none' }}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const res = await uploadServiceMedia(file);
+                    if (res.kind === 'video') setVideoUrl(res.url);
+                    else setImageUrl(res.url);
+                  } catch { /* handled by retry */ }
+                }}
+              />
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px',
+                borderRadius: 8, border: '1px solid var(--border)', fontSize: 12.5,
+              }}>
+                Upload photo / video
+              </span>
+            </label>
+            {(imageUrl || videoUrl) && (
+              <button
+                type="button"
+                onClick={() => { setImageUrl(''); setVideoUrl(''); }}
+                style={{ fontSize: 12, color: 'var(--text-3)', background: 'none', border: 0, cursor: 'pointer' }}
+              >
+                Remove media
+              </button>
+            )}
+          </div>
         </Field>
 
         {service && (
