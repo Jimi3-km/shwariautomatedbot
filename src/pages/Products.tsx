@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Package, Plus, Pencil, Archive, RotateCcw } from 'lucide-react';
 import {
-  getProducts, createProduct, updateProduct, archiveProduct, type ProductInput,
+  getProducts, createProduct, updateProduct, archiveProduct, uploadProductImage, type ProductInput,
 } from '../lib/api';
 import type { Product } from '../types';
 import { useAsync, useMutation } from '../hooks';
@@ -31,12 +31,12 @@ function fromPairs(pairs: Pair[]): Record<string, string> {
 interface FormState {
   id: string | null;
   name: string; sku: string; description: string; price: string;
-  inStock: boolean; variant: Pair[]; paymentOptions: Pair[];
+  inStock: boolean; variant: Pair[]; paymentOptions: Pair[]; imageUrl: string;
 }
 
 const emptyForm: FormState = {
   id: null, name: '', sku: '', description: '', price: '',
-  inStock: true, variant: [], paymentOptions: [],
+  inStock: true, variant: [], paymentOptions: [], imageUrl: '',
 };
 
 /**
@@ -61,6 +61,7 @@ export function Products() {
       variant: fromPairs(input.variant),
       payment_options: fromPairs(input.paymentOptions),
       in_stock: input.inStock,
+      image_url: input.imageUrl.trim() || null,
     };
     if (input.id) await updateProduct(input.id, body);
     else await createProduct(body);
@@ -96,6 +97,7 @@ export function Products() {
     setForm({
       id: p.id, name: p.name, sku: p.sku ?? '', description: p.description ?? '',
       price: p.price == null ? '' : String(p.price), inStock: p.in_stock,
+      imageUrl: p.image_url ?? '',
       variant: toPairs(p.variant as Record<string, unknown>),
       paymentOptions: toPairs(p.payment_options as Record<string, unknown>),
     });
@@ -140,6 +142,13 @@ export function Products() {
           }}>
             {products.map((p) => (
               <Card key={p.id}>
+                {p.image_url && (
+                  <img
+                    src={p.image_url}
+                    alt={p.name}
+                    style={{ width: '100%', height: 150, objectFit: 'cover', borderRadius: 8, marginBottom: 10 }}
+                  />
+                )}
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 600 }}>{p.name}</div>
@@ -227,6 +236,48 @@ function ProductModal({
         <Field label="Name" required>
           <Input value={form.name} onChange={(e) => onChange({ ...form, name: e.target.value })}
             placeholder="What are you selling?" />
+        </Field>
+
+        <Field label="Product photo" hint="Optional. Shown on your booking website and product catalogue.">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {form.imageUrl && (
+              <img
+                src={form.imageUrl}
+                alt="Product"
+                style={{ width: 52, height: 52, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border)' }}
+              />
+            )}
+            <label style={{ cursor: 'pointer' }}>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                style={{ display: 'none' }}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const { url } = await uploadProductImage(file);
+                    onChange({ ...form, imageUrl: url });
+                  } catch { /* handled by user retry */ }
+                }}
+              />
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px',
+                borderRadius: 8, border: '1px solid var(--border)', fontSize: 12.5,
+              }}>
+                Upload photo
+              </span>
+            </label>
+            {form.imageUrl && (
+              <button
+                type="button"
+                onClick={() => onChange({ ...form, imageUrl: '' })}
+                style={{ fontSize: 12, color: 'var(--text-3)', background: 'none', border: 0, cursor: 'pointer' }}
+              >
+                Remove
+              </button>
+            )}
+          </div>
         </Field>
 
         <div style={{ display: 'grid', gap: 12, gridTemplateColumns: '1fr 1fr' }}>

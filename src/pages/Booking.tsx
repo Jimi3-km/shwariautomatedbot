@@ -1,252 +1,310 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { getServices } from '../lib/api';
-import { serviceClient } from '../server/supabase';
+import React, { useEffect, useState } from 'react';
+import { Calendar, Clock, CheckCircle2, Phone, Mail, ShoppingBag } from 'lucide-react';
+import { getPublicBookingSite, submitPublicBooking, type PublicBookingData } from '../lib/api';
 
-// ---------------------------------------------------------------------------
-// Booking page – public view where a visitor can pick a service, upload a
-// logo, and place a booking (order).  The form posts to the existing /orders
-// endpoint; the back‑end can later move the order into the booking pipeline.
-// ---------------------------------------------------------------------------
+export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
+  const slug = propSlug || window.location.pathname.match(/^\/b\/([^/]+)/)?.[1] || 'booking';
+  const [data, setData] = useState<PublicBookingData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-export const Booking: React.FC = () => {
-  const [services, setServices] = useState<Array<{ id: string; name: string; price?: number }>>([]);
-  const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [logoUrl, setLogoUrl] = useState<string>('');
-  const [name, setName] = useState<string>('');
-  const [email, setEmail] = useState<string>('');
-  const [phone, setPhone] = useState<string>('');
-  const [selectedService, setSelectedService] = useState<string>('');
-  const [appointmentDate, setAppointmentDate] = useState<string>(''); // ISO string
-  const [notes, setNotes] = useState<string>('');
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const navigate = useNavigate();
+  const [selectedService, setSelectedService] = useState('');
+  const [appointmentDate, setAppointmentDate] = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<{ service_name: string; scheduled_at: string } | null>(null);
 
-  // -----------------------------------------------------------------------
-  // Load the service catalogue once
-  // -----------------------------------------------------------------------
   useEffect(() => {
-    getServices({ active: 'true' }).then(({ data }) => {
-      setServices(data.services ?? []);
-    }).catch(err => {
-      setError('Failed to load services: ' + (err instanceof Error ? err.message : err));
-    });
-  }, []);
+    // Allow scrolling on public booking page
+    document.body.style.overflow = 'auto';
+    document.body.style.height = 'auto';
+    const root = document.getElementById('root');
+    if (root) root.style.height = 'auto';
 
-  // -----------------------------------------------------------------------
-  // Handle logo file selection – we simply store the file and later expose a
-  // placeholder URL.  In a production setup you would upload to Supabase Storage
-  // and set `logoUrl` to the public URL.
-  // -----------------------------------------------------------------------
-  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setLogoFile(file);
-    // placeholder: create a temporary URL (works in browser)
-    const url = URL.createObjectURL(file);
-    setLogoUrl(url);
-  };
+    setLoading(true);
+    getPublicBookingSite(slug)
+      .then((res) => {
+        setData(res);
+        if (res.services.length > 0) setSelectedService(res.services[0].id);
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : 'Booking page not found.'))
+      .finally(() => setLoading(false));
+  }, [slug]);
 
-  // -----------------------------------------------------------------------
-  // Submit the booking – creates an order row in the database.
-  // -----------------------------------------------------------------------
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedService || !appointmentDate || !name || !email || !phone) {
-      setError('Please fill in all required fields.');
+    if (!selectedService || !appointmentDate || !name.trim() || (!email.trim() && !phone.trim())) {
+      setSubmitError('Please select a service, date/time, your name, and an email or phone number.');
       return;
     }
     setSubmitting(true);
-    setError(null);
-
+    setSubmitError(null);
     try {
-      const body = {
-        // Minimal order payload – extend as needed for your RLS policies.
-        // The back‑end can later read `service_id`, `logo_url`, etc.
+      const res = await submitPublicBooking(slug, {
         service_id: selectedService,
-        logo_url: logoUrl,
-        customer_name: name,
-        customer_email: email,
-        customer_phone: phone,
+        customer_name: name.trim(),
+        customer_email: email.trim() || undefined,
+        customer_phone: phone.trim() || undefined,
         appointment_date: appointmentDate,
-        status: 'pending' as const,
-        notes: notes || null,
-      };
-      const { data, error } = await serviceClient.from('orders').insert(body).select().single();
-      if (error) throw error;
-      // Success – reset form and show a quick feedback (you could navigate
-      // to a thank‑you page or redirect).
-      setSubmitting(false);
-      // Example: redirect to a thank‑you route (you may create one later)
-      navigate('/booking/thank-you');
-    } catch (e: any) {
-      setError('Could not create booking: ' + (e.message || String(e)));
+        notes: notes.trim() || undefined,
+      });
+      setConfirmed(res.appointment);
+    } catch (e) {
+      setSubmitError(e instanceof Error ? e.message : 'Could not complete booking. Please try again.');
+    } finally {
       setSubmitting(false);
     }
   };
 
-  // -----------------------------------------------------------------------
-  // If the page was navigated to after a successful booking, show a simple
-  // confirmation rather than the form.
-  // -----------------------------------------------------------------------
-  const { hash } = window.location;
-  if (hash === '#success') {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
-        <div className="bg-white rounded-xl shadow-xl p-10 max-w-md w-full text-center">
-          <svg className="mx-auto mb-4 text-green-500 w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path className="stroke-width-2" d="M5 13l4 4L19 7"/>
-          </svg>
-          <h2 className="mt-4 text-2xl font-bold">Booking submitted!</h2>
-          <p className="mt-2 text-gray-600">
-            Your request has been received. We'll confirm shortly via {email ? email : 'email'}.
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0b0c10', color: '#94a3b8', fontFamily: 'Inter, system-ui, sans-serif' }}>
+        Loading booking page…
+      </div>
+    );
+  }
+
+  if (loadError || !data) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0b0c10', color: '#f1f5f9', fontFamily: 'Inter, system-ui, sans-serif', padding: 24 }}>
+        <div style={{ maxWidth: 420, textAlign: 'center' }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>Page not found</h1>
+          <p style={{ fontSize: 14, color: '#94a3b8' }}>{loadError || 'This booking link is not active.'}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const { business, site, services, products } = data;
+  const isDark = site.theme === 'dark';
+  const bg = isDark ? '#0b0c10' : '#f8fafc';
+  const cardBg = isDark ? '#141720' : '#ffffff';
+  const border = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.09)';
+  const text1 = isDark ? '#f8fafc' : '#0f172a';
+  const text2 = isDark ? '#94a3b8' : '#475569';
+  const inputBg = isDark ? '#0f1118' : '#f8fafc';
+
+  if (confirmed) {
+    return (
+      <div style={{ minHeight: '100vh', background: bg, color: text1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, fontFamily: 'Inter, system-ui, sans-serif' }}>
+        <div style={{ maxWidth: 440, width: '100%', background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 32, textAlign: 'center' }}>
+          <CheckCircle2 size={44} color={site.accent_color} style={{ margin: '0 auto 14px' }} />
+          <h2 style={{ fontSize: 22, fontWeight: 700, margin: '0 0 8px' }}>Booking confirmed</h2>
+          <p style={{ fontSize: 14, color: text2, margin: '0 0 20px', lineHeight: 1.6 }}>
+            Your appointment for <strong>{confirmed.service_name}</strong> with <strong>{business.name}</strong> is scheduled for{' '}
+            <strong>{new Date(confirmed.scheduled_at).toLocaleString()}</strong>.
           </p>
-          <button onClick={() => window.history.back()} className="mt-4 inline-block px-4 py-2 bg-primary text-white rounded">
-            Go back
+          <button
+            type="button"
+            onClick={() => { setConfirmed(null); setNotes(''); }}
+            style={{
+              padding: '10px 20px', borderRadius: 10, border: 0, cursor: 'pointer',
+              background: site.accent_color, color: '#fff', fontSize: 14, fontWeight: 600,
+            }}
+          >
+            Book another appointment
           </button>
         </div>
       </div>
     );
   }
 
-  // -----------------------------------------------------------------------
-  // Render UI
-  // -----------------------------------------------------------------------
-  if (!services?.length) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-8">
-        <p className="text-gray-600">Loading services…</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div style={{ minHeight: '100vh', background: bg, color: text1, fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* Header */}
-      <header className="bg-white shadow border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 py-6 flex items-center justify-between">
-          <h1 className="text-3xl font-extrabold text-gray-900">Book a Service</h1>
-          <p className="text-sm text-gray-500">Choose a service, upload your logo and submit the request.</p>
+      <header style={{ background: cardBg, borderBottom: `1px solid ${border}`, padding: '32px 20px', textAlign: 'center' }}>
+        <div style={{ maxWidth: 760, margin: '0 auto' }}>
+          {site.logo_url && (
+            <img src={site.logo_url} alt={business.name} style={{ width: 60, height: 60, borderRadius: 14, objectFit: 'cover', margin: '0 auto 14px' }} />
+          )}
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: site.accent_color, marginBottom: 6 }}>
+            {business.name}
+          </div>
+          <h1 style={{ fontSize: 'clamp(24px, 4vw, 34px)', fontWeight: 800, letterSpacing: '-0.025em', margin: '0 0 10px' }}>
+            {site.headline}
+          </h1>
+          <p style={{ fontSize: 15, color: text2, maxWidth: 520, margin: '0 auto', lineHeight: 1.6 }}>
+            {site.tagline}
+          </p>
+          {(site.contact_phone || site.contact_email) && (
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 20, marginTop: 16, fontSize: 13, color: text2, flexWrap: 'wrap' }}>
+              {site.contact_phone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Phone size={14} /> {site.contact_phone}</span>}
+              {site.contact_email && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Mail size={14} /> {site.contact_email}</span>}
+            </div>
+          )}
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto p-6">
-        {error && (
-          <div className="mb-4 p-3 rounded bg-red-100 text-red-800">{error}</div>
-        )}
+      {/* Main Content */}
+      <main style={{ maxWidth: 960, margin: '0 auto', padding: '32px 20px 64px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 28, alignItems: 'start' }}>
+        {/* Services & Products */}
+        <div style={{ display: 'grid', gap: 24 }}>
+          <section>
+            <h2 style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: text2, marginBottom: 12 }}>
+              Select a service
+            </h2>
+            {services.length === 0 ? (
+              <div style={{ padding: 24, borderRadius: 12, background: cardBg, border: `1px solid ${border}`, color: text2, fontSize: 14 }}>
+                No services are currently listed.
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gap: 10 }}>
+                {services.map((s) => {
+                  const active = selectedService === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setSelectedService(s.id)}
+                      style={{
+                        textAlign: 'left',
+                        padding: '14px 16px',
+                        borderRadius: 12,
+                        background: cardBg,
+                        border: `2px solid ${active ? site.accent_color : border}`,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 12,
+                        color: text1,
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: 15, fontWeight: 600 }}>{s.name}</div>
+                        {s.description && <div style={{ fontSize: 13, color: text2, marginTop: 3 }}>{s.description}</div>}
+                        {s.duration_minutes && (
+                          <div style={{ fontSize: 12, color: text2, display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 6 }}>
+                            <Clock size={12} /> {s.duration_minutes} min
+                          </div>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: site.accent_color, whiteSpace: 'nowrap' }}>
+                        {s.price_amount != null ? `KES ${s.price_amount.toLocaleString()}` : (s.price_note || 'Enquire')}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
 
-        {!submitting && (
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Service selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Service
-              </label>
-              <select
-                value={selectedService || ''}
-                onChange={(e) => setSelectedService(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-              >
-                <option value="" disabled>— Select a service —</option>
-                {services.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} {s.price !== undefined ? `— $${s.price}` : ''}
-                  </option>
+          {site.show_products && products.length > 0 && (
+            <section>
+              <h2 style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: text2, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <ShoppingBag size={14} /> Products
+              </h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
+                {products.map((p) => (
+                  <div key={p.id} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 12, overflow: 'hidden' }}>
+                    {p.image_url && (
+                      <img src={p.image_url} alt={p.name} style={{ width: '100%', height: 130, objectFit: 'cover', display: 'block' }} />
+                    )}
+                    <div style={{ padding: 12 }}>
+                      <div style={{ fontSize: 14, fontWeight: 600 }}>{p.name}</div>
+                      {p.price != null && (
+                        <div style={{ fontSize: 13, fontWeight: 700, color: site.accent_color, marginTop: 4 }}>
+                          {p.currency || 'KES'} {p.price.toLocaleString()}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 ))}
-              </select>
-            </div>
-
-            {/* Logo upload */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Upload Logo (image)
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleLogoChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md cursor-pointer"
-              />
-              {logoUrl && (
-                <p className="mt-2 text-sm text-gray-500">
-                  Preview: {logoUrl.substring(0, 30) + (logoUrl.length > 30 ? '…' : '')}
-                </p>
-              )}
-            </div>
-
-            {/* Customer details */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Full name</label>
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                type="text"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-                required
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                <input
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  type="email"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-                  required
-                />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-                <input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  type="tel"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-                  required
-                />
-              </div>
-            </div>
+            </section>
+          )}
+        </div>
 
-            {/* Appointment date */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Date & Time</label>
-              <input
-                value={appointmentDate}
-                onChange={(e) => setAppointmentDate(e.target.value)}
-                type="datetime-local"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-                required
-              />
-            </div>
-
-            {/* Notes (optional) */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full py-3 bg-primary text-white rounded-md font-medium hover:bg-primary/90 transition">
-              {submitting ? 'Submitting…' : 'Submit Booking'}
-            </button>
-          </form>
-        )}
-
-        {submitting && (
-          <div className="mt-8 text-center">
-            <span className="text-gray-500">Saving your booking…</span>
+        {/* Booking Form */}
+        <form onSubmit={handleSubmit} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 24, display: 'grid', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 700 }}>
+            <Calendar size={18} color={site.accent_color} /> Book your appointment
           </div>
-        )}
+
+          {submitError && (
+            <div style={{ padding: '10px 12px', borderRadius: 8, background: 'rgba(239,68,68,0.12)', color: '#ef4444', fontSize: 13 }}>
+              {submitError}
+            </div>
+          )}
+
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+            <span>Preferred date &amp; time *</span>
+            <input
+              type="datetime-local"
+              required
+              value={appointmentDate}
+              onChange={(e) => setAppointmentDate(e.target.value)}
+              style={{ padding: '10px 12px', borderRadius: 8, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+            />
+          </label>
+
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+            <span>Your name *</span>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Jane Doe"
+              style={{ padding: '10px 12px', borderRadius: 8, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+            />
+          </label>
+
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+            <span>Phone number *</span>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+254 700 000 000"
+              style={{ padding: '10px 12px', borderRadius: 8, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+            />
+          </label>
+
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+            <span>Email address</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="jane@example.com"
+              style={{ padding: '10px 12px', borderRadius: 8, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+            />
+          </label>
+
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+            <span>Notes (optional)</span>
+            <textarea
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Any special requests or details…"
+              style={{ padding: '10px 12px', borderRadius: 8, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14, resize: 'vertical' }}
+            />
+          </label>
+
+          <button
+            type="submit"
+            disabled={submitting || services.length === 0}
+            style={{
+              padding: '12px 18px',
+              borderRadius: 10,
+              border: 0,
+              background: site.accent_color,
+              color: '#ffffff',
+              fontSize: 14.5,
+              fontWeight: 600,
+              cursor: submitting ? 'wait' : 'pointer',
+              opacity: submitting || services.length === 0 ? 0.65 : 1,
+            }}
+          >
+            {submitting ? 'Confirming…' : 'Confirm booking'}
+          </button>
+        </form>
       </main>
     </div>
   );

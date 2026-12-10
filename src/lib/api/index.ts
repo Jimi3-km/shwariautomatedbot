@@ -223,6 +223,7 @@ export interface ProductInput {
   variant?: Record<string, unknown>;
   payment_options?: Record<string, unknown>;
   in_stock?: boolean;
+  image_url?: string | null;
 }
 
 export const getProducts = () => request<{ products: Product[] }>('/products');
@@ -817,3 +818,77 @@ export const getPostingSettings = () => request<PostingStatus>('/posting-setting
 
 export const savePostingSettings = (body: Partial<PostingSettings>) =>
   request<{ settings: PostingSettings }>('/posting-settings', { method: 'PUT', body });
+
+// ---------------------------------------------------------------------------
+// Booking Website & Product Images
+// ---------------------------------------------------------------------------
+export interface BookingSiteConfig {
+  business_name: string;
+  theme: 'light' | 'dark';
+  accent_color: string;
+  headline: string;
+  tagline: string;
+  logo_url: string;
+  contact_phone: string;
+  contact_email: string;
+  show_products: boolean;
+}
+
+export const getBookingWebsite = () =>
+  request<{ booking_slug: string; business_name: string; site: BookingSiteConfig }>('/booking-website');
+
+export const updateBookingWebsite = (body: BookingSiteConfig & { booking_slug: string }) =>
+  request<{ booking_slug: string; site: BookingSiteConfig }>('/booking-website', { method: 'PUT', body });
+
+export const uploadBookingLogo = (file: File) => {
+  const form = new FormData();
+  form.append('file', file);
+  return request<{ url: string }>('/booking-website/logo', { method: 'POST', body: form });
+};
+
+export const uploadProductImage = (file: File) => {
+  const form = new FormData();
+  form.append('file', file);
+  return request<{ url: string }>('/products/image', { method: 'POST', body: form });
+};
+
+export interface PublicBookingData {
+  business: { name: string; slug: string };
+  site: Omit<BookingSiteConfig, 'business_name'>;
+  services: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    price_amount: number | null;
+    price_note: string | null;
+    duration_minutes: number | null;
+    booking_mode: string;
+  }>;
+  products: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    price: number | null;
+    currency: string | null;
+    image_url: string | null;
+    in_stock: boolean;
+  }>;
+}
+
+export const getPublicBookingSite = (slug: string) =>
+  request<PublicBookingData>(`/public/booking/${encodeURIComponent(slug)}`);
+
+export const submitPublicBooking = (
+  slug: string,
+  body: {
+    service_id: string;
+    customer_name: string;
+    customer_email?: string;
+    customer_phone?: string;
+    appointment_date: string;
+    notes?: string;
+  }
+) => request<{ appointment: { id: string; service_name: string; scheduled_at: string; status: string } }>(
+  `/public/booking/${encodeURIComponent(slug)}`,
+  { method: 'POST', body }
+);

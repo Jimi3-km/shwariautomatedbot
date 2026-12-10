@@ -169,6 +169,7 @@ export interface Product {
   currency: string | null;
   payment_options: Json;
   in_stock: boolean;
+  image_url?: string | null;
   created_at: string;
 }
 

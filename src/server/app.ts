@@ -24,6 +24,7 @@ import { instagramAuthRouter } from './routes/auth/instagram.js';
 import { adminRouter } from './routes/admin.js';
 import { marketingRouter } from './routes/marketing.js';
 import { teamRouter } from './routes/team.js';
+import { publicBookingRouter, bookingWebsiteRouter } from './routes/bookingWebsite.js';
 import { platformRouter } from './routes/platform.js';
 import { alertsRouter } from './routes/alerts.js';
 import { receiptSettingsRouter } from './routes/receiptSettings.js';
@@ -143,6 +144,7 @@ export function createApp() {
    * against the channel's own secret, and rate-limits every route.
    */
   app.use('/api', webchatRouter);
+  app.use('/api', publicBookingRouter);
 
   // Asking for data to be deleted, and following such a request, are open to
   // anyone: the person asking may have no account here at all.
@@ -158,6 +160,7 @@ export function createApp() {
 
   app.use('/api', platformRouter);
   app.use('/api', teamRouter);
+  app.use('/api', bookingWebsiteRouter);
   app.use('/api', alertsRouter);
   app.use('/api', receiptSettingsRouter);
   app.use('/api', activityRouter);

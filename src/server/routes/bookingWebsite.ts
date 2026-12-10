@@ -1,0 +1,281 @@
+import { Router } from 'express';
+import multer from 'multer';
+import { requireAuth, requireAdmin, handler } from '../auth.js';
+import { serviceClient } from '../supabase.js';
+
+export const publicBookingRouter = Router();
+export const bookingWebsiteRouter = Router();
+
+const BUCKET = 'public-assets';
+const MAX_BYTES = 5 * 1024 * 1024;
+const ALLOWED_MIME = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_BYTES },
+  fileFilter: (_req, file, cb) => {
+    cb(null, ALLOWED_MIME.has(file.mimetype));
+  },
+});
+
+async function ensureBucket() {
+  const { data } = await serviceClient.storage.getBucket(BUCKET);
+  if (!data) {
+    await serviceClient.storage.createBucket(BUCKET, { public: true }).catch(() => undefined);
+  }
+}
+
+export async function uploadPublicImage(
+  folder: string,
+  tenantId: string,
+  file: Express.Multer.File
+): Promise<string> {
+  await ensureBucket();
+  const ext = file.mimetype === 'image/png' ? 'png'
+    : file.mimetype === 'image/webp' ? 'webp'
+    : file.mimetype === 'image/gif' ? 'gif'
+    : 'jpg';
+  const path = `${folder}/${tenantId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await serviceClient.storage
+    .from(BUCKET)
+    .upload(path, file.buffer, { contentType: file.mimetype, upsert: true });
+  if (error) throw new Error(error.message);
+  const { data } = serviceClient.storage.from(BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+function sanitizeSlug(raw: string): string {
+  return raw
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}
+
+// ---------------------------------------------------------------------------
+// Public endpoints (no auth required)
+// ---------------------------------------------------------------------------
+
+publicBookingRouter.get(
+  '/public/booking/:slug',
+  handler(async (req, res) => {
+    const slug = sanitizeSlug(req.params.slug || '');
+    if (!slug) return res.status(404).json({ error: 'Booking page not found.' });
+
+    const { data: tenant, error } = await serviceClient
+      .from('tenants')
+      .select('id, name, booking_slug, booking_site')
+      .ilike('booking_slug', slug)
+      .maybeSingle();
+
+    if (error || !tenant) {
+      return res.status(404).json({ error: 'Booking page not found.' });
+    }
+
+    const site = (tenant.booking_site && typeof tenant.booking_site === 'object')
+      ? tenant.booking_site
+      : {};
+
+    const [{ data: services }, { data: products }] = await Promise.all([
+      serviceClient
+        .from('services')
+        .select('id, name, description, price_amount, price_note, duration_minutes, booking_mode')
+        .eq('tenant_id', tenant.id)
+        .eq('active', true)
+        .order('name', { ascending: true }),
+      site.show_products
+        ? serviceClient
+            .from('products')
+            .select('id, name, description, price, currency, image_url, in_stock')
+            .eq('tenant_id', tenant.id)
+            .eq('in_stock', true)
+            .order('name', { ascending: true })
+        : Promise.resolve({ data: [] }),
+    ]);
+
+    res.json({
+      business: {
+        name: site.business_name || tenant.name,
+        slug: tenant.booking_slug,
+      },
+      site: {
+        theme: site.theme === 'dark' ? 'dark' : 'light',
+        accent_color: site.accent_color || '#4f46e5',
+        headline: site.headline || `Book with ${site.business_name || tenant.name}`,
+        tagline: site.tagline || 'Choose a service and pick a time that works for you.',
+        logo_url: site.logo_url || '',
+        contact_phone: site.contact_phone || '',
+        contact_email: site.contact_email || '',
+        show_products: Boolean(site.show_products),
+      },
+      services: services ?? [],
+      products: products ?? [],
+    });
+  })
+);
+
+publicBookingRouter.post(
+  '/public/booking/:slug',
+  handler(async (req, res) => {
+    const slug = sanitizeSlug(req.params.slug || '');
+    if (!slug) return res.status(404).json({ error: 'Booking page not found.' });
+
+    const { data: tenant } = await serviceClient
+      .from('tenants')
+      .select('id, name, booking_site')
+      .ilike('booking_slug', slug)
+      .maybeSingle();
+
+    if (!tenant) return res.status(404).json({ error: 'Booking page not found.' });
+
+    const { service_id, customer_name, customer_email, customer_phone, appointment_date, notes } = req.body ?? {};
+    if (!service_id || !customer_name || !appointment_date) {
+      return res.status(400).json({ error: 'Service, your name, and a preferred date/time are required.' });
+    }
+    if (!customer_email && !customer_phone) {
+      return res.status(400).json({ error: 'Please provide an email address or phone number.' });
+    }
+
+    const dt = new Date(appointment_date);
+    if (Number.isNaN(dt.getTime())) {
+      return res.status(400).json({ error: 'Invalid appointment date.' });
+    }
+
+    const { data: service } = await serviceClient
+      .from('services')
+      .select('id, name, duration_minutes')
+      .eq('id', service_id)
+      .eq('tenant_id', tenant.id)
+      .eq('active', true)
+      .maybeSingle();
+
+    if (!service) {
+      return res.status(404).json({ error: 'Selected service is no longer available.' });
+    }
+
+    const contact = [customer_phone, customer_email].filter(Boolean).join(' · ');
+    const { data: appointment, error: insertErr } = await serviceClient
+      .from('appointments')
+      .insert({
+        tenant_id: tenant.id,
+        service_id: service.id,
+        service_name: service.name,
+        customer_name: String(customer_name).trim(),
+        customer_contact: contact,
+        customer_email: customer_email ? String(customer_email).trim() : null,
+        customer_phone: customer_phone ? String(customer_phone).trim() : null,
+        scheduled_at: dt.toISOString(),
+        duration_minutes: service.duration_minutes ?? 60,
+        status: 'scheduled',
+        notes: notes ? String(notes).trim() : null,
+        source: 'booking_website',
+      })
+      .select('id, service_name, scheduled_at, status')
+      .single();
+
+    if (insertErr) {
+      console.error('[public/booking] insert failed:', insertErr.message);
+      return res.status(500).json({ error: 'Could not save your booking. Please try again.' });
+    }
+
+    res.status(201).json({ appointment });
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Authenticated builder endpoints
+// ---------------------------------------------------------------------------
+
+bookingWebsiteRouter.get(
+  '/booking-website',
+  requireAuth,
+  handler(async (req, res) => {
+    const ctx = req.ctx!;
+    const { data: tenant, error } = await ctx.db
+      .from('tenants')
+      .select('id, name, booking_slug, booking_site')
+      .eq('id', ctx.tenantId)
+      .single();
+
+    if (error) return res.status(400).json({ error: error.message });
+
+    const defaultSlug = sanitizeSlug(tenant.booking_slug || tenant.name || 'my-business');
+    const site = (tenant.booking_site && typeof tenant.booking_site === 'object') ? tenant.booking_site : {};
+
+    res.json({
+      booking_slug: tenant.booking_slug || defaultSlug,
+      business_name: tenant.name,
+      site: {
+        business_name: site.business_name || tenant.name || '',
+        theme: site.theme === 'dark' ? 'dark' : 'light',
+        accent_color: site.accent_color || '#4f46e5',
+        headline: site.headline || `Book with ${tenant.name || 'us'}`,
+        tagline: site.tagline || 'Choose a service and pick a time that works for you.',
+        logo_url: site.logo_url || '',
+        contact_phone: site.contact_phone || '',
+        contact_email: site.contact_email || '',
+        show_products: Boolean(site.show_products),
+      },
+    });
+  })
+);
+
+bookingWebsiteRouter.put(
+  '/booking-website',
+  requireAuth,
+  requireAdmin,
+  handler(async (req, res) => {
+    const ctx = req.ctx!;
+    const body = req.body ?? {};
+    const slug = sanitizeSlug(String(body.booking_slug || ''));
+    if (!slug || slug.length < 2) {
+      return res.status(400).json({ error: 'Please choose a valid URL slug (at least 2 characters).' });
+    }
+
+    // Check uniqueness
+    const { data: existing } = await serviceClient
+      .from('tenants')
+      .select('id')
+      .ilike('booking_slug', slug)
+      .neq('id', ctx.tenantId)
+      .maybeSingle();
+
+    if (existing) {
+      return res.status(409).json({ error: 'That booking URL is already taken. Please choose another.' });
+    }
+
+    const site = {
+      business_name: String(body.business_name || '').trim().slice(0, 100),
+      theme: body.theme === 'dark' ? 'dark' : 'light',
+      accent_color: /^#[0-9a-fA-F]{6}$/.test(String(body.accent_color || '')) ? body.accent_color : '#4f46e5',
+      headline: String(body.headline || '').trim().slice(0, 140),
+      tagline: String(body.tagline || '').trim().slice(0, 300),
+      logo_url: String(body.logo_url || '').trim().slice(0, 500),
+      contact_phone: String(body.contact_phone || '').trim().slice(0, 40),
+      contact_email: String(body.contact_email || '').trim().slice(0, 120),
+      show_products: Boolean(body.show_products),
+    };
+
+    const { error } = await serviceClient
+      .from('tenants')
+      .update({ booking_slug: slug, booking_site: site })
+      .eq('id', ctx.tenantId);
+
+    if (error) return res.status(400).json({ error: error.message });
+    res.json({ booking_slug: slug, site });
+  })
+);
+
+bookingWebsiteRouter.post(
+  '/booking-website/logo',
+  requireAuth,
+  requireAdmin,
+  upload.single('file'),
+  handler(async (req, res) => {
+    const file = req.file;
+    if (!file) return res.status(400).json({ error: 'Please upload a PNG, JPG, or WebP image (max 5MB).' });
+    const url = await uploadPublicImage('booking-logos', req.ctx!.tenantId, file);
+    res.json({ url });
+  })
+);

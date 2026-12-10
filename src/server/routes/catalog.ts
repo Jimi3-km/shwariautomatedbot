@@ -1,7 +1,17 @@
 import { syncPaymentFact } from '../ai/tools/business.js';
 import { syncHoursFromSettings } from '../ai/hours.js';
 import { Router } from 'express';
+import multer from 'multer';
 import { requireAuth, requireWrite, requireAdmin, handler } from '../auth.js';
+import { uploadPublicImage } from './bookingWebsite.js';
+
+const productUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    cb(null, ['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.mimetype));
+  },
+});
 
 export const catalogRouter = Router();
 
@@ -53,8 +63,22 @@ function productPayload(body: any, tenantId: string, currencyFallback: string) {
     payment_options:
       body.payment_options && typeof body.payment_options === 'object' ? body.payment_options : {},
     in_stock: body.in_stock === undefined ? true : Boolean(body.in_stock),
+    image_url: body.image_url ? String(body.image_url).trim().slice(0, 500) : null,
   };
 }
+
+catalogRouter.post(
+  '/products/image',
+  requireAuth,
+  requireAdmin,
+  productUpload.single('file'),
+  handler(async (req, res) => {
+    const file = req.file;
+    if (!file) return res.status(400).json({ error: 'Please upload a PNG, JPG, or WebP image (max 5MB).' });
+    const url = await uploadPublicImage('product-images', req.ctx!.tenantId, file);
+    res.json({ url });
+  })
+);
 
 catalogRouter.post(
   '/products',
@@ -93,7 +117,7 @@ catalogRouter.put(
     // "rename" would silently put the product back in stock and clear its SKU.
     const { data: current, error: readErr } = await ctx.db
       .from('products')
-      .select('name, sku, description, price, currency, variant, payment_options, in_stock')
+      .select('name, sku, description, price, currency, variant, payment_options, in_stock, image_url')
       .eq('id', req.params.id)
       .eq('tenant_id', ctx.tenantId)
       .maybeSingle();

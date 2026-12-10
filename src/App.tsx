@@ -16,6 +16,7 @@ const Onboarding = lazy(() => import('./pages/Onboarding').then((m) => ({ defaul
 const Platform = lazy(() => import('./pages/Platform').then((m) => ({ default: m.Platform })));
 const ConnectResult = lazy(() => import('./components/ConnectHelp').then((m) => ({ default: m.ConnectResult })));
 const LegalPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.LegalPage })));
+const PublicBooking = lazy(() => import('./pages/Booking').then((m) => ({ default: m.Booking })));
 
 /**
  * Did this browser arrive from the end of a channel sign-in? The server sends
@@ -223,8 +224,11 @@ export default function App() {
   // Privacy, terms and data deletion are public pages: shown to anyone, at
   // once, without waiting to find out whether they are signed in.
   const legal = legalRoute();
+  const bookingMatch = window.location.pathname.match(/^\/b\/([^/]+)\/?$/);
   if (legal) {
     content = <LegalPage kind={legal} />;
+  } else if (bookingMatch) {
+    content = <PublicBooking slug={decodeURIComponent(bookingMatch[1])} />;
   } else if (status === 'booting') {
     content = <Centered><LoadingState label="Starting…" /></Centered>;
   } else if (status === 'error') {

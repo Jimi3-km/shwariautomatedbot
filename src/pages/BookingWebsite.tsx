@@ -1,210 +1,422 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { getServices } from '../lib/api';
-import { serviceClient } from '../server/supabase';
-import { uploadLogoToSupabase } from '../hooks/usePwaInstall'; // reuse upload function
+import React, { useEffect, useState } from 'react';
+import {
+  Copy, ExternalLink, Upload, Check, Sparkles, Monitor, Smartphone,
+  Calendar, Clock, Phone, Mail, Save,
+} from 'lucide-react';
+import {
+  getBookingWebsite, updateBookingWebsite, uploadBookingLogo, getServices,
+  type BookingSiteConfig,
+} from '../lib/api';
+import type { Service } from '../types';
+import { Button, Card, Field, Input, PageHeader, Textarea, LoadingState, useToast } from '../components/ui';
+
+const ACCENT_PRESETS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#111827'];
 
 export const BookingWebsite: React.FC = () => {
-  const navigate = useNavigate();
-  const [services, setServices] = useState<Array<{ id: string; name: string; price?: number }>>([]);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [logoUrl, setLogoUrl] = useState<string>('');
-  const [businessName, setBusinessName] = useState<string>('');
-  const [contactPhone, setContactPhone] = useState<string>('');
-  const [contactEmail, setContactEmail] = useState<string>('');
-  const [link, setLink] = useState<string>('');
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [services, setServices] = useState<Service[]>([]);
 
-  // Load services once
+  const [slug, setSlug] = useState('');
+  const [site, setSite] = useState<BookingSiteConfig>({
+    business_name: '',
+    theme: 'light',
+    accent_color: '#4f46e5',
+    headline: '',
+    tagline: '',
+    logo_url: '',
+    contact_phone: '',
+    contact_email: '',
+    show_products: false,
+  });
+
   useEffect(() => {
-    getServices({ active: 'true' }).then(({ data }) => {
-      setServices(data.services ?? []);
-    }).catch((e) => {
-      setError('Failed to load services: ' + (e instanceof Error ? e.message : e));
-    });
+    let cancelled = false;
+    Promise.all([
+      getBookingWebsite(),
+      getServices().catch(() => ({ services: [] as Service[] })),
+    ])
+      .then(([bw, svc]) => {
+        if (cancelled) return;
+        setSlug(bw.booking_slug || '');
+        setSite(bw.site);
+        setServices((svc.services ?? []).filter((s) => s.active));
+      })
+      .catch((e) => {
+        if (!cancelled) toast.push('error', e instanceof Error ? e.message : 'Could not load booking website settings.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
   }, []);
 
-  // Handle logo file change
-  const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const publicUrl = `${window.location.origin}/b/${slug || 'your-business'}`;
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setSubmitting(true);
-    setError(null);
-    const url = await uploadLogoToSupabase(file);
-    if (url) {
-      setLogoUrl(url);
+    setUploadingLogo(true);
+    try {
+      const { url } = await uploadBookingLogo(file);
+      setSite((prev) => ({ ...prev, logo_url: url }));
+      toast.push('success', 'Logo uploaded.');
+    } catch (err) {
+      toast.push('error', err instanceof Error ? err.message : 'Logo upload failed.');
+    } finally {
+      setUploadingLogo(false);
     }
-    setSubmitting(false);
   };
 
-  // Generate the unique booking link
-  const generateLink = () => {
-    // Simple slug from business name; replace spaces with hyphens, lower case
-    const slug = businessName?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'booking';
-    const base = window.location.origin;
-    const link = `${base}/b/${slug}`;
-    setLink(link);
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await updateBookingWebsite({ ...site, booking_slug: slug });
+      setSlug(res.booking_slug);
+      setSite(res.site);
+      toast.push('success', 'Booking website saved.');
+    } catch (err) {
+      toast.push('error', err instanceof Error ? err.message : 'Could not save booking website.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  // Handle form submit
-  const handleSubmit = () => {
-    setSubmitting(true);
-    setError(null);
-    generateLink();
-    setSubmitting(false);
+  const copyLink = () => {
+    navigator.clipboard?.writeText(publicUrl);
+    setCopied(true);
+    toast.push('success', 'Booking link copied.');
+    setTimeout(() => setCopied(false), 2000);
   };
 
-  if (!services?.length) {
-    return <div className="min-h-screen flex items-center justify-center p-8">Loading services…</div>;
+  if (loading) {
+    return (
+      <>
+        <PageHeader title="Booking website" subtitle="Customize your public booking page." />
+        <LoadingState label="Loading builder…" />
+      </>
+    );
   }
 
+  const isDark = site.theme === 'dark';
+
   return (
-    <div className="min-h-screen bg-gray-100">
-      <header className="bg-white shadow border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 py-6 flex items-center justify-between">
-          <h1 className="text-3xl font-extrabold text-gray-900">Booking Website Builder</h1>
-          <p className="text-sm text-gray-500">Customize your public booking page</p>
-        </div>
-      </header>
+    <>
+      <PageHeader
+        title="Booking website"
+        subtitle="Build and share a sleek public page where customers can book appointments."
+        actions={
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <Button variant="outline" size="sm" icon={copied ? <Check size={14} /> : <Copy size={14} />} onClick={copyLink}>
+              {copied ? 'Copied' : 'Copy link'}
+            </Button>
+            <a href={publicUrl} target="_blank" rel="noopener noreferrer">
+              <Button variant="solid" size="sm" icon={<ExternalLink size={14} />}>
+                Open live page
+              </Button>
+            </a>
+          </div>
+        }
+      />
 
-      <main className="max-w-2xl mx-auto p-6">
-        {error && (
-          <div className="mb-4 p-3 rounded bg-red-100 text-red-800">{error}</div>
-        )}
-
-        {!submitting && (
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Business name</label>
-              <input
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                type="text"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Theme</label>
-              <div className="grid grid-cols-2 gap-2">
-                <label>
-                  <input
-                    type="radio"
-                    name="theme"
-                    value="light"
-                    checked={theme === 'light'}
-                    onChange={() => setTheme('light')}
-                    className="rounded border"
-                  />
-                  <span className="ml-2 light:bg-white dark:bg-gray-800 p-2">Light</span>
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="theme"
-                    value="dark"
-                    checked={theme === 'dark'}
-                    onChange={() => setTheme('dark')}
-                    className="rounded border"
-                  />
-                  <span className="ml-2 dark:bg-gray-800 p-2">Dark</span>
-                </label>
+      <div className="scroll-y" style={{ flex: 1, padding: 20 }}>
+        <div style={{
+          maxWidth: 1200,
+          margin: '0 auto',
+          display: 'grid',
+          gridTemplateColumns: 'minmax(320px, 420px) 1fr',
+          gap: 24,
+          alignItems: 'start',
+        }}>
+          {/* Left: Customization Form */}
+          <Card>
+            <form onSubmit={handleSave} style={{ display: 'grid', gap: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span className="section-label">Customize</span>
+                <span style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Auto-syncs with Appointments</span>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Upload Logo</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleLogoChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md cursor-pointer"
-              />
-              {logoUrl && (
-                <p className="mt-2 text-sm text-gray-500">
-                  Preview: {logoUrl.substring(0, 30) + (logoUrl.length > 30 ? '…' : '')}
-                </p>
-              )}
-            </div>
+              <Field label="Business name">
+                <Input
+                  value={site.business_name}
+                  onChange={(e) => setSite({ ...site, business_name: e.target.value })}
+                  placeholder="e.g. Studio Lumiere"
+                  required
+                />
+              </Field>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-              <input
-                value={contactPhone}
-                onChange={(e) => setContactPhone(e.target.value)}
-                type="tel"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-                placeholder="+254…"
-              />
-            </div>
+              <Field label="Public URL slug" hint={`Live at: /b/${slug || 'your-business'}`}>
+                <Input
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'))}
+                  placeholder="my-business"
+                  required
+                />
+              </Field>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-              <input
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-                type="email"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-                placeholder="info@yourbusiness.com"
-              />
-            </div>
+              <Field label="Logo">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  {site.logo_url ? (
+                    <img
+                      src={site.logo_url}
+                      alt="Logo"
+                      style={{ width: 44, height: 44, borderRadius: 10, objectFit: 'cover', border: '1px solid var(--border)' }}
+                    />
+                  ) : (
+                    <div style={{
+                      width: 44, height: 44, borderRadius: 10, background: 'var(--surface-2)',
+                      border: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      color: 'var(--text-3)',
+                    }}>
+                      <Sparkles size={16} />
+                    </div>
+                  )}
+                  <label style={{ cursor: 'pointer' }}>
+                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleLogoUpload} style={{ display: 'none' }} />
+                    <span className="btn btn-outline btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12.5 }}>
+                      <Upload size={13} /> {uploadingLogo ? 'Uploading…' : 'Upload logo'}
+                    </span>
+                  </label>
+                  {site.logo_url && (
+                    <button
+                      type="button"
+                      onClick={() => setSite({ ...site, logo_url: '' })}
+                      style={{ fontSize: 12, color: 'var(--text-3)', background: 'none', border: 0, cursor: 'pointer' }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </Field>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Services to feature (optional)</label>
-              <p className="text-sm text-gray-500">Select up to 3 services to showcase:</p>
-              <div className="grid grid-cols-2 gap-2">
-                {services.map((s) => (
-                  <div key={s.id}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={false}
-                        className="rounded border"
-                        onChange={() => {}}
-                      />
-                      <span>{s.name} {s.price !== undefined ? `- $${s.price}` : ''}</span>
-                    </label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <Field label="Theme">
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    {(['light', 'dark'] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setSite({ ...site, theme: t })}
+                        style={{
+                          padding: '7px 10px',
+                          borderRadius: 8,
+                          border: `1px solid ${site.theme === t ? 'var(--accent)' : 'var(--border)'}`,
+                          background: site.theme === t ? 'var(--surface-2)' : 'transparent',
+                          color: 'var(--text-1)',
+                          fontSize: 12.5,
+                          fontWeight: 500,
+                          textTransform: 'capitalize',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {t}
+                      </button>
+                    ))}
                   </div>
-                ))}
+                </Field>
+
+                <Field label="Accent color">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', paddingTop: 4 }}>
+                    {ACCENT_PRESETS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setSite({ ...site, accent_color: c })}
+                        aria-label={c}
+                        style={{
+                          width: 22, height: 22, borderRadius: '50%', background: c, border: 0, cursor: 'pointer',
+                          outline: site.accent_color === c ? '2px solid var(--text-1)' : 'none',
+                          outlineOffset: 2,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </Field>
+              </div>
+
+              <Field label="Headline">
+                <Input
+                  value={site.headline}
+                  onChange={(e) => setSite({ ...site, headline: e.target.value })}
+                  placeholder="Book your next appointment"
+                />
+              </Field>
+
+              <Field label="Tagline">
+                <Textarea
+                  rows={2}
+                  value={site.tagline}
+                  onChange={(e) => setSite({ ...site, tagline: e.target.value })}
+                  placeholder="Choose a service and pick a time that works for you."
+                />
+              </Field>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <Field label="Contact phone">
+                  <Input
+                    value={site.contact_phone}
+                    onChange={(e) => setSite({ ...site, contact_phone: e.target.value })}
+                    placeholder="+254 700 000 000"
+                  />
+                </Field>
+                <Field label="Contact email">
+                  <Input
+                    type="email"
+                    value={site.contact_email}
+                    onChange={(e) => setSite({ ...site, contact_email: e.target.value })}
+                    placeholder="hello@business.com"
+                  />
+                </Field>
+              </div>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={site.show_products}
+                  onChange={(e) => setSite({ ...site, show_products: e.target.checked })}
+                />
+                <span>Also showcase in-stock products on the booking page</span>
+              </label>
+
+              <Button type="submit" variant="solid" loading={saving} icon={<Save size={14} />} style={{ width: '100%' }}>
+                Save &amp; publish
+              </Button>
+            </form>
+          </Card>
+
+          {/* Right: Live Preview */}
+          <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span className="section-label">Live preview</span>
+              <div style={{ display: 'flex', gap: 4, background: 'var(--surface-2)', padding: 3, borderRadius: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode('desktop')}
+                  style={{
+                    padding: '4px 10px', borderRadius: 6, border: 0, cursor: 'pointer',
+                    background: previewMode === 'desktop' ? 'var(--surface-1)' : 'transparent',
+                    color: 'var(--text-1)', display: 'flex', alignItems: 'center', gap: 5, fontSize: 12,
+                  }}
+                >
+                  <Monitor size={13} /> Desktop
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode('mobile')}
+                  style={{
+                    padding: '4px 10px', borderRadius: 6, border: 0, cursor: 'pointer',
+                    background: previewMode === 'mobile' ? 'var(--surface-1)' : 'transparent',
+                    color: 'var(--text-1)', display: 'flex', alignItems: 'center', gap: 5, fontSize: 12,
+                  }}
+                >
+                  <Smartphone size={13} /> Mobile
+                </button>
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full py-3 bg-primary text-white rounded-md font-medium hover:bg-primary/90 transition">
-              {submitting ? 'Generating link…' : 'Generate unique link'}
-            </button>
-          </form>
-        )}
+            <div style={{
+              margin: '0 auto',
+              width: previewMode === 'mobile' ? 375 : '100%',
+              transition: 'width 0.2s ease',
+              borderRadius: 16,
+              overflow: 'hidden',
+              border: '1px solid var(--border)',
+              background: isDark ? '#0b0c10' : '#f8fafc',
+              color: isDark ? '#f1f5f9' : '#0f172a',
+              boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
+            }}>
+              {/* Preview Header */}
+              <div style={{
+                padding: '28px 24px',
+                borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)'}`,
+                background: isDark ? '#11131a' : '#ffffff',
+                textAlign: 'center',
+              }}>
+                {site.logo_url && (
+                  <img
+                    src={site.logo_url}
+                    alt={site.business_name}
+                    style={{ width: 52, height: 52, borderRadius: 12, objectFit: 'cover', margin: '0 auto 12px' }}
+                  />
+                )}
+                <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: site.accent_color, marginBottom: 6 }}>
+                  {site.business_name || 'Your Business'}
+                </div>
+                <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', margin: '0 0 8px' }}>
+                  {site.headline || 'Book your appointment'}
+                </h2>
+                <p style={{ fontSize: 13.5, opacity: 0.72, maxWidth: 440, margin: '0 auto' }}>
+                  {site.tagline || 'Choose a service and pick a time that works for you.'}
+                </p>
+                {(site.contact_phone || site.contact_email) && (
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 14, fontSize: 12, opacity: 0.7 }}>
+                    {site.contact_phone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Phone size={12} /> {site.contact_phone}</span>}
+                    {site.contact_email && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Mail size={12} /> {site.contact_email}</span>}
+                  </div>
+                )}
+              </div>
 
-        {submitting && (
-          <div className="mt-8 text-center">
-            <span className="text-gray-500">Generating your unique link…</span>
-          </div>
-        )}
+              {/* Preview Body */}
+              <div style={{ padding: 24, display: 'grid', gap: 16 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', opacity: 0.6 }}>
+                  Available services ({services.length})
+                </div>
+                {services.length === 0 ? (
+                  <div style={{
+                    padding: 20, borderRadius: 12, textAlign: 'center', fontSize: 13, opacity: 0.7,
+                    border: `1px dashed ${isDark ? 'rgba(255,255,255,0.15)' : 'rgba(15,23,42,0.15)'}`,
+                  }}>
+                    No active services yet. Add services in the Services page to display them here.
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gap: 10 }}>
+                    {services.slice(0, 4).map((s) => (
+                      <div key={s.id} style={{
+                        padding: '12px 14px',
+                        borderRadius: 10,
+                        background: isDark ? '#161922' : '#ffffff',
+                        border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)'}`,
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                      }}>
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 600 }}>{s.name}</div>
+                          {s.duration_minutes && (
+                            <div style={{ fontSize: 12, opacity: 0.65, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                              <Clock size={11} /> {s.duration_minutes} min
+                            </div>
+                          )}
+                        </div>
+                        <div style={{ fontSize: 13.5, fontWeight: 600, color: site.accent_color }}>
+                          {s.price_amount != null ? `KES ${s.price_amount.toLocaleString()}` : (s.price_note || 'Enquire')}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-        {link && (
-          <div className="mt-8 p-4 bg-gray-100 rounded-border">
-            <h3 className="font-medium">Your unique booking link</h3>
-            <input
-              value={link}
-              readOnly
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-            <button
-              onClick={() => {
-                // Copied state could be added, but we'll just alert
-                alert('Link copied: ' + link);
-              }}
-              className="mt-2 inline-block px-4 py-2 bg-gray-200 text-gray-700 rounded-md">
-              Copy link
-            </button>
+                <div style={{
+                  marginTop: 4,
+                  padding: '11px 16px',
+                  borderRadius: 10,
+                  background: site.accent_color,
+                  color: '#ffffff',
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  textAlign: 'center',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                }}>
+                  <Calendar size={15} /> Book Appointment
+                </div>
+              </div>
+            </div>
           </div>
-        )}
-      </main>
-    </div>
+        </div>
+      </div>
+    </>
   );
 };
