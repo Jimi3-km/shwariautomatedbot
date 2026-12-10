@@ -130,7 +130,7 @@ publicBookingRouter.get(
       site: {
         theme: site.theme === 'dark' ? 'dark' : 'light',
         accent_color: site.accent_color || '#4f46e5',
-        headline: site.headline || `Book with ${site.business_name || tenant.business_name}`,
+        headline: site.headline || site.business_name || tenant.business_name || 'Welcome',
         tagline: site.tagline || 'Choose a service and pick a time that works for you.',
         logo_url: site.logo_url || '',
         hero_image_url: site.hero_image_url || '',
@@ -408,7 +408,7 @@ bookingWebsiteRouter.get(
         business_name: site.business_name || tenant.business_name || '',
         theme: site.theme === 'dark' ? 'dark' : 'light',
         accent_color: site.accent_color || '#4f46e5',
-        headline: site.headline || `Book with ${tenant.business_name || 'us'}`,
+        headline: site.headline || tenant.business_name || 'Welcome',
         tagline: site.tagline || 'Choose a service and pick a time that works for you.',
         logo_url: site.logo_url || '',
         hero_image_url: site.hero_image_url || '',

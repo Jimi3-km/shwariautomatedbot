@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Calendar, Clock, CheckCircle2, Phone, Mail, ShoppingBag, Sparkles, ArrowRight } from 'lucide-react';
+import { Calendar, Clock, CheckCircle2, Phone, Mail, ShoppingBag, Sparkles, ArrowRight, Menu, X } from 'lucide-react';
 import {
   getPublicBookingSite, submitPublicBooking, submitPublicOrder,
   type PublicBookingData,
@@ -66,6 +66,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>('book');
   const [page, setPage] = useState<PageTab>('home');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const [selectedService, setSelectedService] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('');
@@ -246,29 +247,53 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             )}
             <span>{business.name}</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20, fontSize: 13.5, fontWeight: 500 }}>
-            <button type="button" onClick={() => setPage('home')} style={{ background: 'none', border: 0, color: page === 'home' ? site.accent_color : text2, cursor: 'pointer', fontWeight: page === 'home' ? 700 : 500 }}>
-              Home
-            </button>
-            <button type="button" onClick={() => setPage('services')} style={{ background: 'none', border: 0, color: page === 'services' ? site.accent_color : text2, cursor: 'pointer', fontWeight: page === 'services' ? 700 : 500 }}>
-              Services
-            </button>
-            <button type="button" onClick={() => setPage('products')} style={{ background: 'none', border: 0, color: page === 'products' ? site.accent_color : text2, cursor: 'pointer', fontWeight: page === 'products' ? 700 : 500 }}>
-              Products
-            </button>
-            <button type="button" onClick={() => setPage('gallery')} style={{ background: 'none', border: 0, color: page === 'gallery' ? site.accent_color : text2, cursor: 'pointer', fontWeight: page === 'gallery' ? 700 : 500 }}>
-              Gallery
-            </button>
+          <div style={{ position: 'relative' }}>
             <button
               type="button"
-              onClick={() => { setPage('home'); setTimeout(() => scrollTo('action-sec'), 50); }}
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Navigation menu"
               style={{
-                padding: '8px 16px', borderRadius: 8, border: 0, cursor: 'pointer',
-                background: site.accent_color, color: '#fff', fontWeight: 600, fontSize: 13,
+                display: 'inline-flex', alignItems: 'center', gap: 8,
+                padding: '8px 14px', borderRadius: 10, border: `1px solid ${border}`,
+                background: cardBg, color: text1, fontSize: 13.5, fontWeight: 600, cursor: 'pointer',
               }}
             >
-              Book now
+              {menuOpen ? <X size={16} /> : <Menu size={16} />}
+              <span style={{ textTransform: 'capitalize' }}>{page}</span>
             </button>
+            {menuOpen && (
+              <div style={{
+                position: 'absolute', right: 0, top: 'calc(100% + 8px)', minWidth: 190,
+                background: cardBg, border: `1px solid ${border}`, borderRadius: 12,
+                boxShadow: '0 16px 40px rgba(0,0,0,0.18)', padding: 6, display: 'grid', gap: 2, zIndex: 50,
+              }}>
+                {(['home', 'services', 'products', 'gallery'] as PageTab[]).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => { setPage(tab); setMenuOpen(false); }}
+                    style={{
+                      textAlign: 'left', padding: '9px 12px', borderRadius: 8, border: 0, cursor: 'pointer',
+                      background: page === tab ? site.accent_color : 'transparent',
+                      color: page === tab ? '#fff' : text1, fontSize: 13.5, fontWeight: 600,
+                      textTransform: 'capitalize',
+                    }}
+                  >
+                    {tab}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => { setPage('home'); setMenuOpen(false); setTimeout(() => scrollTo('action-sec'), 50); }}
+                  style={{
+                    textAlign: 'left', padding: '9px 12px', borderRadius: 8, border: 0, cursor: 'pointer',
+                    background: 'transparent', color: site.accent_color, fontSize: 13.5, fontWeight: 700,
+                  }}
+                >
+                  Book now →
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </nav>
