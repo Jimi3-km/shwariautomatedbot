@@ -9,13 +9,14 @@ type Mode = 'book' | 'order';
 type PageTab = 'home' | 'services' | 'products' | 'gallery' | 'detail' | 'checkout';
 
 function ItemMedia({
-  imageUrl, videoUrl, gallery, alt, border,
+  imageUrl, videoUrl, gallery, alt, border, fullGallery = false,
 }: {
   imageUrl?: string | null;
   videoUrl?: string | null;
   gallery?: Array<{ url: string; kind: 'image' | 'video' }>;
   alt: string;
   border: string;
+  fullGallery?: boolean;
 }) {
   const items: Array<{ url: string; kind: 'image' | 'video' }> = [];
   if (imageUrl) items.push({ url: imageUrl, kind: 'image' });
@@ -32,28 +33,58 @@ function ItemMedia({
   return (
     <div>
       {cur.kind === 'video' ? (
-        <video src={cur.url} controls muted playsInline style={{ width: '100%', height: 190, objectFit: 'cover', background: '#000', display: 'block' }} />
+        <video
+          src={cur.url}
+          controls
+          muted
+          playsInline
+          style={{ width: '100%', height: fullGallery ? 'auto' : 240, maxHeight: fullGallery ? 540 : 240, objectFit: 'cover', background: '#000', display: 'block' }}
+        />
       ) : (
-        <img src={cur.url} alt={alt} style={{ width: '100%', height: 190, objectFit: 'cover', display: 'block' }} />
+        <img
+          src={cur.url}
+          alt={alt}
+          style={{ width: '100%', height: fullGallery ? 'auto' : 240, maxHeight: fullGallery ? 540 : 240, objectFit: 'cover', display: 'block' }}
+        />
       )}
       {items.length > 1 && (
-        <div style={{ display: 'flex', gap: 6, padding: '8px 12px 0', overflowX: 'auto' }}>
-          {items.map((m, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setIdx(i)}
-              style={{
-                width: 40, height: 40, borderRadius: 6, overflow: 'hidden', padding: 0, cursor: 'pointer',
-                border: i === idx ? '2px solid currentColor' : `1px solid ${border}`, flexShrink: 0,
-              }}
-            >
-              {m.kind === 'video'
-                ? <video src={m.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted />
-                : <img src={m.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
-            </button>
-          ))}
-        </div>
+        fullGallery ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, padding: 14 }}>
+            {items.map((m, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setIdx(i)}
+                style={{
+                  height: 120, borderRadius: 10, overflow: 'hidden', padding: 0, cursor: 'pointer',
+                  border: i === idx ? '2px solid currentColor' : `1px solid ${border}`,
+                }}
+              >
+                {m.kind === 'video'
+                  ? <video src={m.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted />
+                  : <img src={m.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: 6, padding: '8px 12px 0', overflowX: 'auto' }}>
+            {items.map((m, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setIdx(i); }}
+                style={{
+                  width: 44, height: 44, borderRadius: 6, overflow: 'hidden', padding: 0, cursor: 'pointer',
+                  border: i === idx ? '2px solid currentColor' : `1px solid ${border}`, flexShrink: 0,
+                }}
+              >
+                {m.kind === 'video'
+                  ? <video src={m.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted />
+                  : <img src={m.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+              </button>
+            ))}
+          </div>
+        )
       )}
     </div>
   );
@@ -233,6 +264,14 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
 
   return (
     <div style={{ minHeight: '100vh', background: bg, color: text1, fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif' }}>
+      <style>{`
+        .bw-nav-desktop { display: flex; align-items: center; gap: 22px; }
+        .bw-nav-mobile { display: none; position: relative; }
+        @media (max-width: 768px) {
+          .bw-nav-desktop { display: none; }
+          .bw-nav-mobile { display: block; }
+        }
+      `}</style>
       {/* Sticky Navbar */}
       <nav style={{
         position: 'sticky', top: 0, zIndex: 40,
@@ -251,7 +290,36 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             )}
             <span>{business.name}</span>
           </div>
-          <div style={{ position: 'relative' }}>
+          {/* Desktop inline nav */}
+          <div className="bw-nav-desktop" style={{ fontSize: 13.5, fontWeight: 500 }}>
+            {(['home', 'services', 'products', 'gallery'] as PageTab[]).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setPage(tab)}
+                style={{
+                  background: 'none', border: 0, cursor: 'pointer', textTransform: 'capitalize',
+                  color: page === tab ? site.accent_color : text2,
+                  fontWeight: page === tab ? 700 : 500,
+                }}
+              >
+                {tab}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => { setMode('book'); setPage('checkout'); }}
+              style={{
+                padding: '8px 16px', borderRadius: 8, border: 0, cursor: 'pointer',
+                background: site.accent_color, color: '#fff', fontWeight: 600, fontSize: 13,
+              }}
+            >
+              Book now
+            </button>
+          </div>
+
+          {/* Mobile dropdown nav */}
+          <div className="bw-nav-mobile">
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
@@ -520,7 +588,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
               ← Back to {detailItem.kind === 'service' ? 'Services' : 'Products'}
             </button>
             <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 20, overflow: 'hidden' }}>
-              <ItemMedia imageUrl={item.image_url} videoUrl={item.video_url} gallery={item.gallery} alt={item.name} border={border} />
+              <ItemMedia imageUrl={item.image_url} videoUrl={item.video_url} gallery={item.gallery} alt={item.name} border={border} fullGallery />
               <div style={{ padding: 28, display: 'grid', gap: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
                   <h2 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>{item.name}</h2>

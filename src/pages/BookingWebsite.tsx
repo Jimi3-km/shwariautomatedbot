@@ -353,14 +353,14 @@ export const BookingWebsite: React.FC = () => {
                   value={site.booking_unit || 'time_slots'}
                   onChange={(e) => setSite({ ...site, booking_unit: e.target.value as BookingSiteConfig['booking_unit'] })}
                   style={{
-                    width: '100%', padding: '8px 10px', borderRadius: 8,
-                    border: '1px solid var(--border)', background: 'var(--surface-1)', color: 'var(--text-1)', fontSize: 13.5,
+                    width: '100%', padding: '9px 12px', borderRadius: 8,
+                    border: '1px solid var(--border)', background: '#18181b', color: '#f4f4f5', fontSize: 13.5,
                   }}
                 >
-                  <option value="time_slots">Time slots (Salons, Clinics, Consultants)</option>
-                  <option value="days">Days / Nights (Airbnbs, Stays, Car Rentals, Venues)</option>
-                  <option value="sessions">Sessions (Fitness, Coaching, Workshops)</option>
-                  <option value="flexible">Flexible / Enquiry first</option>
+                  <option value="time_slots" style={{ background: '#18181b', color: '#f4f4f5' }}>Time slots (Salons, Clinics, Consultants)</option>
+                  <option value="days" style={{ background: '#18181b', color: '#f4f4f5' }}>Days / Nights (Airbnbs, Stays, Car Rentals, Venues)</option>
+                  <option value="sessions" style={{ background: '#18181b', color: '#f4f4f5' }}>Sessions (Fitness, Coaching, Workshops)</option>
+                  <option value="flexible" style={{ background: '#18181b', color: '#f4f4f5' }}>Flexible / Enquiry first</option>
                 </select>
               </Field>
 
