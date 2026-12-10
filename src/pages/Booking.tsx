@@ -73,6 +73,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const [selectedProduct, setSelectedProduct] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [appointmentDate, setAppointmentDate] = useState('');
+  const [checkoutDate, setCheckoutDate] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -134,13 +135,15 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           setSubmitting(false);
           return;
         }
+        const isDays = data?.site.booking_unit === 'days';
+        const extraNote = isDays && checkoutDate ? `Check-out: ${checkoutDate}${notes.trim() ? ` — ${notes.trim()}` : ''}` : notes.trim();
         const res = await submitPublicBooking(slug, {
           service_id: selectedService,
           customer_name: name.trim(),
           customer_email: email.trim() || undefined,
           customer_phone: phone.trim() || undefined,
           appointment_date: appointmentDate || new Date().toISOString(),
-          notes: notes.trim() || undefined,
+          notes: extraNote || undefined,
         });
         setConfirmed({
           title: isEnquiry ? 'Enquiry sent' : svc?.booking_mode === 'consultation' ? 'Consultation requested' : 'Appointment confirmed',
@@ -332,7 +335,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 display: 'inline-flex', alignItems: 'center', gap: 8,
               }}
             >
-              Book an appointment <ArrowRight size={16} />
+              Book a service <ArrowRight size={16} />
             </button>
             {products.length > 0 && (
               <button
@@ -615,8 +618,35 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
               </label>
               {(() => {
                 const svc = services.find((s) => s.id === selectedService);
-                const isEnquiry = svc?.booking_mode === 'enquiry';
+                const isEnquiry = svc?.booking_mode === 'enquiry' || site.booking_unit === 'flexible';
+                const isDays = site.booking_unit === 'days';
                 const isConsult = svc?.booking_mode === 'consultation';
+                if (isDays) {
+                  return (
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                      <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+                        <span>Check-in date *</span>
+                        <input
+                          type="date"
+                          required
+                          value={appointmentDate}
+                          onChange={(e) => setAppointmentDate(e.target.value)}
+                          style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+                        />
+                      </label>
+                      <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+                        <span>Check-out date *</span>
+                        <input
+                          type="date"
+                          required
+                          value={checkoutDate}
+                          onChange={(e) => setCheckoutDate(e.target.value)}
+                          style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+                        />
+                      </label>
+                    </div>
+                  );
+                }
                 return (
                   <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
                     <span>

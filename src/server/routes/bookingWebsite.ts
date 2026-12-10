@@ -136,6 +136,7 @@ publicBookingRouter.get(
         hero_image_url: site.hero_image_url || '',
         contact_phone: site.contact_phone || '',
         contact_email: site.contact_email || '',
+        booking_unit: site.booking_unit || 'time_slots',
         show_products: site.show_products !== false,
       },
       services: services ?? [],
@@ -414,6 +415,7 @@ bookingWebsiteRouter.get(
         hero_image_url: site.hero_image_url || '',
         contact_phone: site.contact_phone || '',
         contact_email: site.contact_email || '',
+        booking_unit: site.booking_unit || 'time_slots',
         show_products: site.show_products !== false,
       },
     });
@@ -454,6 +456,9 @@ bookingWebsiteRouter.put(
       hero_image_url: String(body.hero_image_url || '').trim().slice(0, 500),
       contact_phone: String(body.contact_phone || '').trim().slice(0, 40),
       contact_email: String(body.contact_email || '').trim().slice(0, 120),
+      booking_unit: ['time_slots', 'days', 'sessions', 'flexible'].includes(String(body.booking_unit))
+        ? String(body.booking_unit)
+        : 'time_slots',
       show_products: Boolean(body.show_products),
     };
 

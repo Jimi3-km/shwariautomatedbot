@@ -834,6 +834,7 @@ export interface BookingSiteConfig {
   hero_image_url?: string;
   contact_phone: string;
   contact_email: string;
+  booking_unit?: 'time_slots' | 'days' | 'sessions' | 'flexible';
   show_products: boolean;
 }
 

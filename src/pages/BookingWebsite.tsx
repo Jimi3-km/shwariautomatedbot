@@ -34,6 +34,7 @@ export const BookingWebsite: React.FC = () => {
     hero_image_url: '',
     contact_phone: '',
     contact_email: '',
+    booking_unit: 'time_slots',
     show_products: false,
   });
 
@@ -346,6 +347,22 @@ export const BookingWebsite: React.FC = () => {
                   />
                 </Field>
               </div>
+
+              <Field label="Booking policy" hint="How customers book your services (e.g. Days for Airbnbs/rentals, Time slots for salons/clinics).">
+                <select
+                  value={site.booking_unit || 'time_slots'}
+                  onChange={(e) => setSite({ ...site, booking_unit: e.target.value as BookingSiteConfig['booking_unit'] })}
+                  style={{
+                    width: '100%', padding: '8px 10px', borderRadius: 8,
+                    border: '1px solid var(--border)', background: 'var(--surface-1)', color: 'var(--text-1)', fontSize: 13.5,
+                  }}
+                >
+                  <option value="time_slots">Time slots (Salons, Clinics, Consultants)</option>
+                  <option value="days">Days / Nights (Airbnbs, Stays, Car Rentals, Venues)</option>
+                  <option value="sessions">Sessions (Fitness, Coaching, Workshops)</option>
+                  <option value="flexible">Flexible / Enquiry first</option>
+                </select>
+              </Field>
 
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
                 <input
