@@ -77,21 +77,26 @@ publicBookingRouter.get(
       ? tenant.booking_site
       : {};
 
-    const [{ data: services }, { data: products }] = await Promise.all([
+    const [{ data: services }, { data: products }, { data: webchat }] = await Promise.all([
       serviceClient
         .from('services')
         .select('id, name, description, price_amount, price_note, duration_minutes, booking_mode')
         .eq('tenant_id', tenant.id)
         .eq('active', true)
         .order('name', { ascending: true }),
-      site.show_products
-        ? serviceClient
-            .from('products')
-            .select('id, name, description, price, currency, image_url, in_stock')
-            .eq('tenant_id', tenant.id)
-            .eq('in_stock', true)
-            .order('name', { ascending: true })
-        : Promise.resolve({ data: [] }),
+      serviceClient
+        .from('products')
+        .select('id, name, description, price, currency, image_url, in_stock')
+        .eq('tenant_id', tenant.id)
+        .eq('in_stock', true)
+        .order('name', { ascending: true }),
+      serviceClient
+        .from('channels')
+        .select('channel_account_id')
+        .eq('tenant_id', tenant.id)
+        .eq('channel_type', 'webchat')
+        .eq('status', 'active')
+        .maybeSingle(),
     ]);
 
     res.json({
@@ -107,10 +112,11 @@ publicBookingRouter.get(
         logo_url: site.logo_url || '',
         contact_phone: site.contact_phone || '',
         contact_email: site.contact_email || '',
-        show_products: Boolean(site.show_products),
+        show_products: site.show_products !== false,
       },
       services: services ?? [],
       products: products ?? [],
+      webchat_site_key: webchat?.channel_account_id ?? null,
     });
   })
 );
@@ -180,6 +186,63 @@ publicBookingRouter.post(
     }
 
     res.status(201).json({ appointment });
+  })
+);
+
+publicBookingRouter.post(
+  '/public/booking/:slug/order',
+  handler(async (req, res) => {
+    const slug = sanitizeSlug(req.params.slug || '');
+    if (!slug) return res.status(404).json({ error: 'Booking page not found.' });
+
+    const { data: tenant } = await serviceClient
+      .from('tenants')
+      .select('id, currency')
+      .ilike('booking_slug', slug)
+      .maybeSingle();
+
+    if (!tenant) return res.status(404).json({ error: 'Booking page not found.' });
+
+    const { product_id, quantity, customer_name, customer_email, customer_phone, notes } = req.body ?? {};
+    if (!product_id || !customer_name || (!customer_email && !customer_phone)) {
+      return res.status(400).json({ error: 'Product, your name, and an email or phone number are required.' });
+    }
+
+    const qty = Math.max(1, Math.min(99, parseInt(String(quantity ?? '1'), 10) || 1));
+    const { data: product } = await serviceClient
+      .from('products')
+      .select('id, name, price, currency')
+      .eq('id', product_id)
+      .eq('tenant_id', tenant.id)
+      .eq('in_stock', true)
+      .maybeSingle();
+
+    if (!product) return res.status(404).json({ error: 'Selected product is no longer available.' });
+
+    const total = product.price != null ? Number(product.price) * qty : null;
+    const contact = [customer_phone, customer_email].filter(Boolean).join(' · ');
+
+    const { data: order, error: insertErr } = await serviceClient
+      .from('orders')
+      .insert({
+        tenant_id: tenant.id,
+        customer_name: String(customer_name).trim(),
+        customer_contact: contact,
+        items: [{ product_id: product.id, name: product.name, quantity: qty, price: product.price }],
+        total_amount: total,
+        currency: product.currency || tenant.currency || 'KES',
+        status: 'pending',
+        notes: notes ? String(notes).trim() : 'Placed via booking website',
+      })
+      .select('id, total_amount, currency, status')
+      .single();
+
+    if (insertErr) {
+      console.error('[public/booking/order] insert failed:', insertErr.message);
+      return res.status(500).json({ error: 'Could not place your order. Please try again.' });
+    }
+
+    res.status(201).json({ order });
   })
 );
 

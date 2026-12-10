@@ -84,7 +84,6 @@ const NAV_GROUPS: NavGroup[] = [
   { id: 'setup', label: 'Setup', items: [
     { to: '/integrations', label: 'Integrations', icon: Plug },
     { to: '/settings', label: 'Settings', icon: SettingsIcon },
-    { to: '/booking', label: 'Booking', icon: CalendarDays, adminOnly: true }
   ] },
   { id: 'platform', label: 'Platform', items: [
     { to: '/platform', label: 'All businesses', icon: Building2, badge: 'platform', platformOnly: true },

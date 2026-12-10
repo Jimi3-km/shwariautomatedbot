@@ -873,10 +873,26 @@ export interface PublicBookingData {
     image_url: string | null;
     in_stock: boolean;
   }>;
+  webchat_site_key?: string | null;
 }
 
 export const getPublicBookingSite = (slug: string) =>
   request<PublicBookingData>(`/public/booking/${encodeURIComponent(slug)}`);
+
+export const submitPublicOrder = (
+  slug: string,
+  body: {
+    product_id: string;
+    quantity?: number;
+    customer_name: string;
+    customer_email?: string;
+    customer_phone?: string;
+    notes?: string;
+  }
+) => request<{ order: { id: string; total_amount: number | null; currency: string; status: string } }>(
+  `/public/booking/${encodeURIComponent(slug)}/order`,
+  { method: 'POST', body }
+);
 
 export const submitPublicBooking = (
   slug: string,
