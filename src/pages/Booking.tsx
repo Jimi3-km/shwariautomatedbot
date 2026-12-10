@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Calendar, Clock, CheckCircle2, Phone, Mail, ShoppingBag, Sparkles } from 'lucide-react';
+import { Calendar, Clock, CheckCircle2, Phone, Mail, ShoppingBag, Sparkles, ArrowRight } from 'lucide-react';
 import {
   getPublicBookingSite, submitPublicBooking, submitPublicOrder,
   type PublicBookingData,
@@ -44,7 +44,6 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  // Embed the business's webchat widget directly on the booking website
   useEffect(() => {
     const siteKey = data?.webchat_site_key;
     if (!siteKey) return;
@@ -58,6 +57,10 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
     document.body.appendChild(script);
     return () => { script.remove(); };
   }, [data?.webchat_site_key]);
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,186 +171,264 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
 
   return (
     <div style={{ minHeight: '100vh', background: bg, color: text1, fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif' }}>
-      {/* Editorial Hero Header */}
-      <header style={{ background: cardBg, borderBottom: `1px solid ${border}`, padding: '44px 20px 36px', textAlign: 'center' }}>
-        <div style={{ maxWidth: 720, margin: '0 auto' }}>
-          {site.logo_url ? (
-            <img src={site.logo_url} alt={business.name} style={{ width: 64, height: 64, borderRadius: 16, objectFit: 'cover', margin: '0 auto 16px', border: `1px solid ${border}` }} />
-          ) : (
-            <div style={{ width: 48, height: 48, borderRadius: 14, background: site.accent_color, color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-              <Sparkles size={22} />
-            </div>
-          )}
-          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: site.accent_color, marginBottom: 8 }}>
-            {business.name}
+      {/* Sticky Navbar */}
+      <nav style={{
+        position: 'sticky', top: 0, zIndex: 40,
+        background: isDark ? 'rgba(9,10,15,0.85)' : 'rgba(255,255,255,0.85)',
+        backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+        borderBottom: `1px solid ${border}`,
+      }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 20px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, fontSize: 16 }}>
+            {site.logo_url ? (
+              <img src={site.logo_url} alt={business.name} style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover' }} />
+            ) : (
+              <div style={{ width: 32, height: 32, borderRadius: 8, background: site.accent_color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Sparkles size={16} />
+              </div>
+            )}
+            <span>{business.name}</span>
           </div>
-          <h1 style={{ fontSize: 'clamp(26px, 4.5vw, 38px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.15, margin: '0 0 12px' }}>
-            {site.headline}
-          </h1>
-          <p style={{ fontSize: 15.5, color: text2, maxWidth: 520, margin: '0 auto', lineHeight: 1.6 }}>
-            {site.tagline}
-          </p>
-          {(site.contact_phone || site.contact_email) && (
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 20, marginTop: 18, fontSize: 13, color: text2, flexWrap: 'wrap' }}>
-              {site.contact_phone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Phone size={14} /> {site.contact_phone}</span>}
-              {site.contact_email && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Mail size={14} /> {site.contact_email}</span>}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20, fontSize: 13.5, fontWeight: 500 }}>
+            {services.length > 0 && (
+              <button type="button" onClick={() => scrollTo('services-sec')} style={{ background: 'none', border: 0, color: text2, cursor: 'pointer' }}>
+                Services
+              </button>
+            )}
+            {products.length > 0 && (
+              <button type="button" onClick={() => scrollTo('products-sec')} style={{ background: 'none', border: 0, color: text2, cursor: 'pointer' }}>
+                Products
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => scrollTo('action-sec')}
+              style={{
+                padding: '8px 16px', borderRadius: 8, border: 0, cursor: 'pointer',
+                background: site.accent_color, color: '#fff', fontWeight: 600, fontSize: 13,
+              }}
+            >
+              Book now
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section style={{ maxWidth: 1120, margin: '0 auto', padding: '48px 20px 40px' }}>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: site.hero_image_url ? 'repeat(auto-fit, minmax(300px, 1fr))' : '1fr',
+          gap: 36,
+          alignItems: 'center',
+          textAlign: site.hero_image_url ? 'left' : 'center',
+        }}>
+          <div style={{ maxWidth: site.hero_image_url ? 540 : 680, margin: site.hero_image_url ? 0 : '0 auto' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: site.accent_color, marginBottom: 12 }}>
+              {business.name}
+            </div>
+            <h1 style={{ fontSize: 'clamp(30px, 5vw, 48px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, margin: '0 0 16px' }}>
+              {site.headline}
+            </h1>
+            <p style={{ fontSize: 16.5, color: text2, lineHeight: 1.65, margin: '0 0 24px' }}>
+              {site.tagline}
+            </p>
+            <div style={{ display: 'flex', gap: 12, justifyContent: site.hero_image_url ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => scrollTo('action-sec')}
+                style={{
+                  padding: '12px 24px', borderRadius: 10, border: 0, cursor: 'pointer',
+                  background: site.accent_color, color: '#fff', fontSize: 14.5, fontWeight: 600,
+                  display: 'inline-flex', alignItems: 'center', gap: 8,
+                }}
+              >
+                Book an appointment <ArrowRight size={16} />
+              </button>
+              {products.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => scrollTo('products-sec')}
+                  style={{
+                    padding: '12px 22px', borderRadius: 10, border: `1px solid ${border}`, cursor: 'pointer',
+                    background: cardBg, color: text1, fontSize: 14.5, fontWeight: 600,
+                  }}
+                >
+                  Browse products
+                </button>
+              )}
+            </div>
+          </div>
+
+          {site.hero_image_url && (
+            <div style={{ borderRadius: 20, overflow: 'hidden', border: `1px solid ${border}`, boxShadow: '0 24px 48px rgba(0,0,0,0.12)' }}>
+              <img src={site.hero_image_url} alt={business.name} style={{ width: '100%', height: 360, objectFit: 'cover', display: 'block' }} />
             </div>
           )}
         </div>
-      </header>
+      </section>
 
-      {/* Main Content */}
-      <main style={{ maxWidth: 1040, margin: '0 auto', padding: '36px 20px 80px' }}>
-        {/* Mode Switcher if both services and products exist */}
-        {services.length > 0 && products.length > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 28 }}>
-            <div style={{ display: 'inline-flex', padding: 4, borderRadius: 12, background: cardBg, border: `1px solid ${border}` }}>
-              <button
-                type="button"
-                onClick={() => setMode('book')}
-                style={{
-                  padding: '8px 18px', borderRadius: 8, border: 0, cursor: 'pointer', fontSize: 13.5, fontWeight: 600,
-                  background: mode === 'book' ? site.accent_color : 'transparent',
-                  color: mode === 'book' ? '#fff' : text2,
-                  display: 'inline-flex', alignItems: 'center', gap: 7,
-                }}
-              >
-                <Calendar size={14} /> Book a Service ({services.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('order')}
-                style={{
-                  padding: '8px 18px', borderRadius: 8, border: 0, cursor: 'pointer', fontSize: 13.5, fontWeight: 600,
-                  background: mode === 'order' ? site.accent_color : 'transparent',
-                  color: mode === 'order' ? '#fff' : text2,
-                  display: 'inline-flex', alignItems: 'center', gap: 7,
-                }}
-              >
-                <ShoppingBag size={14} /> Shop Products ({products.length})
-              </button>
-            </div>
+      {/* Services Visual Grid */}
+      {services.length > 0 && (
+        <section id="services-sec" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 20px' }}>
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: site.accent_color }}>Services</div>
+            <h2 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '4px 0 0' }}>What we offer</h2>
           </div>
-        )}
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 28, alignItems: 'start' }}>
-          {/* Left: Catalogue */}
-          <div style={{ display: 'grid', gap: 16 }}>
-            {mode === 'book' ? (
-              <>
-                <h2 style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: text2, margin: 0 }}>
-                  Select a service
-                </h2>
-                {services.length === 0 ? (
-                  <div style={{ padding: 24, borderRadius: 14, background: cardBg, border: `1px solid ${border}`, color: text2, fontSize: 14 }}>
-                    No services are currently listed.
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 18 }}>
+            {services.map((s) => {
+              const active = mode === 'book' && selectedService === s.id;
+              return (
+                <div key={s.id} style={{
+                  background: cardBg, border: `2px solid ${active ? site.accent_color : border}`,
+                  borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column',
+                }}>
+                  {s.video_url ? (
+                    <video src={s.video_url} controls muted playsInline style={{ width: '100%', height: 180, objectFit: 'cover', background: '#000' }} />
+                  ) : s.image_url ? (
+                    <img src={s.image_url} alt={s.name} style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }} />
+                  ) : null}
+                  <div style={{ padding: 18, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                        <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{s.name}</h3>
+                        <span style={{ fontSize: 14, fontWeight: 700, color: site.accent_color, whiteSpace: 'nowrap' }}>
+                          {s.price_amount != null ? `KES ${s.price_amount.toLocaleString()}` : (s.price_note || 'Enquire')}
+                        </span>
+                      </div>
+                      {s.description && <p style={{ fontSize: 13.5, color: text2, margin: '8px 0 0', lineHeight: 1.5 }}>{s.description}</p>}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, borderTop: `1px solid ${border}` }}>
+                      <span style={{ fontSize: 12.5, color: text2, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <Clock size={13} /> {s.duration_minutes ? `${s.duration_minutes} min` : 'Flexible'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => { setMode('book'); setSelectedService(s.id); scrollTo('action-sec'); }}
+                        style={{
+                          padding: '7px 14px', borderRadius: 8, border: 0, cursor: 'pointer',
+                          background: active ? site.accent_color : inputBg,
+                          color: active ? '#fff' : text1, fontSize: 12.5, fontWeight: 600,
+                        }}
+                      >
+                        {active ? 'Selected' : 'Book this'}
+                      </button>
+                    </div>
                   </div>
-                ) : (
-                  <div style={{ display: 'grid', gap: 10 }}>
-                    {services.map((s) => {
-                      const active = selectedService === s.id;
-                      return (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => setSelectedService(s.id)}
-                          style={{
-                            textAlign: 'left',
-                            padding: '16px 18px',
-                            borderRadius: 14,
-                            background: cardBg,
-                            border: `2px solid ${active ? site.accent_color : border}`,
-                            cursor: 'pointer',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            gap: 14,
-                            color: text1,
-                            transition: 'border-color 0.15s ease',
-                          }}
-                        >
-                          <div>
-                            <div style={{ fontSize: 15, fontWeight: 600 }}>{s.name}</div>
-                            {s.description && <div style={{ fontSize: 13, color: text2, marginTop: 4, lineHeight: 1.45 }}>{s.description}</div>}
-                            {s.duration_minutes && (
-                              <div style={{ fontSize: 12, color: text2, display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 8 }}>
-                                <Clock size={12} /> {s.duration_minutes} min
-                              </div>
-                            )}
-                          </div>
-                          <div style={{ fontSize: 14.5, fontWeight: 700, color: site.accent_color, whiteSpace: 'nowrap' }}>
-                            {s.price_amount != null ? `KES ${s.price_amount.toLocaleString()}` : (s.price_note || 'Enquire')}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <h2 style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: text2, margin: 0 }}>
-                  Select a product
-                </h2>
-                {products.length === 0 ? (
-                  <div style={{ padding: 24, borderRadius: 14, background: cardBg, border: `1px solid ${border}`, color: text2, fontSize: 14 }}>
-                    No products are currently in stock.
-                  </div>
-                ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 12 }}>
-                    {products.map((p) => {
-                      const active = selectedProduct === p.id;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => setSelectedProduct(p.id)}
-                          style={{
-                            textAlign: 'left',
-                            background: cardBg,
-                            border: `2px solid ${active ? site.accent_color : border}`,
-                            borderRadius: 14,
-                            overflow: 'hidden',
-                            cursor: 'pointer',
-                            color: text1,
-                            padding: 0,
-                          }}
-                        >
-                          {p.image_url && (
-                            <img src={p.image_url} alt={p.name} style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
-                          )}
-                          <div style={{ padding: 14 }}>
-                            <div style={{ fontSize: 14.5, fontWeight: 600 }}>{p.name}</div>
-                            {p.description && <div style={{ fontSize: 12.5, color: text2, marginTop: 4 }}>{p.description}</div>}
-                            {p.price != null && (
-                              <div style={{ fontSize: 14, fontWeight: 700, color: site.accent_color, marginTop: 8 }}>
-                                {p.currency || 'KES'} {p.price.toLocaleString()}
-                              </div>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
+                </div>
+              );
+            })}
           </div>
+        </section>
+      )}
 
-          {/* Right: Action Form */}
-          <form onSubmit={handleSubmit} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: 26, display: 'grid', gap: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 700 }}>
-              {mode === 'book' ? <Calendar size={18} color={site.accent_color} /> : <ShoppingBag size={18} color={site.accent_color} />}
-              {mode === 'book' ? 'Book your appointment' : 'Place your order'}
+      {/* Products Visual Grid */}
+      {products.length > 0 && (
+        <section id="products-sec" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 20px' }}>
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: site.accent_color }}>Catalogue</div>
+            <h2 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '4px 0 0' }}>Products</h2>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 18 }}>
+            {products.map((p) => {
+              const active = mode === 'order' && selectedProduct === p.id;
+              return (
+                <div key={p.id} style={{
+                  background: cardBg, border: `2px solid ${active ? site.accent_color : border}`,
+                  borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column',
+                }}>
+                  {p.video_url ? (
+                    <video src={p.video_url} controls muted playsInline style={{ width: '100%', height: 180, objectFit: 'cover', background: '#000' }} />
+                  ) : p.image_url ? (
+                    <img src={p.image_url} alt={p.name} style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }} />
+                  ) : null}
+                  <div style={{ padding: 16, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
+                    <div>
+                      <h3 style={{ fontSize: 15.5, fontWeight: 700, margin: 0 }}>{p.name}</h3>
+                      {p.description && <p style={{ fontSize: 13, color: text2, margin: '6px 0 0', lineHeight: 1.45 }}>{p.description}</p>}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, borderTop: `1px solid ${border}` }}>
+                      <span style={{ fontSize: 14.5, fontWeight: 700, color: site.accent_color }}>
+                        {p.price != null ? `${p.currency || 'KES'} ${p.price.toLocaleString()}` : 'Enquire'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => { setMode('order'); setSelectedProduct(p.id); scrollTo('action-sec'); }}
+                        style={{
+                          padding: '7px 14px', borderRadius: 8, border: 0, cursor: 'pointer',
+                          background: active ? site.accent_color : inputBg,
+                          color: active ? '#fff' : text1, fontSize: 12.5, fontWeight: 600,
+                        }}
+                      >
+                        {active ? 'Selected' : 'Order'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Booking / Order Form Section */}
+      <section id="action-sec" style={{ maxWidth: 640, margin: '24px auto 0', padding: '24px 20px 64px' }}>
+        <form onSubmit={handleSubmit} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 20, padding: 28, display: 'grid', gap: 16, boxShadow: '0 16px 40px rgba(0,0,0,0.06)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 18, fontWeight: 700 }}>
+              {mode === 'book' ? <Calendar size={20} color={site.accent_color} /> : <ShoppingBag size={20} color={site.accent_color} />}
+              {mode === 'book' ? 'Complete your booking' : 'Complete your order'}
             </div>
-
-            {submitError && (
-              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'rgba(239,68,68,0.12)', color: '#ef4444', fontSize: 13 }}>
-                {submitError}
+            {services.length > 0 && products.length > 0 && (
+              <div style={{ display: 'inline-flex', padding: 3, borderRadius: 10, background: inputBg, border: `1px solid ${border}` }}>
+                <button
+                  type="button"
+                  onClick={() => setMode('book')}
+                  style={{
+                    padding: '5px 12px', borderRadius: 7, border: 0, cursor: 'pointer', fontSize: 12.5, fontWeight: 600,
+                    background: mode === 'book' ? site.accent_color : 'transparent',
+                    color: mode === 'book' ? '#fff' : text2,
+                  }}
+                >
+                  Service
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode('order')}
+                  style={{
+                    padding: '5px 12px', borderRadius: 7, border: 0, cursor: 'pointer', fontSize: 12.5, fontWeight: 600,
+                    background: mode === 'order' ? site.accent_color : 'transparent',
+                    color: mode === 'order' ? '#fff' : text2,
+                  }}
+                >
+                  Product
+                </button>
               </div>
             )}
+          </div>
 
-            {mode === 'book' ? (
+          {submitError && (
+            <div style={{ padding: '10px 12px', borderRadius: 8, background: 'rgba(239,68,68,0.12)', color: '#ef4444', fontSize: 13 }}>
+              {submitError}
+            </div>
+          )}
+
+          {mode === 'book' ? (
+            <>
+              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+                <span>Service *</span>
+                <select
+                  value={selectedService}
+                  onChange={(e) => setSelectedService(e.target.value)}
+                  style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+                >
+                  {services.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} {s.price_amount != null ? `— KES ${s.price_amount.toLocaleString()}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
                 <span>Preferred date &amp; time *</span>
                 <input
@@ -358,7 +439,23 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                   style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
                 />
               </label>
-            ) : (
+            </>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
+              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+                <span>Product *</span>
+                <select
+                  value={selectedProduct}
+                  onChange={(e) => setSelectedProduct(e.target.value)}
+                  style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+                >
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} {p.price != null ? `— ${p.currency || 'KES'} ${p.price.toLocaleString()}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
                 <span>Quantity *</span>
                 <input
@@ -371,20 +468,22 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                   style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
                 />
               </label>
-            )}
+            </div>
+          )}
 
-            <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
-              <span>Your name *</span>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Jane Doe"
-                style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
-              />
-            </label>
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+            <span>Your name *</span>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Jane Doe"
+              style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+            />
+          </label>
 
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
               <span>Phone number *</span>
               <input
@@ -395,7 +494,6 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
               />
             </label>
-
             <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
               <span>Email address</span>
               <input
@@ -406,38 +504,49 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
               />
             </label>
+          </div>
 
-            <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
-              <span>Notes (optional)</span>
-              <textarea
-                rows={2}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Any special requests or delivery details…"
-                style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14, resize: 'vertical' }}
-              />
-            </label>
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+            <span>Notes (optional)</span>
+            <textarea
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Any special requests or delivery details…"
+              style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14, resize: 'vertical' }}
+            />
+          </label>
 
-            <button
-              type="submit"
-              disabled={submitting || (mode === 'book' ? services.length === 0 : products.length === 0)}
-              style={{
-                padding: '12px 18px',
-                borderRadius: 10,
-                border: 0,
-                background: site.accent_color,
-                color: '#ffffff',
-                fontSize: 14.5,
-                fontWeight: 600,
-                cursor: submitting ? 'wait' : 'pointer',
-                opacity: submitting ? 0.65 : 1,
-              }}
-            >
-              {submitting ? 'Submitting…' : mode === 'book' ? 'Confirm booking' : 'Place order'}
-            </button>
-          </form>
+          <button
+            type="submit"
+            disabled={submitting || (mode === 'book' ? services.length === 0 : products.length === 0)}
+            style={{
+              padding: '13px 18px',
+              borderRadius: 10,
+              border: 0,
+              background: site.accent_color,
+              color: '#ffffff',
+              fontSize: 15,
+              fontWeight: 600,
+              cursor: submitting ? 'wait' : 'pointer',
+              opacity: submitting ? 0.65 : 1,
+            }}
+          >
+            {submitting ? 'Submitting…' : mode === 'book' ? 'Confirm booking' : 'Place order'}
+          </button>
+        </form>
+      </section>
+
+      {/* Footer */}
+      <footer style={{ borderTop: `1px solid ${border}`, padding: '28px 20px', textAlign: 'center', fontSize: 13, color: text2 }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <span>© {new Date().getFullYear()} {business.name}</span>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            {site.contact_phone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Phone size={13} /> {site.contact_phone}</span>}
+            {site.contact_email && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Mail size={13} /> {site.contact_email}</span>}
+          </div>
         </div>
-      </main>
+      </footer>
     </div>
   );
 };

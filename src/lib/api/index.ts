@@ -224,6 +224,7 @@ export interface ProductInput {
   payment_options?: Record<string, unknown>;
   in_stock?: boolean;
   image_url?: string | null;
+  video_url?: string | null;
 }
 
 export const getProducts = () => request<{ products: Product[] }>('/products');
@@ -829,6 +830,7 @@ export interface BookingSiteConfig {
   headline: string;
   tagline: string;
   logo_url: string;
+  hero_image_url?: string;
   contact_phone: string;
   contact_email: string;
   show_products: boolean;
@@ -846,10 +848,22 @@ export const uploadBookingLogo = (file: File) => {
   return request<{ url: string }>('/booking-website/logo', { method: 'POST', body: form });
 };
 
+export const uploadBookingHero = (file: File) => {
+  const form = new FormData();
+  form.append('file', file);
+  return request<{ url: string }>('/booking-website/hero', { method: 'POST', body: form });
+};
+
 export const uploadProductImage = (file: File) => {
   const form = new FormData();
   form.append('file', file);
   return request<{ url: string }>('/products/image', { method: 'POST', body: form });
+};
+
+export const uploadServiceMedia = (file: File) => {
+  const form = new FormData();
+  form.append('file', file);
+  return request<{ url: string; kind: 'image' | 'video' }>('/services/media', { method: 'POST', body: form });
 };
 
 export interface PublicBookingData {
@@ -863,6 +877,8 @@ export interface PublicBookingData {
     price_note: string | null;
     duration_minutes: number | null;
     booking_mode: string;
+    image_url?: string | null;
+    video_url?: string | null;
   }>;
   products: Array<{
     id: string;
@@ -871,6 +887,7 @@ export interface PublicBookingData {
     price: number | null;
     currency: string | null;
     image_url: string | null;
+    video_url?: string | null;
     in_stock: boolean;
   }>;
   webchat_site_key?: string | null;

@@ -4,7 +4,7 @@ import {
   Calendar, Clock, Phone, Mail, Save,
 } from 'lucide-react';
 import {
-  getBookingWebsite, updateBookingWebsite, uploadBookingLogo, getServices,
+  getBookingWebsite, updateBookingWebsite, uploadBookingLogo, uploadBookingHero, getServices,
   type BookingSiteConfig,
 } from '../lib/api';
 import type { Service } from '../types';
@@ -17,6 +17,7 @@ export const BookingWebsite: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingHero, setUploadingHero] = useState(false);
   const [copied, setCopied] = useState(false);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [services, setServices] = useState<Service[]>([]);
@@ -29,6 +30,7 @@ export const BookingWebsite: React.FC = () => {
     headline: '',
     tagline: '',
     logo_url: '',
+    hero_image_url: '',
     contact_phone: '',
     contact_email: '',
     show_products: false,
@@ -69,6 +71,21 @@ export const BookingWebsite: React.FC = () => {
       toast.push('error', err instanceof Error ? err.message : 'Logo upload failed.');
     } finally {
       setUploadingLogo(false);
+    }
+  };
+
+  const handleHeroUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingHero(true);
+    try {
+      const { url } = await uploadBookingHero(file);
+      setSite((prev) => ({ ...prev, hero_image_url: url }));
+      toast.push('success', 'Hero banner uploaded.');
+    } catch (err) {
+      toast.push('error', err instanceof Error ? err.message : 'Hero upload failed.');
+    } finally {
+      setUploadingHero(false);
     }
   };
 
@@ -194,6 +211,33 @@ export const BookingWebsite: React.FC = () => {
                 </div>
               </Field>
 
+              <Field label="Hero banner image" hint="Optional wide photo shown at the top of your website.">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  {site.hero_image_url && (
+                    <img
+                      src={site.hero_image_url}
+                      alt="Hero"
+                      style={{ width: 72, height: 42, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border)' }}
+                    />
+                  )}
+                  <label style={{ cursor: 'pointer' }}>
+                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleHeroUpload} style={{ display: 'none' }} />
+                    <span className="btn btn-outline btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12.5 }}>
+                      <Upload size={13} /> {uploadingHero ? 'Uploading…' : 'Upload banner'}
+                    </span>
+                  </label>
+                  {site.hero_image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setSite({ ...site, hero_image_url: '' })}
+                      style={{ fontSize: 12, color: 'var(--text-3)', background: 'none', border: 0, cursor: 'pointer' }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </Field>
+
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <Field label="Theme">
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
@@ -254,6 +298,33 @@ export const BookingWebsite: React.FC = () => {
                   onChange={(e) => setSite({ ...site, tagline: e.target.value })}
                   placeholder="Choose a service and pick a time that works for you."
                 />
+              </Field>
+
+              <Field label="Hero banner image" hint="Optional wide photo shown at the top of your website.">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  {site.hero_image_url && (
+                    <img
+                      src={site.hero_image_url}
+                      alt="Hero"
+                      style={{ width: 72, height: 42, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border)' }}
+                    />
+                  )}
+                  <label style={{ cursor: 'pointer' }}>
+                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleHeroUpload} style={{ display: 'none' }} />
+                    <span className="btn btn-outline btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12.5 }}>
+                      <Upload size={13} /> {uploadingHero ? 'Uploading…' : 'Upload banner'}
+                    </span>
+                  </label>
+                  {site.hero_image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setSite({ ...site, hero_image_url: '' })}
+                      style={{ fontSize: 12, color: 'var(--text-3)', background: 'none', border: 0, cursor: 'pointer' }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
               </Field>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>

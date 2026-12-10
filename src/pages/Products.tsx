@@ -31,12 +31,12 @@ function fromPairs(pairs: Pair[]): Record<string, string> {
 interface FormState {
   id: string | null;
   name: string; sku: string; description: string; price: string;
-  inStock: boolean; variant: Pair[]; paymentOptions: Pair[]; imageUrl: string;
+  inStock: boolean; variant: Pair[]; paymentOptions: Pair[]; imageUrl: string; videoUrl: string;
 }
 
 const emptyForm: FormState = {
   id: null, name: '', sku: '', description: '', price: '',
-  inStock: true, variant: [], paymentOptions: [], imageUrl: '',
+  inStock: true, variant: [], paymentOptions: [], imageUrl: '', videoUrl: '',
 };
 
 /**
@@ -62,6 +62,7 @@ export function Products() {
       payment_options: fromPairs(input.paymentOptions),
       in_stock: input.inStock,
       image_url: input.imageUrl.trim() || null,
+      video_url: input.videoUrl.trim() || null,
     };
     if (input.id) await updateProduct(input.id, body);
     else await createProduct(body);
@@ -98,6 +99,7 @@ export function Products() {
       id: p.id, name: p.name, sku: p.sku ?? '', description: p.description ?? '',
       price: p.price == null ? '' : String(p.price), inStock: p.in_stock,
       imageUrl: p.image_url ?? '',
+      videoUrl: p.video_url ?? '',
       variant: toPairs(p.variant as Record<string, unknown>),
       paymentOptions: toPairs(p.payment_options as Record<string, unknown>),
     });
@@ -272,6 +274,44 @@ function ProductModal({
               <button
                 type="button"
                 onClick={() => onChange({ ...form, imageUrl: '' })}
+                style={{ fontSize: 12, color: 'var(--text-3)', background: 'none', border: 0, cursor: 'pointer' }}
+              >
+                Remove
+              </button>
+            )}
+          </div>
+        </Field>
+
+        <Field label="Product video" hint="Optional MP4/WebM clip shown on your booking website.">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {form.videoUrl && (
+              <video src={form.videoUrl} style={{ width: 72, height: 48, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border)' }} muted />
+            )}
+            <label style={{ cursor: 'pointer' }}>
+              <input
+                type="file"
+                accept="video/mp4,video/webm,video/quicktime"
+                style={{ display: 'none' }}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const { url } = await uploadProductImage(file);
+                    onChange({ ...form, videoUrl: url });
+                  } catch { /* handled by user retry */ }
+                }}
+              />
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px',
+                borderRadius: 8, border: '1px solid var(--border)', fontSize: 12.5,
+              }}>
+                Upload video
+              </span>
+            </label>
+            {form.videoUrl && (
+              <button
+                type="button"
+                onClick={() => onChange({ ...form, videoUrl: '' })}
                 style={{ fontSize: 12, color: 'var(--text-3)', background: 'none', border: 0, cursor: 'pointer' }}
               >
                 Remove

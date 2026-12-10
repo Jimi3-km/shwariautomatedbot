@@ -7,9 +7,9 @@ import { uploadPublicImage } from './bookingWebsite.js';
 
 const productUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 25 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    cb(null, ['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.mimetype));
+    cb(null, ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'].includes(file.mimetype));
   },
 });
 
@@ -64,6 +64,7 @@ function productPayload(body: any, tenantId: string, currencyFallback: string) {
       body.payment_options && typeof body.payment_options === 'object' ? body.payment_options : {},
     in_stock: body.in_stock === undefined ? true : Boolean(body.in_stock),
     image_url: body.image_url ? String(body.image_url).trim().slice(0, 500) : null,
+    video_url: body.video_url ? String(body.video_url).trim().slice(0, 500) : null,
   };
 }
 
@@ -117,7 +118,7 @@ catalogRouter.put(
     // "rename" would silently put the product back in stock and clear its SKU.
     const { data: current, error: readErr } = await ctx.db
       .from('products')
-      .select('name, sku, description, price, currency, variant, payment_options, in_stock, image_url')
+      .select('name, sku, description, price, currency, variant, payment_options, in_stock, image_url, video_url')
       .eq('id', req.params.id)
       .eq('tenant_id', ctx.tenantId)
       .maybeSingle();
@@ -402,9 +403,24 @@ function servicePayload(body: any, tenantId: string) {
     duration_minutes: duration == null ? null : Math.round(duration),
     booking_mode: mode,
     active: body.active === undefined ? true : Boolean(body.active),
+    image_url: body.image_url ? String(body.image_url).trim().slice(0, 500) : null,
+    video_url: body.video_url ? String(body.video_url).trim().slice(0, 500) : null,
     updated_at: new Date().toISOString(),
   };
 }
+
+catalogRouter.post(
+  '/services/media',
+  requireAuth,
+  requireAdmin,
+  productUpload.single('file'),
+  handler(async (req, res) => {
+    const file = req.file;
+    if (!file) return res.status(400).json({ error: 'Please upload a PNG, JPG, WebP, MP4, or WebM file (max 25MB).' });
+    const url = await uploadPublicImage('service-media', req.ctx!.tenantId, file);
+    res.json({ url, kind: file.mimetype.startsWith('video/') ? 'video' : 'image' });
+  })
+);
 
 catalogRouter.get(
   '/services',
@@ -460,7 +476,7 @@ catalogRouter.put(
     // Same rule as products: only the fields that were sent change.
     const { data: current, error: readErr } = await ctx.db
       .from('services')
-      .select('name, description, price_amount, price_note, duration_minutes, booking_mode, active')
+      .select('name, description, price_amount, price_note, duration_minutes, booking_mode, active, image_url, video_url')
       .eq('id', req.params.id)
       .eq('tenant_id', ctx.tenantId)
       .maybeSingle();

@@ -7,8 +7,11 @@ export const publicBookingRouter = Router();
 export const bookingWebsiteRouter = Router();
 
 const BUCKET = 'public-assets';
-const MAX_BYTES = 5 * 1024 * 1024;
-const ALLOWED_MIME = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+const MAX_BYTES = 25 * 1024 * 1024;
+const ALLOWED_MIME = new Set([
+  'image/png', 'image/jpeg', 'image/webp', 'image/gif',
+  'video/mp4', 'video/webm', 'video/quicktime',
+]);
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -34,6 +37,9 @@ export async function uploadPublicImage(
   const ext = file.mimetype === 'image/png' ? 'png'
     : file.mimetype === 'image/webp' ? 'webp'
     : file.mimetype === 'image/gif' ? 'gif'
+    : file.mimetype === 'video/mp4' ? 'mp4'
+    : file.mimetype === 'video/webm' ? 'webm'
+    : file.mimetype === 'video/quicktime' ? 'mov'
     : 'jpg';
   const path = `${folder}/${tenantId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await serviceClient.storage
@@ -80,13 +86,13 @@ publicBookingRouter.get(
     const [{ data: services }, { data: products }, { data: webchat }] = await Promise.all([
       serviceClient
         .from('services')
-        .select('id, name, description, price_amount, price_note, duration_minutes, booking_mode')
+        .select('id, name, description, price_amount, price_note, duration_minutes, booking_mode, image_url, video_url')
         .eq('tenant_id', tenant.id)
         .eq('active', true)
         .order('name', { ascending: true }),
       serviceClient
         .from('products')
-        .select('id, name, description, price, currency, image_url, in_stock')
+        .select('id, name, description, price, currency, image_url, video_url, in_stock')
         .eq('tenant_id', tenant.id)
         .eq('in_stock', true)
         .order('name', { ascending: true }),
@@ -110,6 +116,7 @@ publicBookingRouter.get(
         headline: site.headline || `Book with ${site.business_name || tenant.business_name}`,
         tagline: site.tagline || 'Choose a service and pick a time that works for you.',
         logo_url: site.logo_url || '',
+        hero_image_url: site.hero_image_url || '',
         contact_phone: site.contact_phone || '',
         contact_email: site.contact_email || '',
         show_products: site.show_products !== false,
@@ -288,6 +295,7 @@ bookingWebsiteRouter.get(
         headline: site.headline || `Book with ${tenant.business_name || 'us'}`,
         tagline: site.tagline || 'Choose a service and pick a time that works for you.',
         logo_url: site.logo_url || '',
+        hero_image_url: site.hero_image_url || '',
         contact_phone: site.contact_phone || '',
         contact_email: site.contact_email || '',
         show_products: site.show_products !== false,
@@ -327,6 +335,7 @@ bookingWebsiteRouter.put(
       headline: String(body.headline || '').trim().slice(0, 140),
       tagline: String(body.tagline || '').trim().slice(0, 300),
       logo_url: String(body.logo_url || '').trim().slice(0, 500),
+      hero_image_url: String(body.hero_image_url || '').trim().slice(0, 500),
       contact_phone: String(body.contact_phone || '').trim().slice(0, 40),
       contact_email: String(body.contact_email || '').trim().slice(0, 120),
       show_products: Boolean(body.show_products),
@@ -349,8 +358,21 @@ bookingWebsiteRouter.post(
   upload.single('file'),
   handler(async (req, res) => {
     const file = req.file;
-    if (!file) return res.status(400).json({ error: 'Please upload a PNG, JPG, or WebP image (max 5MB).' });
+    if (!file) return res.status(400).json({ error: 'Please upload a PNG, JPG, or WebP image (max 25MB).' });
     const url = await uploadPublicImage('booking-logos', req.ctx!.tenantId, file);
+    res.json({ url });
+  })
+);
+
+bookingWebsiteRouter.post(
+  '/booking-website/hero',
+  requireAuth,
+  requireAdmin,
+  upload.single('file'),
+  handler(async (req, res) => {
+    const file = req.file;
+    if (!file) return res.status(400).json({ error: 'Please upload a PNG, JPG, or WebP image (max 25MB).' });
+    const url = await uploadPublicImage('booking-heroes', req.ctx!.tenantId, file);
     res.json({ url });
   })
 );
