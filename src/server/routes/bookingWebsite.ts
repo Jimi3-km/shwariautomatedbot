@@ -250,20 +250,23 @@ publicBookingRouter.post(
 
     const total = product.price != null ? Number(product.price) * qty : null;
     const contact = [customer_phone, customer_email].filter(Boolean).join(' · ');
+    const orderRef = `ORD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 
     const { data: order, error: insertErr } = await serviceClient
       .from('orders')
       .insert({
         tenant_id: tenant.id,
-        customer_name: String(customer_name).trim(),
-        customer_contact: contact,
+        order_ref: orderRef,
+        customer_id: `${String(customer_name).trim()} (${contact})`,
+        channel_type: 'booking_website',
         items: [{ product_id: product.id, name: product.name, quantity: qty, price: product.price }],
-        total_amount: total,
+        subtotal: total,
+        total,
         currency: product.currency || tenant.currency || 'KES',
         status: 'pending',
-        notes: notes ? String(notes).trim() : 'Placed via booking website',
+        delivery_location: notes ? String(notes).trim() : null,
       })
-      .select('id, total_amount, currency, status')
+      .select('id, order_ref, total, currency, status')
       .single();
 
     if (insertErr) {

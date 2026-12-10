@@ -438,25 +438,30 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             for (const g of p.gallery) if (g?.url) galleryItems.push({ ...g, label: p.name });
           }
         }
-        if (galleryItems.length === 0) return null;
         return (
           <section id="gallery-sec" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 20px' }}>
             <div style={{ marginBottom: 20 }}>
               <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: site.accent_color }}>Showcase</div>
               <h2 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '4px 0 0' }}>Gallery</h2>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
-              {galleryItems.map((item, i) => (
-                <div key={i} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, overflow: 'hidden' }}>
-                  {item.kind === 'video' ? (
-                    <video src={item.url} controls muted playsInline style={{ width: '100%', height: 200, objectFit: 'cover', background: '#000', display: 'block' }} />
-                  ) : (
-                    <img src={item.url} alt={item.label} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
-                  )}
-                  <div style={{ padding: '10px 12px', fontSize: 13, fontWeight: 600 }}>{item.label}</div>
-                </div>
-              ))}
-            </div>
+            {galleryItems.length === 0 ? (
+              <div style={{ padding: 28, borderRadius: 14, background: cardBg, border: `1px solid ${border}`, color: text2, fontSize: 14, textAlign: 'center' }}>
+                Photos and videos of our products and services will appear here.
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+                {galleryItems.map((item, i) => (
+                  <div key={i} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, overflow: 'hidden' }}>
+                    {item.kind === 'video' ? (
+                      <video src={item.url} controls muted playsInline style={{ width: '100%', height: 200, objectFit: 'cover', background: '#000', display: 'block' }} />
+                    ) : (
+                      <img src={item.url} alt={item.label} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
+                    )}
+                    <div style={{ padding: '10px 12px', fontSize: 13, fontWeight: 600 }}>{item.label}</div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         );
       })()}
