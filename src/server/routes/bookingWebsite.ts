@@ -110,14 +110,16 @@ publicBookingRouter.get(
     if (!siteKey) {
       siteKey = `wc_${crypto.randomBytes(12).toString('hex')}`;
       const secret = crypto.randomBytes(24).toString('hex');
-      await serviceClient.from('channels').insert({
-        tenant_id: tenant.id,
-        channel_type: 'webchat',
-        channel_account_id: siteKey,
-        display_name: 'Booking Website Chat',
-        secret_token: secret,
-        status: 'active',
-      }).catch(() => undefined);
+      try {
+        await serviceClient.from('channels').insert({
+          tenant_id: tenant.id,
+          channel_type: 'webchat',
+          channel_account_id: siteKey,
+          display_name: 'Booking Website Chat',
+          secret_token: secret,
+          status: 'active',
+        });
+      } catch { /* ignore if already exists */ }
     }
 
     res.json({

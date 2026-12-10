@@ -20,6 +20,7 @@ export const BookingWebsite: React.FC = () => {
   const [uploadingHero, setUploadingHero] = useState(false);
   const [copied, setCopied] = useState(false);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [menuCollapsed, setMenuCollapsed] = useState(false);
   const [services, setServices] = useState<Service[]>([]);
 
   const [slug, setSlug] = useState('');
@@ -143,14 +144,15 @@ export const BookingWebsite: React.FC = () => {
 
       <div className="scroll-y" style={{ flex: 1, padding: 20 }}>
         <div style={{
-          maxWidth: 1200,
+          maxWidth: 1360,
           margin: '0 auto',
           display: 'grid',
-          gridTemplateColumns: 'minmax(320px, 420px) 1fr',
+          gridTemplateColumns: menuCollapsed ? '1fr' : 'minmax(320px, 400px) 1fr',
           gap: 24,
-          alignItems: 'start',
+          alignItems: 'stretch',
         }}>
           {/* Left: Customization Form */}
+          {!menuCollapsed && (
           <Card>
             <form onSubmit={handleSave} style={{ display: 'grid', gap: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -359,11 +361,24 @@ export const BookingWebsite: React.FC = () => {
               </Button>
             </form>
           </Card>
+          )}
 
           {/* Right: Live Preview */}
-          <div style={{ display: 'grid', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minHeight: 'calc(100vh - 150px)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span className="section-label">Live preview</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button
+                  type="button"
+                  onClick={() => setMenuCollapsed((v) => !v)}
+                  style={{
+                    padding: '4px 10px', borderRadius: 6, border: '1px solid var(--border)',
+                    background: 'var(--surface-2)', color: 'var(--text-1)', fontSize: 12, cursor: 'pointer',
+                  }}
+                >
+                  {menuCollapsed ? 'Show editor' : 'Hide editor'}
+                </button>
+                <span className="section-label">Live preview</span>
+              </div>
               <div style={{ display: 'flex', gap: 4, background: 'var(--surface-2)', padding: 3, borderRadius: 8 }}>
                 <button
                   type="button"
@@ -393,6 +408,8 @@ export const BookingWebsite: React.FC = () => {
             <div style={{
               margin: '0 auto',
               width: previewMode === 'mobile' ? 375 : '100%',
+              flex: 1,
+              minHeight: 'calc(100vh - 200px)',
               transition: 'width 0.2s ease',
               borderRadius: 16,
               overflow: 'hidden',
