@@ -255,7 +255,7 @@ bookingWebsiteRouter.get(
   requireAuth,
   handler(async (req, res) => {
     const ctx = req.ctx!;
-    const { data: tenant, error } = await ctx.db
+    const { data: tenant, error } = await serviceClient
       .from('tenants')
       .select('id, business_name, slug, booking_slug, booking_site')
       .eq('id', ctx.tenantId)
