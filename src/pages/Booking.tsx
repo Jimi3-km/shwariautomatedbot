@@ -6,7 +6,7 @@ import {
 } from '../lib/api';
 
 type Mode = 'book' | 'order';
-type PageTab = 'home' | 'services' | 'products' | 'gallery';
+type PageTab = 'home' | 'services' | 'products' | 'gallery' | 'detail' | 'checkout';
 
 function ItemMedia({
   imageUrl, videoUrl, gallery, alt, border,
@@ -67,6 +67,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const [mode, setMode] = useState<Mode>('book');
   const [page, setPage] = useState<PageTab>('home');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [detailItem, setDetailItem] = useState<{ kind: 'service' | 'product'; id: string } | null>(null);
 
   const [selectedService, setSelectedService] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('');
@@ -284,7 +285,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 ))}
                 <button
                   type="button"
-                  onClick={() => { setPage('home'); setMenuOpen(false); setTimeout(() => scrollTo('action-sec'), 50); }}
+                  onClick={() => { setMode('book'); setPage('checkout'); setMenuOpen(false); }}
                   style={{
                     textAlign: 'left', padding: '9px 12px', borderRadius: 8, border: 0, cursor: 'pointer',
                     background: 'transparent', color: site.accent_color, fontSize: 13.5, fontWeight: 700,
@@ -324,7 +325,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button
               type="button"
-              onClick={() => scrollTo('action-sec')}
+              onClick={() => { setMode('book'); setPage('checkout'); }}
               style={{
                 padding: '13px 26px', borderRadius: 10, border: 0, cursor: 'pointer',
                 background: site.accent_color, color: '#fff', fontSize: 15, fontWeight: 600,
@@ -365,10 +366,14 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             {services.map((s) => {
               const active = mode === 'book' && selectedService === s.id;
               return (
-                <div key={s.id} style={{
-                  background: cardBg, border: `2px solid ${active ? site.accent_color : border}`,
-                  borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column',
-                }}>
+                <div
+                  key={s.id}
+                  onClick={() => { setDetailItem({ kind: 'service', id: s.id }); setPage('detail'); }}
+                  style={{
+                    background: cardBg, border: `2px solid ${active ? site.accent_color : border}`,
+                    borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column', cursor: 'pointer',
+                  }}
+                >
                   <ItemMedia imageUrl={s.image_url} videoUrl={s.video_url} gallery={s.gallery} alt={s.name} border={border} />
                   <div style={{ padding: 18, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
                     <div>
@@ -386,14 +391,13 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                       </span>
                       <button
                         type="button"
-                        onClick={() => { setMode('book'); setSelectedService(s.id); scrollTo('action-sec'); }}
+                        onClick={(e) => { e.stopPropagation(); setMode('book'); setSelectedService(s.id); setPage('checkout'); }}
                         style={{
-                          padding: '7px 14px', borderRadius: 8, border: 0, cursor: 'pointer',
-                          background: active ? site.accent_color : inputBg,
-                          color: active ? '#fff' : text1, fontSize: 12.5, fontWeight: 600,
+                          padding: '8px 16px', borderRadius: 8, border: 0, cursor: 'pointer',
+                          background: site.accent_color, color: '#fff', fontSize: 12.5, fontWeight: 600,
                         }}
                       >
-                        {active ? 'Selected' : 'Book this'}
+                        Book this
                       </button>
                     </div>
                   </div>
@@ -415,10 +419,14 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             {products.map((p) => {
               const active = mode === 'order' && selectedProduct === p.id;
               return (
-                <div key={p.id} style={{
-                  background: cardBg, border: `2px solid ${active ? site.accent_color : border}`,
-                  borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column',
-                }}>
+                <div
+                  key={p.id}
+                  onClick={() => { setDetailItem({ kind: 'product', id: p.id }); setPage('detail'); }}
+                  style={{
+                    background: cardBg, border: `2px solid ${active ? site.accent_color : border}`,
+                    borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column', cursor: 'pointer',
+                  }}
+                >
                   <ItemMedia imageUrl={p.image_url} videoUrl={p.video_url} gallery={p.gallery} alt={p.name} border={border} />
                   <div style={{ padding: 16, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
                     <div>
@@ -431,14 +439,13 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                       </span>
                       <button
                         type="button"
-                        onClick={() => { setMode('order'); setSelectedProduct(p.id); scrollTo('action-sec'); }}
+                        onClick={(e) => { e.stopPropagation(); setMode('order'); setSelectedProduct(p.id); setPage('checkout'); }}
                         style={{
-                          padding: '7px 14px', borderRadius: 8, border: 0, cursor: 'pointer',
-                          background: active ? site.accent_color : inputBg,
-                          color: active ? '#fff' : text1, fontSize: 12.5, fontWeight: 600,
+                          padding: '8px 16px', borderRadius: 8, border: 0, cursor: 'pointer',
+                          background: site.accent_color, color: '#fff', fontSize: 12.5, fontWeight: 600,
                         }}
                       >
-                        {active ? 'Selected' : 'Order'}
+                        Order
                       </button>
                     </div>
                   </div>
@@ -494,7 +501,61 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
         );
       })()}
 
-      {/* Booking / Order Form Section */}
+      {/* Item Detail Page */}
+      {page === 'detail' && detailItem && (() => {
+        const svc = detailItem.kind === 'service' ? services.find((s) => s.id === detailItem.id) : null;
+        const prod = detailItem.kind === 'product' ? products.find((p) => p.id === detailItem.id) : null;
+        const item = svc || prod;
+        if (!item) return null;
+        return (
+          <section style={{ maxWidth: 880, margin: '0 auto', padding: '32px 20px 64px' }}>
+            <button
+              type="button"
+              onClick={() => setPage(detailItem.kind === 'service' ? 'services' : 'products')}
+              style={{ background: 'none', border: 0, color: text2, cursor: 'pointer', fontSize: 13.5, fontWeight: 600, marginBottom: 16 }}
+            >
+              ← Back to {detailItem.kind === 'service' ? 'Services' : 'Products'}
+            </button>
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 20, overflow: 'hidden' }}>
+              <ItemMedia imageUrl={item.image_url} videoUrl={item.video_url} gallery={item.gallery} alt={item.name} border={border} />
+              <div style={{ padding: 28, display: 'grid', gap: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+                  <h2 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>{item.name}</h2>
+                  <span style={{ fontSize: 20, fontWeight: 700, color: site.accent_color }}>
+                    {svc
+                      ? (svc.price_amount != null ? `KES ${svc.price_amount.toLocaleString()}` : (svc.price_note || 'Enquire'))
+                      : (prod?.price != null ? `${prod.currency || 'KES'} ${prod.price.toLocaleString()}` : 'Enquire')}
+                  </span>
+                </div>
+                {item.description && <p style={{ fontSize: 15, color: text2, lineHeight: 1.65, margin: 0 }}>{item.description}</p>}
+                {svc?.duration_minutes && (
+                  <div style={{ fontSize: 13.5, color: text2, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <Clock size={14} /> Duration: {svc.duration_minutes} minutes
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (svc) { setMode('book'); setSelectedService(svc.id); }
+                    else if (prod) { setMode('order'); setSelectedProduct(prod.id); }
+                    setPage('checkout');
+                  }}
+                  style={{
+                    padding: '13px 24px', borderRadius: 10, border: 0, cursor: 'pointer',
+                    background: site.accent_color, color: '#fff', fontSize: 15, fontWeight: 600,
+                    justifySelf: 'start',
+                  }}
+                >
+                  {svc ? 'Book this service' : 'Order this product'}
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* Booking / Order Form Section (Dedicated Checkout Page) */}
+      {page === 'checkout' && (
       <section id="action-sec" style={{ maxWidth: 640, margin: '24px auto 0', padding: '24px 20px 64px' }}>
         <form onSubmit={handleSubmit} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 20, padding: 28, display: 'grid', gap: 16, boxShadow: '0 16px 40px rgba(0,0,0,0.06)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
@@ -674,6 +735,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           </button>
         </form>
       </section>
+      )}
 
       {/* Footer */}
       <footer style={{ borderTop: `1px solid ${border}`, padding: '28px 20px', textAlign: 'center', fontSize: 13, color: text2 }}>

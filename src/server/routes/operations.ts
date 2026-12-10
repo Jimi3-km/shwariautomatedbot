@@ -169,7 +169,7 @@ operationsRouter.post(
 
     const { loadToken } = await import('../services/meta/tokens.js');
     const { sendWhatsAppMessage } = await import('../services/meta/whatsapp.js');
-    const token = await loadToken(wa.id);
+    const token = await loadToken(ctx.tenantId, 'whatsapp');
     if (!token) return res.status(400).json({ error: 'WhatsApp token is missing. Please reconnect WhatsApp.' });
 
     await sendWhatsAppMessage(token.accessToken, wa.channel_account_id, rawPhone.replace(/^\+/, ''), text);
