@@ -210,6 +210,9 @@ function ServiceEditor({ service, onClose, onSaved }: {
   const [active, setActive] = useState(service?.active ?? true);
   const [imageUrl, setImageUrl] = useState(service?.image_url ?? '');
   const [videoUrl, setVideoUrl] = useState(service?.video_url ?? '');
+  const [gallery, setGallery] = useState<Array<{ url: string; kind: 'image' | 'video' }>>(
+    Array.isArray((service as any)?.gallery) ? (service as any).gallery : []
+  );
 
   const save = useMutation(async () => {
     const payload: ServiceInput = {
@@ -224,7 +227,8 @@ function ServiceEditor({ service, onClose, onSaved }: {
       active,
       image_url: imageUrl.trim() || null,
       video_url: videoUrl.trim() || null,
-    };
+      gallery,
+    } as any;
     if (service) await updateService(service.id, payload);
     else await createService(payload);
     onSaved();
@@ -325,6 +329,58 @@ function ServiceEditor({ service, onClose, onSaved }: {
                 Remove media
               </button>
             )}
+          </div>
+        </Field>
+
+        <Field label="Service gallery" hint="Upload additional photos & videos for this service's gallery.">
+          <div style={{ display: 'grid', gap: 8 }}>
+            {gallery.length > 0 && (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {gallery.map((m, idx) => (
+                  <div key={idx} style={{ position: 'relative', width: 56, height: 56, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border)' }}>
+                    {m.kind === 'video'
+                      ? <video src={m.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted />
+                      : <img src={m.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    <button
+                      type="button"
+                      onClick={() => setGallery(gallery.filter((_, i) => i !== idx))}
+                      style={{
+                        position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: '50%',
+                        background: 'rgba(0,0,0,0.7)', color: '#fff', border: 0, fontSize: 11, cursor: 'pointer',
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <label style={{ cursor: 'pointer' }}>
+              <input
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"
+                style={{ display: 'none' }}
+                onChange={async (e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  if (!files.length) return;
+                  const added: Array<{ url: string; kind: 'image' | 'video' }> = [];
+                  for (const file of files) {
+                    try {
+                      const res = await uploadServiceMedia(file);
+                      added.push({ url: res.url, kind: res.kind });
+                    } catch { /* skip failed */ }
+                  }
+                  if (added.length) setGallery((prev) => [...prev, ...added]);
+                }}
+              />
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px',
+                borderRadius: 8, border: '1px solid var(--border)', fontSize: 12.5,
+              }}>
+                + Add gallery photos / videos
+              </span>
+            </label>
           </div>
         </Field>
 

@@ -32,11 +32,12 @@ interface FormState {
   id: string | null;
   name: string; sku: string; description: string; price: string;
   inStock: boolean; variant: Pair[]; paymentOptions: Pair[]; imageUrl: string; videoUrl: string;
+  gallery: Array<{ url: string; kind: 'image' | 'video' }>;
 }
 
 const emptyForm: FormState = {
   id: null, name: '', sku: '', description: '', price: '',
-  inStock: true, variant: [], paymentOptions: [], imageUrl: '', videoUrl: '',
+  inStock: true, variant: [], paymentOptions: [], imageUrl: '', videoUrl: '', gallery: [],
 };
 
 /**
@@ -63,6 +64,7 @@ export function Products() {
       in_stock: input.inStock,
       image_url: input.imageUrl.trim() || null,
       video_url: input.videoUrl.trim() || null,
+      gallery: input.gallery,
     };
     if (input.id) await updateProduct(input.id, body);
     else await createProduct(body);
@@ -100,6 +102,7 @@ export function Products() {
       price: p.price == null ? '' : String(p.price), inStock: p.in_stock,
       imageUrl: p.image_url ?? '',
       videoUrl: p.video_url ?? '',
+      gallery: Array.isArray((p as any).gallery) ? (p as any).gallery : [],
       variant: toPairs(p.variant as Record<string, unknown>),
       paymentOptions: toPairs(p.payment_options as Record<string, unknown>),
     });
@@ -317,6 +320,58 @@ function ProductModal({
                 Remove
               </button>
             )}
+          </div>
+        </Field>
+
+        <Field label="Product gallery" hint="Upload additional photos & videos for this product's gallery.">
+          <div style={{ display: 'grid', gap: 8 }}>
+            {form.gallery.length > 0 && (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {form.gallery.map((m, idx) => (
+                  <div key={idx} style={{ position: 'relative', width: 56, height: 56, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border)' }}>
+                    {m.kind === 'video'
+                      ? <video src={m.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted />
+                      : <img src={m.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    <button
+                      type="button"
+                      onClick={() => onChange({ ...form, gallery: form.gallery.filter((_, i) => i !== idx) })}
+                      style={{
+                        position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: '50%',
+                        background: 'rgba(0,0,0,0.7)', color: '#fff', border: 0, fontSize: 11, cursor: 'pointer',
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <label style={{ cursor: 'pointer' }}>
+              <input
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"
+                style={{ display: 'none' }}
+                onChange={async (e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  if (!files.length) return;
+                  const added: Array<{ url: string; kind: 'image' | 'video' }> = [];
+                  for (const file of files) {
+                    try {
+                      const { url } = await uploadProductImage(file);
+                      added.push({ url, kind: file.type.startsWith('video/') ? 'video' : 'image' });
+                    } catch { /* skip failed */ }
+                  }
+                  if (added.length) onChange({ ...form, gallery: [...form.gallery, ...added] });
+                }}
+              />
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px',
+                borderRadius: 8, border: '1px solid var(--border)', fontSize: 12.5,
+              }}>
+                + Add gallery photos / videos
+              </span>
+            </label>
           </div>
         </Field>
 

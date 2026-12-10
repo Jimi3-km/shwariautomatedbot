@@ -65,6 +65,7 @@ function productPayload(body: any, tenantId: string, currencyFallback: string) {
     in_stock: body.in_stock === undefined ? true : Boolean(body.in_stock),
     image_url: body.image_url ? String(body.image_url).trim().slice(0, 500) : null,
     video_url: body.video_url ? String(body.video_url).trim().slice(0, 500) : null,
+    gallery: Array.isArray(body.gallery) ? body.gallery.slice(0, 20) : [],
   };
 }
 
@@ -118,7 +119,7 @@ catalogRouter.put(
     // "rename" would silently put the product back in stock and clear its SKU.
     const { data: current, error: readErr } = await ctx.db
       .from('products')
-      .select('name, sku, description, price, currency, variant, payment_options, in_stock, image_url, video_url')
+      .select('name, sku, description, price, currency, variant, payment_options, in_stock, image_url, video_url, gallery')
       .eq('id', req.params.id)
       .eq('tenant_id', ctx.tenantId)
       .maybeSingle();
@@ -405,6 +406,7 @@ function servicePayload(body: any, tenantId: string) {
     active: body.active === undefined ? true : Boolean(body.active),
     image_url: body.image_url ? String(body.image_url).trim().slice(0, 500) : null,
     video_url: body.video_url ? String(body.video_url).trim().slice(0, 500) : null,
+    gallery: Array.isArray(body.gallery) ? body.gallery.slice(0, 20) : [],
     updated_at: new Date().toISOString(),
   };
 }
@@ -476,7 +478,7 @@ catalogRouter.put(
     // Same rule as products: only the fields that were sent change.
     const { data: current, error: readErr } = await ctx.db
       .from('services')
-      .select('name, description, price_amount, price_note, duration_minutes, booking_mode, active, image_url, video_url')
+      .select('name, description, price_amount, price_note, duration_minutes, booking_mode, active, image_url, video_url, gallery')
       .eq('id', req.params.id)
       .eq('tenant_id', ctx.tenantId)
       .maybeSingle();

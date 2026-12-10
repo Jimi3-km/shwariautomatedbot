@@ -225,6 +225,7 @@ export interface ProductInput {
   in_stock?: boolean;
   image_url?: string | null;
   video_url?: string | null;
+  gallery?: Array<{ url: string; kind: 'image' | 'video' }>;
 }
 
 export const getProducts = () => request<{ products: Product[] }>('/products');
@@ -879,6 +880,7 @@ export interface PublicBookingData {
     booking_mode: string;
     image_url?: string | null;
     video_url?: string | null;
+    gallery?: Array<{ url: string; kind: 'image' | 'video' }>;
   }>;
   products: Array<{
     id: string;
@@ -888,6 +890,7 @@ export interface PublicBookingData {
     currency: string | null;
     image_url: string | null;
     video_url?: string | null;
+    gallery?: Array<{ url: string; kind: 'image' | 'video' }>;
     in_stock: boolean;
   }>;
   webchat_site_key?: string | null;

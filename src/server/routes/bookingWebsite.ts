@@ -87,13 +87,13 @@ publicBookingRouter.get(
     const [{ data: services }, { data: products }, { data: webchat }] = await Promise.all([
       serviceClient
         .from('services')
-        .select('id, name, description, price_amount, price_note, duration_minutes, booking_mode, image_url, video_url')
+        .select('id, name, description, price_amount, price_note, duration_minutes, booking_mode, image_url, video_url, gallery')
         .eq('tenant_id', tenant.id)
         .eq('active', true)
         .order('name', { ascending: true }),
       serviceClient
         .from('products')
-        .select('id, name, description, price, currency, image_url, video_url, in_stock')
+        .select('id, name, description, price, currency, image_url, video_url, gallery, in_stock')
         .eq('tenant_id', tenant.id)
         .eq('in_stock', true)
         .order('name', { ascending: true }),

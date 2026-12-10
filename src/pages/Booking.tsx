@@ -7,6 +7,57 @@ import {
 
 type Mode = 'book' | 'order';
 
+function ItemMedia({
+  imageUrl, videoUrl, gallery, alt, border,
+}: {
+  imageUrl?: string | null;
+  videoUrl?: string | null;
+  gallery?: Array<{ url: string; kind: 'image' | 'video' }>;
+  alt: string;
+  border: string;
+}) {
+  const items: Array<{ url: string; kind: 'image' | 'video' }> = [];
+  if (imageUrl) items.push({ url: imageUrl, kind: 'image' });
+  if (videoUrl) items.push({ url: videoUrl, kind: 'video' });
+  if (Array.isArray(gallery)) {
+    for (const g of gallery) {
+      if (g?.url && !items.some((x) => x.url === g.url)) items.push(g);
+    }
+  }
+  const [idx, setIdx] = useState(0);
+  if (items.length === 0) return null;
+  const cur = items[idx] ?? items[0];
+
+  return (
+    <div>
+      {cur.kind === 'video' ? (
+        <video src={cur.url} controls muted playsInline style={{ width: '100%', height: 190, objectFit: 'cover', background: '#000', display: 'block' }} />
+      ) : (
+        <img src={cur.url} alt={alt} style={{ width: '100%', height: 190, objectFit: 'cover', display: 'block' }} />
+      )}
+      {items.length > 1 && (
+        <div style={{ display: 'flex', gap: 6, padding: '8px 12px 0', overflowX: 'auto' }}>
+          {items.map((m, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setIdx(i)}
+              style={{
+                width: 40, height: 40, borderRadius: 6, overflow: 'hidden', padding: 0, cursor: 'pointer',
+                border: i === idx ? '2px solid currentColor' : `1px solid ${border}`, flexShrink: 0,
+              }}
+            >
+              {m.kind === 'video'
+                ? <video src={m.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted />
+                : <img src={m.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const slug = propSlug || window.location.pathname.match(/^\/b\/([^/]+)/)?.[1] || 'booking';
   const [data, setData] = useState<PublicBookingData | null>(null);
@@ -287,11 +338,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                   background: cardBg, border: `2px solid ${active ? site.accent_color : border}`,
                   borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column',
                 }}>
-                  {s.video_url ? (
-                    <video src={s.video_url} controls muted playsInline style={{ width: '100%', height: 180, objectFit: 'cover', background: '#000' }} />
-                  ) : s.image_url ? (
-                    <img src={s.image_url} alt={s.name} style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }} />
-                  ) : null}
+                  <ItemMedia imageUrl={s.image_url} videoUrl={s.video_url} gallery={s.gallery} alt={s.name} border={border} />
                   <div style={{ padding: 18, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
@@ -341,11 +388,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                   background: cardBg, border: `2px solid ${active ? site.accent_color : border}`,
                   borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column',
                 }}>
-                  {p.video_url ? (
-                    <video src={p.video_url} controls muted playsInline style={{ width: '100%', height: 180, objectFit: 'cover', background: '#000' }} />
-                  ) : p.image_url ? (
-                    <img src={p.image_url} alt={p.name} style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }} />
-                  ) : null}
+                  <ItemMedia imageUrl={p.image_url} videoUrl={p.video_url} gallery={p.gallery} alt={p.name} border={border} />
                   <div style={{ padding: 16, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
                     <div>
                       <h3 style={{ fontSize: 15.5, fontWeight: 700, margin: 0 }}>{p.name}</h3>
