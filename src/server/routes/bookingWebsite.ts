@@ -288,16 +288,22 @@ publicBookingRouter.post(
                 .join('')
             : '';
           const totalStr = total != null ? `${esc(product.currency || tenant.currency || 'KES')} ${total.toLocaleString()}` : 'To be confirmed';
+          const confirmPayUrl = `https://ai.tryavora.space/api/public/booking/${encodeURIComponent(tenant.booking_slug || slug)}/confirm-payment?order_id=${encodeURIComponent(order.id)}`;
           const html = `
             <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#111827">
               <h2 style="margin:0 0 8px">${esc(bName)} — Order Invoice</h2>
               <p style="font-size:14px;color:#4b5563;margin:0 0 20px">Thank you for your order, ${esc(customer_name)}.</p>
               <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:20px;font-size:14px">
-                <div><strong>Order ID:</strong> ${esc(order.id)}</div>
+                <div><strong>Order ID:</strong> ${esc(order.order_ref || order.id)}</div>
                 <div><strong>Item:</strong> ${qty} × ${esc(product.name)}</div>
                 <div><strong>Total:</strong> ${totalStr}</div>
               </div>
               ${payDetails ? `<h3 style="font-size:15px;margin:0 0 8px">How to pay</h3><ul style="font-size:14px;padding-left:18px;margin:0 0 20px">${payDetails}</ul>` : ''}
+              <p style="margin:0 0 20px">
+                <a href="${esc(confirmPayUrl)}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:8px">
+                  I have paid — Confirm Payment
+                </a>
+              </p>
               <p style="font-size:13.5px;color:#4b5563">Need help or want to confirm your payment? <a href="${esc(supportUrl)}" style="color:#4f46e5;font-weight:600">Chat with our Support Agent</a>.</p>
             </div>`;
           const r = await sendBrevoEmail({
@@ -316,6 +322,50 @@ publicBookingRouter.post(
     }
 
     res.status(201).json({ order, invoice_sent: invoiceSent });
+  })
+);
+
+publicBookingRouter.get(
+  '/public/booking/:slug/confirm-payment',
+  handler(async (req, res) => {
+    const orderId = String(req.query.order_id || '').trim();
+    if (!orderId) return res.status(400).send('Missing order_id.');
+
+    const { data: order } = await serviceClient
+      .from('orders')
+      .select('id, tenant_id, order_ref, total, currency, customer_id')
+      .eq('id', orderId)
+      .maybeSingle();
+
+    if (!order) return res.status(404).send('Order not found.');
+
+    await serviceClient.from('payments').insert({
+      tenant_id: order.tenant_id,
+      order_id: order.id,
+      order_ref: order.order_ref,
+      amount: order.total ?? 0,
+      currency: order.currency || 'KES',
+      status: 'pending',
+      method: 'website_invoice',
+      customer_id: order.customer_id,
+    });
+
+    try {
+      await serviceClient.from('notifications').insert({
+        tenant_id: order.tenant_id,
+        kind: 'payment',
+        title: `Payment confirmation for ${order.order_ref}`,
+        body: `Customer clicked Confirm Payment on invoice (${order.currency || 'KES'} ${order.total ?? 0}).`,
+      });
+    } catch { /* notifications table optional */ }
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(`<!doctype html><html><body style="font-family:Inter,Arial,sans-serif;background:#090a0f;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center">
+      <div style="max-width:420px;background:#12141c;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:32px">
+        <h2 style="margin:0 0 10px">Payment confirmation received</h2>
+        <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0">Thank you! We have recorded your payment confirmation for <strong>${order.order_ref}</strong> and notified the business.</p>
+      </div>
+    </body></html>`);
   })
 );
 

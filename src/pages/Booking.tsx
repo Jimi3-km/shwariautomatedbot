@@ -6,6 +6,7 @@ import {
 } from '../lib/api';
 
 type Mode = 'book' | 'order';
+type PageTab = 'home' | 'services' | 'products' | 'gallery';
 
 function ItemMedia({
   imageUrl, videoUrl, gallery, alt, border,
@@ -64,6 +65,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>('book');
+  const [page, setPage] = useState<PageTab>('home');
 
   const [selectedService, setSelectedService] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('');
@@ -245,22 +247,21 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             <span>{business.name}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 20, fontSize: 13.5, fontWeight: 500 }}>
-            {services.length > 0 && (
-              <button type="button" onClick={() => scrollTo('services-sec')} style={{ background: 'none', border: 0, color: text2, cursor: 'pointer' }}>
-                Services
-              </button>
-            )}
-            {products.length > 0 && (
-              <button type="button" onClick={() => scrollTo('products-sec')} style={{ background: 'none', border: 0, color: text2, cursor: 'pointer' }}>
-                Products
-              </button>
-            )}
-            <button type="button" onClick={() => scrollTo('gallery-sec')} style={{ background: 'none', border: 0, color: text2, cursor: 'pointer' }}>
+            <button type="button" onClick={() => setPage('home')} style={{ background: 'none', border: 0, color: page === 'home' ? site.accent_color : text2, cursor: 'pointer', fontWeight: page === 'home' ? 700 : 500 }}>
+              Home
+            </button>
+            <button type="button" onClick={() => setPage('services')} style={{ background: 'none', border: 0, color: page === 'services' ? site.accent_color : text2, cursor: 'pointer', fontWeight: page === 'services' ? 700 : 500 }}>
+              Services
+            </button>
+            <button type="button" onClick={() => setPage('products')} style={{ background: 'none', border: 0, color: page === 'products' ? site.accent_color : text2, cursor: 'pointer', fontWeight: page === 'products' ? 700 : 500 }}>
+              Products
+            </button>
+            <button type="button" onClick={() => setPage('gallery')} style={{ background: 'none', border: 0, color: page === 'gallery' ? site.accent_color : text2, cursor: 'pointer', fontWeight: page === 'gallery' ? 700 : 500 }}>
               Gallery
             </button>
             <button
               type="button"
-              onClick={() => scrollTo('action-sec')}
+              onClick={() => { setPage('home'); setTimeout(() => scrollTo('action-sec'), 50); }}
               style={{
                 padding: '8px 16px', borderRadius: 8, border: 0, cursor: 'pointer',
                 background: site.accent_color, color: '#fff', fontWeight: 600, fontSize: 13,
@@ -273,6 +274,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
       </nav>
 
       {/* Hero Section */}
+      {page === 'home' && (
       <section style={{
         position: 'relative',
         width: '100%',
@@ -325,9 +327,10 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           </div>
         </div>
       </section>
+      )}
 
       {/* Services Visual Grid */}
-      {services.length > 0 && (
+      {(page === 'home' || page === 'services') && services.length > 0 && (
         <section id="services-sec" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 20px' }}>
           <div style={{ marginBottom: 20 }}>
             <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: site.accent_color }}>Services</div>
@@ -377,7 +380,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
       )}
 
       {/* Products Visual Grid */}
-      {products.length > 0 && (
+      {(page === 'home' || page === 'products') && products.length > 0 && (
         <section id="products-sec" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 20px' }}>
           <div style={{ marginBottom: 20 }}>
             <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: site.accent_color }}>Catalogue</div>
@@ -422,7 +425,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
       )}
 
       {/* Gallery Section */}
-      {(() => {
+      {(page === 'home' || page === 'gallery') && (() => {
         const galleryItems: Array<{ url: string; kind: 'image' | 'video'; label: string }> = [];
         for (const s of services) {
           if (s.image_url) galleryItems.push({ url: s.image_url, kind: 'image', label: s.name });
