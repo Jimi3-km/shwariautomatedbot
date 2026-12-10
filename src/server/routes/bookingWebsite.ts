@@ -65,7 +65,7 @@ publicBookingRouter.get(
 
     const { data: tenant, error } = await serviceClient
       .from('tenants')
-      .select('id, name, booking_slug, booking_site')
+      .select('id, business_name, booking_slug, booking_site')
       .ilike('booking_slug', slug)
       .maybeSingle();
 
@@ -101,13 +101,13 @@ publicBookingRouter.get(
 
     res.json({
       business: {
-        name: site.business_name || tenant.name,
+        name: site.business_name || tenant.business_name,
         slug: tenant.booking_slug,
       },
       site: {
         theme: site.theme === 'dark' ? 'dark' : 'light',
         accent_color: site.accent_color || '#4f46e5',
-        headline: site.headline || `Book with ${site.business_name || tenant.name}`,
+        headline: site.headline || `Book with ${site.business_name || tenant.business_name}`,
         tagline: site.tagline || 'Choose a service and pick a time that works for you.',
         logo_url: site.logo_url || '',
         contact_phone: site.contact_phone || '',
@@ -129,7 +129,7 @@ publicBookingRouter.post(
 
     const { data: tenant } = await serviceClient
       .from('tenants')
-      .select('id, name, booking_site')
+      .select('id, business_name, booking_site')
       .ilike('booking_slug', slug)
       .maybeSingle();
 
@@ -257,7 +257,7 @@ bookingWebsiteRouter.get(
     const ctx = req.ctx!;
     const { data: tenant, error } = await ctx.db
       .from('tenants')
-      .select('id, name, phone, email, booking_slug, booking_site')
+      .select('id, business_name, slug, booking_slug, booking_site')
       .eq('id', ctx.tenantId)
       .single();
 
@@ -265,7 +265,7 @@ bookingWebsiteRouter.get(
 
     let slug = tenant.booking_slug;
     if (!slug) {
-      const base = sanitizeSlug(tenant.name || 'my-business') || 'my-business';
+      const base = sanitizeSlug(tenant.slug || tenant.business_name || 'my-business') || 'my-business';
       const { data: taken } = await serviceClient
         .from('tenants')
         .select('id')
@@ -280,16 +280,16 @@ bookingWebsiteRouter.get(
 
     res.json({
       booking_slug: slug,
-      business_name: tenant.name,
+      business_name: tenant.business_name,
       site: {
-        business_name: site.business_name || tenant.name || '',
+        business_name: site.business_name || tenant.business_name || '',
         theme: site.theme === 'dark' ? 'dark' : 'light',
         accent_color: site.accent_color || '#4f46e5',
-        headline: site.headline || `Book with ${tenant.name || 'us'}`,
+        headline: site.headline || `Book with ${tenant.business_name || 'us'}`,
         tagline: site.tagline || 'Choose a service and pick a time that works for you.',
         logo_url: site.logo_url || '',
-        contact_phone: site.contact_phone || tenant.phone || '',
-        contact_email: site.contact_email || tenant.email || '',
+        contact_phone: site.contact_phone || '',
+        contact_email: site.contact_email || '',
         show_products: site.show_products !== false,
       },
     });
