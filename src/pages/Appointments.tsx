@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CalendarDays, Plus, Sparkles, User } from 'lucide-react';
-import { getAppointments, createAppointment, updateAppointment } from '../lib/api';
+import { getAppointments, createAppointment, updateAppointment, request } from '../lib/api';
 import type { Appointment, AppointmentStatus } from '../types';
 import { useAsync, useMutation } from '../hooks';
 import { useSession } from '../app/SessionContext';
@@ -38,6 +38,9 @@ export function Appointments() {
   const [filter, setFilter] = useState<AppointmentStatus | ''>('');
   const [adding, setAdding] = useState(false);
   const [cancelling, setCancelling] = useState<Appointment | null>(null);
+  const [selected, setSelected] = useState<Appointment | null>(null);
+  const [waText, setWaText] = useState('');
+  const [waSending, setWaSending] = useState(false);
 
   const state = useAsync(() => getAppointments(filter ? { status: filter } : {}), [filter]);
 
@@ -58,7 +61,7 @@ export function Appointments() {
   return (
     <>
       <PageHeader
-        title="Manage appointments"
+        title="Manage bookings"
         subtitle="Everything booked, by your team and by your agents."
         actions={canWrite && (
           <Button size="sm" variant="accent" icon={<Plus size={14} />} onClick={() => setAdding(true)}>
@@ -100,7 +103,7 @@ export function Appointments() {
             <div style={{ display: 'grid', gap: 8 }}>
               {items.map((a) => (
                 <Card key={a.id} padded={false}>
-                  <div className="appointment-row">
+                  <div className="appointment-row" style={{ cursor: 'pointer' }} onClick={() => { setSelected(a); setWaText(''); }}>
                     <div className="appointment-time">
                       <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.02em' }}>
                         {timeOf(a.starts_at)}
@@ -179,6 +182,54 @@ export function Appointments() {
         onConfirm={() => cancelling && cancel.run(cancelling)}
         onCancel={() => setCancelling(null)}
       />
+
+      {selected && (
+        <Modal open onClose={() => setSelected(null)} title="Booking details" width={500}>
+          <div style={{ display: 'grid', gap: 14 }}>
+            <div style={{ display: 'grid', gap: 6, fontSize: 13.5, background: 'var(--surface-2)', padding: 14, borderRadius: 10 }}>
+              <div><strong>Service:</strong> {selected.service_name}</div>
+              <div><strong>Customer:</strong> {selected.customer_name || 'Unnamed customer'}</div>
+              <div><strong>Contact:</strong> {selected.customer_id || '—'}</div>
+              <div><strong>Scheduled:</strong> {new Date(selected.starts_at).toLocaleString()} ({selected.duration_minutes} min)</div>
+              <div><strong>Source:</strong> {selected.channel_type || (selected.booked_by_agent ? `AI (${selected.booked_by_agent})` : 'Manual')}</div>
+              <div><strong>Status:</strong> <Pill tone={STATUS_TONE[selected.status]} dot>{STATUS_LABEL[selected.status]}</Pill></div>
+              {selected.notes && <div><strong>Notes:</strong> {selected.notes}</div>}
+            </div>
+
+            <div style={{ display: 'grid', gap: 8 }}>
+              <div className="section-label">Text client on WhatsApp</div>
+              <Textarea
+                rows={3}
+                value={waText}
+                onChange={(e) => setWaText(e.target.value)}
+                placeholder={`Hi ${selected.customer_name || 'there'}, confirming your ${selected.service_name} booking…`}
+              />
+              <Button
+                variant="solid"
+                loading={waSending}
+                disabled={!waText.trim()}
+                onClick={async () => {
+                  setWaSending(true);
+                  try {
+                    await request(`/appointments/${selected.id}/whatsapp`, {
+                      method: 'POST',
+                      body: { message: waText.trim() },
+                    });
+                    toast.push('success', 'WhatsApp message sent.');
+                    setWaText('');
+                  } catch (err) {
+                    toast.push('error', err instanceof Error ? err.message : 'Could not send WhatsApp message.');
+                  } finally {
+                    setWaSending(false);
+                  }
+                }}
+              >
+                Send WhatsApp message
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

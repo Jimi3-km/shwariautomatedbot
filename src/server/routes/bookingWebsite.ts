@@ -158,14 +158,14 @@ publicBookingRouter.post(
     if (!tenant) return res.status(404).json({ error: 'Booking page not found.' });
 
     const { service_id, customer_name, customer_email, customer_phone, appointment_date, notes } = req.body ?? {};
-    if (!service_id || !customer_name || !appointment_date) {
-      return res.status(400).json({ error: 'Service, your name, and a preferred date/time are required.' });
+    if (!service_id || !customer_name) {
+      return res.status(400).json({ error: 'Service and your name are required.' });
     }
     if (!customer_email && !customer_phone) {
       return res.status(400).json({ error: 'Please provide an email address or phone number.' });
     }
 
-    const dt = new Date(appointment_date);
+    const dt = appointment_date ? new Date(appointment_date) : new Date();
     if (Number.isNaN(dt.getTime())) {
       return res.status(400).json({ error: 'Invalid appointment date.' });
     }

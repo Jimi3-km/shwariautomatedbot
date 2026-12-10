@@ -72,7 +72,9 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
     setSubmitError(null);
     try {
       if (mode === 'book') {
-        if (!selectedService || !appointmentDate) {
+        const svc = data?.services.find((s) => s.id === selectedService);
+        const isEnquiry = svc?.booking_mode === 'enquiry';
+        if (!selectedService || (!isEnquiry && !appointmentDate)) {
           setSubmitError('Please select a service and preferred date & time.');
           setSubmitting(false);
           return;
@@ -82,12 +84,14 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           customer_name: name.trim(),
           customer_email: email.trim() || undefined,
           customer_phone: phone.trim() || undefined,
-          appointment_date: appointmentDate,
+          appointment_date: appointmentDate || new Date().toISOString(),
           notes: notes.trim() || undefined,
         });
         setConfirmed({
-          title: 'Appointment confirmed',
-          detail: `${res.appointment.service_name} on ${new Date(res.appointment.scheduled_at).toLocaleString()}`,
+          title: isEnquiry ? 'Enquiry sent' : svc?.booking_mode === 'consultation' ? 'Consultation requested' : 'Appointment confirmed',
+          detail: isEnquiry
+            ? `Your enquiry for ${res.appointment.service_name} has been received`
+            : `${res.appointment.service_name} on ${new Date(res.appointment.scheduled_at).toLocaleString()}`,
         });
       } else {
         if (!selectedProduct) {
@@ -215,56 +219,56 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
       </nav>
 
       {/* Hero Section */}
-      <section style={{ maxWidth: 1120, margin: '0 auto', padding: '48px 20px 40px' }}>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: site.hero_image_url ? 'repeat(auto-fit, minmax(300px, 1fr))' : '1fr',
-          gap: 36,
-          alignItems: 'center',
-          textAlign: site.hero_image_url ? 'left' : 'center',
-        }}>
-          <div style={{ maxWidth: site.hero_image_url ? 540 : 680, margin: site.hero_image_url ? 0 : '0 auto' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: site.accent_color, marginBottom: 12 }}>
-              {business.name}
-            </div>
-            <h1 style={{ fontSize: 'clamp(30px, 5vw, 48px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, margin: '0 0 16px' }}>
-              {site.headline}
-            </h1>
-            <p style={{ fontSize: 16.5, color: text2, lineHeight: 1.65, margin: '0 0 24px' }}>
-              {site.tagline}
-            </p>
-            <div style={{ display: 'flex', gap: 12, justifyContent: site.hero_image_url ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
+      <section style={{
+        position: 'relative',
+        width: '100%',
+        minHeight: site.hero_image_url ? 440 : 'auto',
+        display: 'flex',
+        alignItems: 'center',
+        background: site.hero_image_url
+          ? `linear-gradient(to bottom, rgba(9,10,15,0.55), rgba(9,10,15,0.82)), url("${site.hero_image_url}") center/cover no-repeat`
+          : undefined,
+        color: site.hero_image_url ? '#ffffff' : text1,
+      }}>
+        <div style={{ maxWidth: 1120, width: '100%', margin: '0 auto', padding: '64px 20px', textAlign: 'center' }}>
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: site.hero_image_url ? '#e2e8f0' : site.accent_color, marginBottom: 12 }}>
+            {business.name}
+          </div>
+          <h1 style={{ fontSize: 'clamp(32px, 5vw, 52px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, margin: '0 auto 16px', maxWidth: 760 }}>
+            {site.headline}
+          </h1>
+          <p style={{ fontSize: 17, color: site.hero_image_url ? 'rgba(255,255,255,0.86)' : text2, lineHeight: 1.65, margin: '0 auto 28px', maxWidth: 580 }}>
+            {site.tagline}
+          </p>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => scrollTo('action-sec')}
+              style={{
+                padding: '13px 26px', borderRadius: 10, border: 0, cursor: 'pointer',
+                background: site.accent_color, color: '#fff', fontSize: 15, fontWeight: 600,
+                display: 'inline-flex', alignItems: 'center', gap: 8,
+              }}
+            >
+              Book an appointment <ArrowRight size={16} />
+            </button>
+            {products.length > 0 && (
               <button
                 type="button"
-                onClick={() => scrollTo('action-sec')}
+                onClick={() => scrollTo('products-sec')}
                 style={{
-                  padding: '12px 24px', borderRadius: 10, border: 0, cursor: 'pointer',
-                  background: site.accent_color, color: '#fff', fontSize: 14.5, fontWeight: 600,
-                  display: 'inline-flex', alignItems: 'center', gap: 8,
+                  padding: '13px 24px', borderRadius: 10,
+                  border: `1px solid ${site.hero_image_url ? 'rgba(255,255,255,0.35)' : border}`,
+                  cursor: 'pointer',
+                  background: site.hero_image_url ? 'rgba(255,255,255,0.12)' : cardBg,
+                  color: site.hero_image_url ? '#ffffff' : text1,
+                  fontSize: 15, fontWeight: 600,
                 }}
               >
-                Book an appointment <ArrowRight size={16} />
+                Browse products
               </button>
-              {products.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => scrollTo('products-sec')}
-                  style={{
-                    padding: '12px 22px', borderRadius: 10, border: `1px solid ${border}`, cursor: 'pointer',
-                    background: cardBg, color: text1, fontSize: 14.5, fontWeight: 600,
-                  }}
-                >
-                  Browse products
-                </button>
-              )}
-            </div>
+            )}
           </div>
-
-          {site.hero_image_url && (
-            <div style={{ borderRadius: 20, overflow: 'hidden', border: `1px solid ${border}`, boxShadow: '0 24px 48px rgba(0,0,0,0.12)' }}>
-              <img src={site.hero_image_url} alt={business.name} style={{ width: '100%', height: 360, objectFit: 'cover', display: 'block' }} />
-            </div>
-          )}
         </div>
       </section>
 
@@ -429,16 +433,25 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                   ))}
                 </select>
               </label>
-              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
-                <span>Preferred date &amp; time *</span>
-                <input
-                  type="datetime-local"
-                  required
-                  value={appointmentDate}
-                  onChange={(e) => setAppointmentDate(e.target.value)}
-                  style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
-                />
-              </label>
+              {(() => {
+                const svc = services.find((s) => s.id === selectedService);
+                const isEnquiry = svc?.booking_mode === 'enquiry';
+                const isConsult = svc?.booking_mode === 'consultation';
+                return (
+                  <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+                    <span>
+                      {isEnquiry ? 'Preferred date & time (optional)' : isConsult ? 'Preferred consultation date & time *' : 'Preferred date & time *'}
+                    </span>
+                    <input
+                      type="datetime-local"
+                      required={!isEnquiry}
+                      value={appointmentDate}
+                      onChange={(e) => setAppointmentDate(e.target.value)}
+                      style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+                    />
+                  </label>
+                );
+              })()}
             </>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
@@ -532,7 +545,13 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
               opacity: submitting ? 0.65 : 1,
             }}
           >
-            {submitting ? 'Submitting…' : mode === 'book' ? 'Confirm booking' : 'Place order'}
+            {submitting ? 'Submitting…' : mode === 'book'
+              ? (services.find((s) => s.id === selectedService)?.booking_mode === 'enquiry'
+                ? 'Send enquiry'
+                : services.find((s) => s.id === selectedService)?.booking_mode === 'consultation'
+                  ? 'Request consultation'
+                  : 'Confirm booking')
+              : 'Place order'}
           </button>
         </form>
       </section>

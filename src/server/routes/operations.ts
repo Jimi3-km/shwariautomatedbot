@@ -134,6 +134,49 @@ operationsRouter.patch(
   })
 );
 
+operationsRouter.post(
+  '/appointments/:id/whatsapp',
+  requireAuth,
+  requireWrite,
+  handler(async (req, res) => {
+    const ctx = req.ctx!;
+    const text = String(req.body?.message || '').trim();
+    if (!text) return res.status(400).json({ error: 'Message is required.' });
+
+    const { data: appt } = await ctx.db
+      .from('appointments')
+      .select('id, customer_id, customer_name')
+      .eq('id', req.params.id)
+      .eq('tenant_id', ctx.tenantId)
+      .maybeSingle();
+
+    if (!appt) return res.status(404).json({ error: 'Booking not found.' });
+
+    const rawPhone = String(appt.customer_id || '').split('·')[0].replace(/[^\d+]/g, '');
+    if (!rawPhone || rawPhone.length < 7) {
+      return res.status(400).json({ error: 'No valid phone number found on this booking.' });
+    }
+
+    const { data: wa } = await ctx.db
+      .from('channels_safe')
+      .select('id, channel_account_id')
+      .eq('tenant_id', ctx.tenantId)
+      .eq('channel_type', 'whatsapp')
+      .eq('status', 'active')
+      .maybeSingle();
+
+    if (!wa) return res.status(400).json({ error: 'WhatsApp is not connected for this business.' });
+
+    const { loadToken } = await import('../services/meta/tokens.js');
+    const { sendWhatsAppMessage } = await import('../services/meta/whatsapp.js');
+    const token = await loadToken(wa.id);
+    if (!token) return res.status(400).json({ error: 'WhatsApp token is missing. Please reconnect WhatsApp.' });
+
+    await sendWhatsAppMessage(token.accessToken, wa.channel_account_id, rawPhone.replace(/^\+/, ''), text);
+    res.json({ sent: true });
+  })
+);
+
 // ---------------------------------------------------------------------------
 // Support tickets
 // ---------------------------------------------------------------------------
