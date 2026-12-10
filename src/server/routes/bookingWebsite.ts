@@ -257,17 +257,29 @@ bookingWebsiteRouter.get(
     const ctx = req.ctx!;
     const { data: tenant, error } = await ctx.db
       .from('tenants')
-      .select('id, name, booking_slug, booking_site')
+      .select('id, name, phone, email, booking_slug, booking_site')
       .eq('id', ctx.tenantId)
       .single();
 
     if (error) return res.status(400).json({ error: error.message });
 
-    const defaultSlug = sanitizeSlug(tenant.booking_slug || tenant.name || 'my-business');
+    let slug = tenant.booking_slug;
+    if (!slug) {
+      const base = sanitizeSlug(tenant.name || 'my-business') || 'my-business';
+      const { data: taken } = await serviceClient
+        .from('tenants')
+        .select('id')
+        .ilike('booking_slug', base)
+        .neq('id', ctx.tenantId)
+        .maybeSingle();
+      slug = taken ? `${base}-${ctx.tenantId.slice(0, 4)}` : base;
+      await serviceClient.from('tenants').update({ booking_slug: slug }).eq('id', ctx.tenantId);
+    }
+
     const site = (tenant.booking_site && typeof tenant.booking_site === 'object') ? tenant.booking_site : {};
 
     res.json({
-      booking_slug: tenant.booking_slug || defaultSlug,
+      booking_slug: slug,
       business_name: tenant.name,
       site: {
         business_name: site.business_name || tenant.name || '',
@@ -276,9 +288,9 @@ bookingWebsiteRouter.get(
         headline: site.headline || `Book with ${tenant.name || 'us'}`,
         tagline: site.tagline || 'Choose a service and pick a time that works for you.',
         logo_url: site.logo_url || '',
-        contact_phone: site.contact_phone || '',
-        contact_email: site.contact_email || '',
-        show_products: Boolean(site.show_products),
+        contact_phone: site.contact_phone || tenant.phone || '',
+        contact_email: site.contact_email || tenant.email || '',
+        show_products: site.show_products !== false,
       },
     });
   })

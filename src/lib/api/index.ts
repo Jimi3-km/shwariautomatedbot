@@ -876,8 +876,18 @@ export interface PublicBookingData {
   webchat_site_key?: string | null;
 }
 
+async function publicFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    ...init,
+    headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((json as { error?: string }).error || `Request failed (${res.status})`);
+  return json as T;
+}
+
 export const getPublicBookingSite = (slug: string) =>
-  request<PublicBookingData>(`/public/booking/${encodeURIComponent(slug)}`);
+  publicFetch<PublicBookingData>(`/public/booking/${encodeURIComponent(slug)}`);
 
 export const submitPublicOrder = (
   slug: string,
@@ -889,9 +899,9 @@ export const submitPublicOrder = (
     customer_phone?: string;
     notes?: string;
   }
-) => request<{ order: { id: string; total_amount: number | null; currency: string; status: string } }>(
+) => publicFetch<{ order: { id: string; total_amount: number | null; currency: string; status: string } }>(
   `/public/booking/${encodeURIComponent(slug)}/order`,
-  { method: 'POST', body }
+  { method: 'POST', body: JSON.stringify(body) }
 );
 
 export const submitPublicBooking = (
@@ -904,7 +914,7 @@ export const submitPublicBooking = (
     appointment_date: string;
     notes?: string;
   }
-) => request<{ appointment: { id: string; service_name: string; scheduled_at: string; status: string } }>(
+) => publicFetch<{ appointment: { id: string; service_name: string; scheduled_at: string; status: string } }>(
   `/public/booking/${encodeURIComponent(slug)}`,
-  { method: 'POST', body }
+  { method: 'POST', body: JSON.stringify(body) }
 );
