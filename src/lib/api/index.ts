@@ -919,7 +919,7 @@ export const submitPublicOrder = (
     customer_phone?: string;
     notes?: string;
   }
-) => publicFetch<{ order: { id: string; total_amount: number | null; currency: string; status: string } }>(
+) => publicFetch<{ order: { id: string; total_amount: number | null; currency: string; status: string }; invoice_sent?: boolean }>(
   `/public/booking/${encodeURIComponent(slug)}/order`,
   { method: 'POST', body: JSON.stringify(body) }
 );

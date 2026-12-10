@@ -226,7 +226,7 @@ publicBookingRouter.post(
 
     const { data: tenant } = await serviceClient
       .from('tenants')
-      .select('id, currency')
+      .select('id, business_name, currency, payment_details, booking_slug')
       .ilike('booking_slug', slug)
       .maybeSingle();
 
@@ -271,7 +271,48 @@ publicBookingRouter.post(
       return res.status(500).json({ error: 'Could not place your order. Please try again.' });
     }
 
-    res.status(201).json({ order });
+    let invoiceSent = false;
+    if (customer_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(customer_email).trim())) {
+      try {
+        const { isBrevoConfigured, sendBrevoEmail, esc } = await import('../services/brevo.js');
+        if (isBrevoConfigured()) {
+          const bName = tenant.business_name || 'Our Business';
+          const supportUrl = `https://ai.tryavora.space/b/${tenant.booking_slug || slug}`;
+          const payDetails = tenant.payment_details && typeof tenant.payment_details === 'object'
+            ? Object.entries(tenant.payment_details as Record<string, unknown>)
+                .filter(([, v]) => v != null && String(v).trim() !== '')
+                .map(([k, v]) => `<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`)
+                .join('')
+            : '';
+          const totalStr = total != null ? `${esc(product.currency || tenant.currency || 'KES')} ${total.toLocaleString()}` : 'To be confirmed';
+          const html = `
+            <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#111827">
+              <h2 style="margin:0 0 8px">${esc(bName)} — Order Invoice</h2>
+              <p style="font-size:14px;color:#4b5563;margin:0 0 20px">Thank you for your order, ${esc(customer_name)}.</p>
+              <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:20px;font-size:14px">
+                <div><strong>Order ID:</strong> ${esc(order.id)}</div>
+                <div><strong>Item:</strong> ${qty} × ${esc(product.name)}</div>
+                <div><strong>Total:</strong> ${totalStr}</div>
+              </div>
+              ${payDetails ? `<h3 style="font-size:15px;margin:0 0 8px">How to pay</h3><ul style="font-size:14px;padding-left:18px;margin:0 0 20px">${payDetails}</ul>` : ''}
+              <p style="font-size:13.5px;color:#4b5563">Need help or want to confirm your payment? <a href="${esc(supportUrl)}" style="color:#4f46e5;font-weight:600">Chat with our Support Agent</a>.</p>
+            </div>`;
+          const r = await sendBrevoEmail({
+            to: [{ email: String(customer_email).trim(), name: String(customer_name).trim() }],
+            subject: `Invoice for your order — ${bName}`,
+            htmlContent: html,
+            senderName: bName,
+            tenantId: tenant.id,
+            tags: ['order-invoice'],
+          });
+          invoiceSent = r.success;
+        }
+      } catch (e) {
+        console.warn('[public/booking/order] invoice email failed:', e instanceof Error ? e.message : e);
+      }
+    }
+
+    res.status(201).json({ order, invoice_sent: invoiceSent });
   })
 );
 

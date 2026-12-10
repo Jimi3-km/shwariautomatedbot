@@ -162,7 +162,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
         const totalTxt = res.order.total_amount != null ? ` (${res.order.currency} ${res.order.total_amount.toLocaleString()})` : '';
         setConfirmed({
           title: 'Order received',
-          detail: `${quantity} × ${prod?.name || 'Product'}${totalTxt}`,
+          detail: `${quantity} × ${prod?.name || 'Product'}${totalTxt}${res.invoice_sent ? ' — Invoice & payment details sent to your email.' : ''}`,
         });
       }
     } catch (e) {
@@ -255,6 +255,9 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 Products
               </button>
             )}
+            <button type="button" onClick={() => scrollTo('gallery-sec')} style={{ background: 'none', border: 0, color: text2, cursor: 'pointer' }}>
+              Gallery
+            </button>
             <button
               type="button"
               onClick={() => scrollTo('action-sec')}
@@ -417,6 +420,46 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           </div>
         </section>
       )}
+
+      {/* Gallery Section */}
+      {(() => {
+        const galleryItems: Array<{ url: string; kind: 'image' | 'video'; label: string }> = [];
+        for (const s of services) {
+          if (s.image_url) galleryItems.push({ url: s.image_url, kind: 'image', label: s.name });
+          if (s.video_url) galleryItems.push({ url: s.video_url, kind: 'video', label: s.name });
+          if (Array.isArray(s.gallery)) {
+            for (const g of s.gallery) if (g?.url) galleryItems.push({ ...g, label: s.name });
+          }
+        }
+        for (const p of products) {
+          if (p.image_url) galleryItems.push({ url: p.image_url, kind: 'image', label: p.name });
+          if (p.video_url) galleryItems.push({ url: p.video_url, kind: 'video', label: p.name });
+          if (Array.isArray(p.gallery)) {
+            for (const g of p.gallery) if (g?.url) galleryItems.push({ ...g, label: p.name });
+          }
+        }
+        if (galleryItems.length === 0) return null;
+        return (
+          <section id="gallery-sec" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 20px' }}>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: site.accent_color }}>Showcase</div>
+              <h2 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '4px 0 0' }}>Gallery</h2>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+              {galleryItems.map((item, i) => (
+                <div key={i} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, overflow: 'hidden' }}>
+                  {item.kind === 'video' ? (
+                    <video src={item.url} controls muted playsInline style={{ width: '100%', height: 200, objectFit: 'cover', background: '#000', display: 'block' }} />
+                  ) : (
+                    <img src={item.url} alt={item.label} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }} />
+                  )}
+                  <div style={{ padding: '10px 12px', fontSize: 13, fontWeight: 600 }}>{item.label}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Booking / Order Form Section */}
       <section id="action-sec" style={{ maxWidth: 640, margin: '24px auto 0', padding: '24px 20px 64px' }}>
