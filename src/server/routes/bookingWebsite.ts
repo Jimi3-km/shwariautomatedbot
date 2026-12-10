@@ -339,16 +339,16 @@ publicBookingRouter.get(
 
     if (!order) return res.status(404).send('Order not found.');
 
-    await serviceClient.from('payments').insert({
+    const { error: payErr } = await serviceClient.from('payments').insert({
       tenant_id: order.tenant_id,
       order_id: order.id,
-      order_ref: order.order_ref,
+      transaction_code: order.order_ref,
       amount: order.total ?? 0,
       currency: order.currency || 'KES',
       status: 'pending',
-      method: 'website_invoice',
       customer_id: order.customer_id,
     });
+    if (payErr) console.error('[confirm-payment] payments insert failed:', payErr.message);
 
     try {
       await serviceClient.from('notifications').insert({
