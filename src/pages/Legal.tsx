@@ -41,6 +41,21 @@ function useLegalInfo(): LegalInfo {
 }
 
 export function LegalPage({ kind }: { kind: LegalKind }) {
+  useEffect(() => {
+    const body = document.body;
+    const root = document.getElementById('root');
+    const prevOverflow = body.style.overflow;
+    const prevHeight = body.style.height;
+    const prevRootHeight = root?.style.height ?? '';
+    body.style.overflow = 'auto';
+    body.style.height = 'auto';
+    if (root) root.style.height = 'auto';
+    return () => {
+      body.style.overflow = prevOverflow;
+      body.style.height = prevHeight;
+      if (root) root.style.height = prevRootHeight;
+    };
+  }, []);
   const info = useLegalInfo();
   const title = kind === 'privacy' ? 'Privacy Policy' : kind === 'terms' ? 'Terms of Service' : 'Delete your data';
 
