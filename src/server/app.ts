@@ -25,6 +25,7 @@ import { adminRouter } from './routes/admin.js';
 import { marketingRouter } from './routes/marketing.js';
 import { teamRouter } from './routes/team.js';
 import { publicBookingRouter, bookingWebsiteRouter } from './routes/bookingWebsite.js';
+import { gdprPublicRouter, gdprRouter } from './routes/gdpr.js';
 import { platformRouter } from './routes/platform.js';
 import { alertsRouter } from './routes/alerts.js';
 import { receiptSettingsRouter } from './routes/receiptSettings.js';
@@ -145,6 +146,7 @@ export function createApp() {
    */
   app.use('/api', webchatRouter);
   app.use('/api', publicBookingRouter);
+  app.use('/api', gdprPublicRouter);
 
   // Asking for data to be deleted, and following such a request, are open to
   // anyone: the person asking may have no account here at all.
@@ -161,6 +163,7 @@ export function createApp() {
   app.use('/api', platformRouter);
   app.use('/api', teamRouter);
   app.use('/api', bookingWebsiteRouter);
+  app.use('/api', gdprRouter);
   app.use('/api', alertsRouter);
   app.use('/api', receiptSettingsRouter);
   app.use('/api', activityRouter);

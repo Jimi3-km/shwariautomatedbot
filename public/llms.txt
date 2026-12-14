@@ -1,0 +1,16 @@
+# Shwari (ai.tryavora.space)
+
+> Multi-tenant AI sales, booking, and customer operations platform for WhatsApp, Instagram, Telegram, Email, and Webchat.
+
+## Public Pages
+- [Home](https://ai.tryavora.space/): Platform overview and live product tour.
+- [Features](https://ai.tryavora.space/features): Omnichannel AI agents, booking websites, product catalogues, invoices, and payments.
+- [Pricing](https://ai.tryavora.space/pricing): Plans and usage tiers.
+- [FAQ](https://ai.tryavora.space/faq): Frequently asked questions.
+- [About](https://ai.tryavora.space/about): Company information.
+- [Contact](https://ai.tryavora.space/contact): Support and privacy contact.
+- [Privacy Policy](https://ai.tryavora.space/privacy): DRAFT for lawyer review.
+- [Terms of Service](https://ai.tryavora.space/terms): DRAFT for lawyer review.
+- [Cookie Policy](https://ai.tryavora.space/cookies): DRAFT for lawyer review.
+- [DPA](https://ai.tryavora.space/dpa): Data Processing Addendum (DRAFT for lawyer review).
+- [Subprocessors](https://ai.tryavora.space/subprocessors): Authorized subprocessors (DRAFT for lawyer review).
