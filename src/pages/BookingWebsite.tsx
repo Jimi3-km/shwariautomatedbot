@@ -12,6 +12,14 @@ import { Button, Card, Field, Input, PageHeader, Textarea, LoadingState, useToas
 
 const ACCENT_PRESETS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#111827'];
 
+const BOOKING_PRESETS: Array<{ key: string; label: string; sub: string; unit: NonNullable<BookingSiteConfig['booking_unit']>; patch: Partial<BookingSiteConfig> }> = [
+  { key: 'appt', label: 'Appointments', sub: 'Salon, clinic, consultant', unit: 'time_slots', patch: { ask_guests: false, ask_location: false, min_units: 1 } },
+  { key: 'stay', label: 'Stays', sub: 'Airbnb, hotel, villa', unit: 'days', patch: { ask_guests: true, guests_label: 'Guests', ask_location: false, min_units: 1 } },
+  { key: 'car', label: 'Rentals', sub: 'Cars, bikes, equipment', unit: 'hours', patch: { ask_guests: false, ask_location: true, location_label: 'Pickup location', min_units: 1 } },
+  { key: 'event', label: 'Venues & events', sub: 'Halls, tours, workshops', unit: 'sessions', patch: { ask_guests: true, guests_label: 'Attendees', ask_location: false, min_units: 1 } },
+  { key: 'enq', label: 'Enquiry / quote', sub: 'Custom jobs, no fixed slot', unit: 'flexible', patch: { ask_guests: false, ask_location: true, location_label: 'Location', min_units: 1 } },
+];
+
 export const BookingWebsite: React.FC = () => {
   const toast = useToast();
   const [loading, setLoading] = useState(true);
@@ -35,6 +43,14 @@ export const BookingWebsite: React.FC = () => {
     contact_phone: '',
     contact_email: '',
     booking_unit: 'time_slots',
+    min_units: 1,
+    ask_guests: false,
+    guests_label: 'Guests',
+    max_guests: 10,
+    ask_location: false,
+    location_label: 'Pickup location',
+    show_price_estimate: true,
+    cta_label: '',
     show_products: false,
   });
 
@@ -348,20 +364,71 @@ export const BookingWebsite: React.FC = () => {
                 </Field>
               </div>
 
-              <Field label="Booking policy" hint="How customers book your services (e.g. Days for Airbnbs/rentals, Time slots for salons/clinics).">
-                <select
-                  value={site.booking_unit || 'time_slots'}
-                  onChange={(e) => setSite({ ...site, booking_unit: e.target.value as BookingSiteConfig['booking_unit'] })}
-                  style={{
-                    width: '100%', padding: '9px 12px', borderRadius: 8,
-                    border: '1px solid var(--border)', background: '#18181b', color: '#f4f4f5', fontSize: 13.5,
-                  }}
-                >
-                  <option value="time_slots" style={{ background: '#18181b', color: '#f4f4f5' }}>Time slots (Salons, Clinics, Consultants)</option>
-                  <option value="days" style={{ background: '#18181b', color: '#f4f4f5' }}>Days / Nights (Airbnbs, Stays, Car Rentals, Venues)</option>
-                  <option value="sessions" style={{ background: '#18181b', color: '#f4f4f5' }}>Sessions (Fitness, Coaching, Workshops)</option>
-                  <option value="flexible" style={{ background: '#18181b', color: '#f4f4f5' }}>Flexible / Enquiry first</option>
-                </select>
+              <Field label="Booking style" hint="Pick the preset closest to your business, then fine-tune below. Customers see only what you enable.">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
+                  {BOOKING_PRESETS.map((p) => {
+                    const active = (site.booking_unit || 'time_slots') === p.unit && !!site.ask_guests === !!p.patch.ask_guests && !!site.ask_location === !!p.patch.ask_location;
+                    return (
+                      <button
+                        key={p.key}
+                        type="button"
+                        onClick={() => setSite({ ...site, booking_unit: p.unit, ...p.patch })}
+                        style={{
+                          textAlign: 'left', padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
+                          border: `1px solid ${active ? site.accent_color : 'var(--border)'}`,
+                          background: active ? 'rgba(99,102,241,0.12)' : 'transparent', color: 'inherit',
+                        }}
+                      >
+                        <div style={{ fontSize: 13, fontWeight: 600 }}>{p.label}</div>
+                        <div style={{ fontSize: 11.5, opacity: 0.65, marginTop: 2 }}>{p.sub}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </Field>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <Field label="Date model">
+                  <select
+                    value={site.booking_unit || 'time_slots'}
+                    onChange={(e) => setSite({ ...site, booking_unit: e.target.value as BookingSiteConfig['booking_unit'] })}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid var(--border)', background: '#18181b', color: '#f4f4f5', fontSize: 13.5 }}
+                  >
+                    <option value="time_slots">Single date &amp; time</option>
+                    <option value="days">Check-in / check-out (nights)</option>
+                    <option value="hours">Pickup / return (date &amp; time)</option>
+                    <option value="sessions">Session date &amp; time</option>
+                    <option value="flexible">Enquiry first (no date)</option>
+                  </select>
+                </Field>
+                <Field label="Minimum stay / rental" hint="Nights, days or hours">
+                  <Input type="number" min={1} value={site.min_units ?? 1} onChange={(e) => setSite({ ...site, min_units: Math.max(1, Number(e.target.value) || 1) })} />
+                </Field>
+              </div>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+                <input type="checkbox" checked={!!site.ask_guests} onChange={(e) => setSite({ ...site, ask_guests: e.target.checked })} />
+                <span>Ask how many guests / passengers / participants</span>
+              </label>
+              {site.ask_guests && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <Field label="Label"><Input value={site.guests_label || ''} onChange={(e) => setSite({ ...site, guests_label: e.target.value })} placeholder="Guests" /></Field>
+                  <Field label="Maximum"><Input type="number" min={1} value={site.max_guests ?? 10} onChange={(e) => setSite({ ...site, max_guests: Math.max(1, Number(e.target.value) || 1) })} /></Field>
+                </div>
+              )}
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+                <input type="checkbox" checked={!!site.ask_location} onChange={(e) => setSite({ ...site, ask_location: e.target.checked })} />
+                <span>Ask for a location (pickup, delivery, venue address)</span>
+              </label>
+              {site.ask_location && (
+                <Field label="Location label"><Input value={site.location_label || ''} onChange={(e) => setSite({ ...site, location_label: e.target.value })} placeholder="Pickup location" /></Field>
+              )}
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+                <input type="checkbox" checked={site.show_price_estimate !== false} onChange={(e) => setSite({ ...site, show_price_estimate: e.target.checked })} />
+                <span>Show a live price estimate (price × nights / days / hours / guests)</span>
+              </label>
+              <Field label="Booking button text" hint="Optional, e.g. Reserve, Request to book, Book this car.">
+                <Input value={site.cta_label || ''} onChange={(e) => setSite({ ...site, cta_label: e.target.value })} placeholder="Book now" />
               </Field>
 
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>

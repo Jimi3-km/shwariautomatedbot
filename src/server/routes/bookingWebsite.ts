@@ -4,6 +4,24 @@ import multer from 'multer';
 import { requireAuth, requireAdmin, handler } from '../auth.js';
 import { serviceClient } from '../supabase.js';
 
+const BOOKING_UNITS = ['time_slots', 'days', 'hours', 'sessions', 'flexible'];
+const clip = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
+
+/** Per-business booking style: how dates, guests and pricing behave on the public page. */
+function bookingStyle(src: Record<string, any>) {
+  return {
+    booking_unit: BOOKING_UNITS.includes(String(src.booking_unit)) ? String(src.booking_unit) : 'time_slots',
+    min_units: Math.min(365, Math.max(1, Math.floor(Number(src.min_units)) || 1)),
+    ask_guests: Boolean(src.ask_guests),
+    guests_label: clip(src.guests_label, 30) || 'Guests',
+    max_guests: Math.min(500, Math.max(1, Math.floor(Number(src.max_guests)) || 10)),
+    ask_location: Boolean(src.ask_location),
+    location_label: clip(src.location_label, 40) || 'Pickup location',
+    show_price_estimate: src.show_price_estimate !== false,
+    cta_label: clip(src.cta_label, 40),
+  };
+}
+
 export const publicBookingRouter = Router();
 export const bookingWebsiteRouter = Router();
 
@@ -136,7 +154,7 @@ publicBookingRouter.get(
         hero_image_url: site.hero_image_url || '',
         contact_phone: site.contact_phone || '',
         contact_email: site.contact_email || '',
-        booking_unit: site.booking_unit || 'time_slots',
+        ...bookingStyle(site),
         show_products: site.show_products !== false,
       },
       services: services ?? [],
@@ -415,7 +433,7 @@ bookingWebsiteRouter.get(
         hero_image_url: site.hero_image_url || '',
         contact_phone: site.contact_phone || '',
         contact_email: site.contact_email || '',
-        booking_unit: site.booking_unit || 'time_slots',
+        ...bookingStyle(site),
         show_products: site.show_products !== false,
       },
     });
@@ -456,9 +474,7 @@ bookingWebsiteRouter.put(
       hero_image_url: String(body.hero_image_url || '').trim().slice(0, 500),
       contact_phone: String(body.contact_phone || '').trim().slice(0, 40),
       contact_email: String(body.contact_email || '').trim().slice(0, 120),
-      booking_unit: ['time_slots', 'days', 'sessions', 'flexible'].includes(String(body.booking_unit))
-        ? String(body.booking_unit)
-        : 'time_slots',
+      ...bookingStyle(body),
       show_products: Boolean(body.show_products),
     };
 

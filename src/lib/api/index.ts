@@ -834,7 +834,16 @@ export interface BookingSiteConfig {
   hero_image_url?: string;
   contact_phone: string;
   contact_email: string;
-  booking_unit?: 'time_slots' | 'days' | 'sessions' | 'flexible';
+  booking_unit?: 'time_slots' | 'days' | 'hours' | 'sessions' | 'flexible';
+  /** Minimum nights / days / hours per booking. */
+  min_units?: number;
+  ask_guests?: boolean;
+  guests_label?: string;
+  max_guests?: number;
+  ask_location?: boolean;
+  location_label?: string;
+  show_price_estimate?: boolean;
+  cta_label?: string;
   show_products: boolean;
 }
 

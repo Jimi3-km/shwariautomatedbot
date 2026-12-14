@@ -8,6 +8,17 @@ import {
 type Mode = 'book' | 'order';
 type PageTab = 'home' | 'services' | 'products' | 'gallery' | 'detail' | 'checkout';
 
+function site_cta(st?: { cta_label?: string; booking_unit?: string }) {
+  if (st?.cta_label) return st.cta_label;
+  switch (st?.booking_unit) {
+    case 'days': return 'Reserve your stay';
+    case 'hours': return 'Reserve a vehicle';
+    case 'sessions': return 'Book a session';
+    case 'flexible': return 'Request a quote';
+    default: return 'Book a service';
+  }
+}
+
 function ItemMedia({
   imageUrl, videoUrl, gallery, alt, border, fullGallery = false,
 }: {
@@ -105,6 +116,8 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const [quantity, setQuantity] = useState(1);
   const [appointmentDate, setAppointmentDate] = useState('');
   const [checkoutDate, setCheckoutDate] = useState('');
+  const [guests, setGuests] = useState(1);
+  const [location, setLocation] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -149,6 +162,17 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const unit = data?.site.booking_unit;
+  const isRange = unit === 'days' || unit === 'hours';
+  const unitWord = unit === 'days' ? 'night' : 'hour';
+  const units = (() => {
+    if (!isRange || !appointmentDate || !checkoutDate) return 0;
+    const ms = new Date(checkoutDate).getTime() - new Date(appointmentDate).getTime();
+    if (!(ms > 0)) return 0;
+    return unit === 'days' ? Math.max(1, Math.round(ms / 86400000)) : Math.max(1, Math.ceil(ms / 3600000));
+  })();
+
+  const heroCta = site_cta(data?.site);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || (!email.trim() && !phone.trim())) {
@@ -166,8 +190,25 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           setSubmitting(false);
           return;
         }
-        const isDays = data?.site.booking_unit === 'days';
-        const extraNote = isDays && checkoutDate ? `Check-out: ${checkoutDate}${notes.trim() ? ` — ${notes.trim()}` : ''}` : notes.trim();
+        const st = data!.site;
+        if (isRange) {
+          if (!checkoutDate || units === 0) {
+            setSubmitError(`Please choose an ${unit === 'days' ? 'check-out' : 'return'} date after the ${unit === 'days' ? 'check-in' : 'pickup'}.`);
+            setSubmitting(false);
+            return;
+          }
+          if (units < (st.min_units || 1)) {
+            setSubmitError(`Minimum booking is ${st.min_units} ${unitWord}${(st.min_units || 1) > 1 ? 's' : ''}.`);
+            setSubmitting(false);
+            return;
+          }
+        }
+        const noteParts: string[] = [];
+        if (isRange) noteParts.push(`${unit === 'days' ? 'Check-out' : 'Return'}: ${checkoutDate} (${units} ${unitWord}${units > 1 ? 's' : ''})`);
+        if (st.ask_guests) noteParts.push(`${st.guests_label || 'Guests'}: ${guests}`);
+        if (st.ask_location && location.trim()) noteParts.push(`${st.location_label || 'Location'}: ${location.trim()}`);
+        if (notes.trim()) noteParts.push(notes.trim());
+        const extraNote = noteParts.join(' | ');
         const res = await submitPublicBooking(slug, {
           service_id: selectedService,
           customer_name: name.trim(),
@@ -265,6 +306,15 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   return (
     <div style={{ minHeight: '100vh', background: bg, color: text1, fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif' }}>
       <style>{`
+        .bw-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+        .bw-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,0,0,0.14); }
+        .bw-card img { transition: transform .4s ease; }
+        .bw-card:hover img { transform: scale(1.04); }
+        .bw-search { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; align-items: stretch; }
+        .bw-search > label { padding: 12px 18px; text-align: left; display: grid; gap: 2px; border-right: 1px solid rgba(128,128,128,0.25); }
+        .bw-search > label:last-of-type { border-right: 0; }
+        @media (max-width: 640px) { .bw-search > label { border-right: 0; border-bottom: 1px solid rgba(128,128,128,0.25); } .bw-search > button { grid-column: 1 / -1; } }
+        .bw-search > label:nth-last-of-type(1) { border-right: 0; }
         .bw-nav-desktop { display: flex; align-items: center; gap: 22px; }
         .bw-nav-mobile { display: none; position: relative; }
         @media (max-width: 768px) {
@@ -403,7 +453,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 display: 'inline-flex', alignItems: 'center', gap: 8,
               }}
             >
-              Book a service <ArrowRight size={16} />
+              {heroCta} <ArrowRight size={16} />
             </button>
             {products.length > 0 && (
               <button
@@ -422,6 +472,54 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
               </button>
             )}
           </div>
+          {services.length > 0 && unit !== 'flexible' && (
+            <div
+              className="bw-search"
+              style={{
+                margin: '34px auto 0', maxWidth: 820, borderRadius: 18, overflow: 'hidden',
+                background: cardBg, color: text1, border: `1px solid ${border}`, boxShadow: '0 24px 60px rgba(0,0,0,0.25)',
+              }}
+            >
+              <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: text2 }}>
+                {unit === 'days' ? 'Check-in' : unit === 'hours' ? 'Pickup' : 'When'}
+                <input
+                  type={unit === 'days' ? 'date' : 'datetime-local'}
+                  value={appointmentDate}
+                  onChange={(e) => setAppointmentDate(e.target.value)}
+                  style={{ border: 0, background: 'transparent', color: text1, fontSize: 14, fontWeight: 500, padding: 0, outline: 'none' }}
+                />
+              </label>
+              {isRange && (
+                <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: text2 }}>
+                  {unit === 'days' ? 'Check-out' : 'Return'}
+                  <input
+                    type={unit === 'days' ? 'date' : 'datetime-local'}
+                    min={appointmentDate || undefined}
+                    value={checkoutDate}
+                    onChange={(e) => setCheckoutDate(e.target.value)}
+                    style={{ border: 0, background: 'transparent', color: text1, fontSize: 14, fontWeight: 500, padding: 0, outline: 'none' }}
+                  />
+                </label>
+              )}
+              {site.ask_guests && (
+                <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: text2 }}>
+                  {site.guests_label || 'Guests'}
+                  <input
+                    type="number" min={1} max={site.max_guests || 10} value={guests}
+                    onChange={(e) => setGuests(Math.min(site.max_guests || 10, Math.max(1, parseInt(e.target.value || '1', 10))))}
+                    style={{ border: 0, background: 'transparent', color: text1, fontSize: 14, fontWeight: 500, padding: 0, outline: 'none', width: '100%' }}
+                  />
+                </label>
+              )}
+              <button
+                type="button"
+                onClick={() => { setMode('book'); setPage('checkout'); }}
+                style={{ border: 0, cursor: 'pointer', background: site.accent_color, color: '#fff', fontSize: 14, fontWeight: 700, padding: '14px 22px' }}
+              >
+                {unit === 'days' || unit === 'hours' ? 'Check availability' : 'Continue'}
+              </button>
+            </div>
+          )}
         </div>
       </section>
       )}
@@ -431,34 +529,45 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
         <section id="services-sec" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 20px' }}>
           <div style={{ marginBottom: 20 }}>
             <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: site.accent_color }}>Services</div>
-            <h2 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '4px 0 0' }}>What we offer</h2>
+            <h2 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '4px 0 0' }}>{unit === 'days' ? 'Choose your stay' : unit === 'hours' ? 'Choose your ride' : unit === 'flexible' ? 'What we can do for you' : 'What we offer'}</h2>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 18 }}>
             {services.map((s) => {
               const active = mode === 'book' && selectedService === s.id;
+              const hasMedia = !!(s.image_url || s.video_url || (s.gallery && s.gallery.length));
               return (
                 <div
                   key={s.id}
+                  className="bw-card"
                   onClick={() => { setDetailItem({ kind: 'service', id: s.id }); setPage('detail'); }}
                   style={{
-                    background: cardBg, border: `2px solid ${active ? site.accent_color : border}`,
-                    borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column', cursor: 'pointer',
+                    background: cardBg, border: `1.5px solid ${active ? site.accent_color : border}`,
+                    borderRadius: 20, overflow: 'hidden', display: 'flex', flexDirection: 'column', cursor: 'pointer',
                   }}
                 >
-                  <ItemMedia imageUrl={s.image_url} videoUrl={s.video_url} gallery={s.gallery} alt={s.name} border={border} />
+                  <div style={{ position: 'relative', overflow: 'hidden' }}>
+                    <ItemMedia imageUrl={s.image_url} videoUrl={s.video_url} gallery={s.gallery} alt={s.name} border={border} />
+                    {s.price_amount != null && hasMedia && (
+                      <span style={{ position: 'absolute', left: 12, bottom: 12, padding: '6px 12px', borderRadius: 999, background: 'rgba(9,10,15,0.78)', color: '#fff', fontSize: 13, fontWeight: 700, backdropFilter: 'blur(6px)', pointerEvents: 'none' }}>
+                        KES {s.price_amount.toLocaleString()}{isRange ? ` / ${unitWord}` : ''}
+                      </span>
+                    )}
+                  </div>
                   <div style={{ padding: 18, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                         <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{s.name}</h3>
-                        <span style={{ fontSize: 14, fontWeight: 700, color: site.accent_color, whiteSpace: 'nowrap' }}>
-                          {s.price_amount != null ? `KES ${s.price_amount.toLocaleString()}` : (s.price_note || 'Enquire')}
-                        </span>
+                        {(s.price_amount == null || !hasMedia) && (
+                          <span style={{ fontSize: 13, fontWeight: 700, color: site.accent_color, whiteSpace: 'nowrap' }}>
+                            {s.price_amount != null ? `KES ${s.price_amount.toLocaleString()}${isRange ? ` / ${unitWord}` : ''}` : (s.price_note || 'Enquire')}
+                          </span>
+                        )}
                       </div>
                       {s.description && <p style={{ fontSize: 13.5, color: text2, margin: '8px 0 0', lineHeight: 1.5 }}>{s.description}</p>}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, borderTop: `1px solid ${border}` }}>
                       <span style={{ fontSize: 12.5, color: text2, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                        <Clock size={13} /> {s.duration_minutes ? `${s.duration_minutes} min` : 'Flexible'}
+                        <Clock size={13} /> {isRange ? (site.min_units && site.min_units > 1 ? `Min ${site.min_units} ${unitWord}s` : 'Flexible dates') : s.duration_minutes ? `${s.duration_minutes} min` : 'Flexible'}
                       </span>
                       <button
                         type="button"
@@ -468,7 +577,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                           background: site.accent_color, color: '#fff', fontSize: 12.5, fontWeight: 600,
                         }}
                       >
-                        Book this
+                        {site.cta_label || (unit === 'days' ? 'Reserve' : unit === 'flexible' ? 'Enquire' : 'Book this')}
                       </button>
                     </div>
                   </div>
@@ -687,15 +796,15 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
               {(() => {
                 const svc = services.find((s) => s.id === selectedService);
                 const isEnquiry = svc?.booking_mode === 'enquiry' || site.booking_unit === 'flexible';
-                const isDays = site.booking_unit === 'days';
+                const isDays = isRange;
                 const isConsult = svc?.booking_mode === 'consultation';
                 if (isDays) {
                   return (
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                       <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
-                        <span>Check-in date *</span>
+                        <span>{unit === 'hours' ? 'Pickup *' : 'Check-in *'}</span>
                         <input
-                          type="date"
+                          type={unit === 'hours' ? 'datetime-local' : 'date'}
                           required
                           value={appointmentDate}
                           onChange={(e) => setAppointmentDate(e.target.value)}
@@ -703,9 +812,10 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                         />
                       </label>
                       <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
-                        <span>Check-out date *</span>
+                        <span>{unit === 'hours' ? 'Return *' : 'Check-out *'}</span>
                         <input
-                          type="date"
+                          type={unit === 'hours' ? 'datetime-local' : 'date'}
+                          min={appointmentDate || undefined}
                           required
                           value={checkoutDate}
                           onChange={(e) => setCheckoutDate(e.target.value)}
@@ -797,6 +907,52 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             </label>
           </div>
 
+          {mode === 'book' && (site.ask_guests || site.ask_location) && (
+            <div style={{ display: 'grid', gridTemplateColumns: site.ask_guests && site.ask_location ? '1fr 2fr' : '1fr', gap: 12 }}>
+              {site.ask_guests && (
+                <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+                  <span>{site.guests_label || 'Guests'}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={site.max_guests || 10}
+                    value={guests}
+                    onChange={(e) => setGuests(Math.min(site.max_guests || 10, Math.max(1, parseInt(e.target.value || '1', 10))))}
+                    style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+                  />
+                </label>
+              )}
+              {site.ask_location && (
+                <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
+                  <span>{site.location_label || 'Location'}</span>
+                  <input
+                    type="text"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14 }}
+                  />
+                </label>
+              )}
+            </div>
+          )}
+
+          {(() => {
+            if (mode !== 'book' || site.show_price_estimate === false) return null;
+            const svc = services.find((s) => s.id === selectedService);
+            if (!svc || svc.price_amount == null) return null;
+            const qty = isRange ? units : 1;
+            if (isRange && qty === 0) return null;
+            const total = svc.price_amount * qty;
+            return (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', borderRadius: 12, background: inputBg, border: `1px solid ${border}`, fontSize: 13.5 }}>
+                <span style={{ color: text2 }}>
+                  {isRange ? `KES ${svc.price_amount.toLocaleString()} × ${qty} ${unitWord}${qty > 1 ? 's' : ''}` : 'Estimated price'}
+                </span>
+                <strong style={{ fontSize: 16, color: site.accent_color }}>KES {total.toLocaleString()}</strong>
+              </div>
+            );
+          })()}
+
           <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 500 }}>
             <span>Notes (optional)</span>
             <textarea
@@ -823,7 +979,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
               opacity: submitting ? 0.65 : 1,
             }}
           >
-            {submitting ? 'Submitting…' : mode === 'book'
+            {submitting ? 'Submitting…' : mode === 'book' && site.cta_label ? site.cta_label : mode === 'book'
               ? (services.find((s) => s.id === selectedService)?.booking_mode === 'enquiry'
                 ? 'Send enquiry'
                 : services.find((s) => s.id === selectedService)?.booking_mode === 'consultation'
