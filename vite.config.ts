@@ -20,9 +20,13 @@ export default defineConfig(() => {
         scope: '/',
         start_url: '/'
       },
-      workboxOptions: {
+      workbox: {
         skipWaiting: true,
-        clientsClaim: true
+        clientsClaim: true,
+        // Server routes that are reached by navigating (not fetch) must never get
+        // the app shell: /api/go (hop to Meta sign-in) and the OAuth callbacks
+        // were answered with index.html, so the router showed the 404 page.
+        navigateFallbackDenylist: [/^\/api\//]
       }
     })],
     resolve: {
