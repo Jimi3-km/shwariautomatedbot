@@ -126,12 +126,22 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<{ title: string; detail: string } | null>(null);
 
+  // Public page scrolls the document; restore the app's scroll lock on leave.
   useEffect(() => {
-    document.body.style.overflow = 'auto';
-    document.body.style.height = 'auto';
+    const body = document.body;
     const root = document.getElementById('root');
+    const prev = { o: body.style.overflow, h: body.style.height, r: root?.style.height ?? '' };
+    body.style.overflow = 'auto';
+    body.style.height = 'auto';
     if (root) root.style.height = 'auto';
+    return () => {
+      body.style.overflow = prev.o;
+      body.style.height = prev.h;
+      if (root) root.style.height = prev.r;
+    };
+  }, []);
 
+  useEffect(() => {
     setLoading(true);
     getPublicBookingSite(slug)
       .then((res) => {

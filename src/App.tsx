@@ -262,7 +262,7 @@ export default function App() {
     // No business open: the platform console on its own.
     content = (
       <SessionProvider me={me} onReload={loadSession} onSignOut={signOut}>
-        <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
+        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
           <div style={{
             display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px',
             borderBottom: '1px solid var(--border)', fontSize: 12.5,
@@ -314,7 +314,7 @@ export default function App() {
 function Centered({ children }: { children: React.ReactNode }) {
   return (
     <div style={{
-      height: '100vh', display: 'flex', alignItems: 'center',
+      height: '100%', display: 'flex', alignItems: 'center',
       justifyContent: 'center', background: 'var(--bg)',
     }}>
       {children}

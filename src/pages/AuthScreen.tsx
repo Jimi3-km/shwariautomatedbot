@@ -348,7 +348,7 @@ export function SetNewPassword({ onDone, onCancel }: {
 
   return (
     <div style={{
-      height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'var(--bg)', padding: 20,
     }}>
       <div style={{ width: '100%', maxWidth: 380 }}>

@@ -180,7 +180,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }
     <div
       className="scroll-y"
       style={{
-        minHeight: '100vh', display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
+        height: '100%', display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
         background: 'var(--bg)', padding: '32px 16px',
       }}
     >
