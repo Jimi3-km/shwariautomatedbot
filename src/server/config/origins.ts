@@ -1,5 +1,6 @@
 import type { Request } from 'express';
 import { publicApiUrl } from './publicUrl.js';
+import { OFFICIAL_APP_URL } from '../services/authEmail.js';
 
 /**
  * The addresses this app is served from.
@@ -30,6 +31,10 @@ export function allowedAppOrigins(): string[] {
     publicApiUrl(),
     process.env.VERCEL_PROJECT_PRODUCTION_URL || '',
     process.env.APP_URL || '',
+    // The public domain people use. Meta only returns to the registered
+    // (vercel.app) callback, so without this the return leg left them there,
+    // signed out, instead of sending them back to this domain.
+    OFFICIAL_APP_URL,
   ];
   const out = new Set<string>();
   for (const r of raw) {
