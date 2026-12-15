@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  ArrowRight, Bot, Menu, X, Check,
+  ArrowRight, Menu, X, Check,
   Send, MessageCircle, Instagram, Facebook, Globe,
   Sparkles, ShoppingBag, LifeBuoy, CalendarDays, Receipt, Megaphone,
 } from 'lucide-react';
 import { AuthScreen, hasAuthCallback } from './AuthScreen';
+import { BrandMark } from '../components/BrandMark';
 import { BrowserFrame, PhoneFrame, Shot, DemoVideo } from '../components/landing/media';
 import { SaleExplainer } from '../components/landing/SaleExplainer';
 import { AlertsExplainer, MarketingExplainer } from '../components/landing/Explainers';
@@ -121,7 +122,7 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
       {/* ── Nav ──────────────────────────────────────────────────── */}
       <nav className="lp-nav" aria-label="Main">
         <div className="lp-w lp-nav-row">
-          <a href="/" className="lp-brand" aria-label="Shwari home"><Bot size={24} aria-hidden="true" /><span>Shwari</span></a>
+          <a href="/" className="lp-brand" aria-label="Shwari home"><BrandMark size={28} /><span>Shwari</span></a>
           <div className="lp-nav-links">
             {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </div>
@@ -543,7 +544,7 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
       {/* ── Footer ───────────────────────────────────────────────── */}
       <footer className="lp-footer">
         <div className="lp-w lp-footer-row">
-          <div className="lp-brand"><Bot size={20} aria-hidden="true" /><span>Shwari</span></div>
+          <div className="lp-brand"><BrandMark size={24} /><span>Shwari</span></div>
           <nav className="lp-footer-links" aria-label="Legal">
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>

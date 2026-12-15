@@ -151,6 +151,11 @@ if (fs.existsSync(path.join(DIST, 'index.html'))) {
     <meta property="og:description" content="${p.desc}" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="${ORIGIN}/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="${ORIGIN}/og-image.png" />
     ${ldScripts}`;
 
     let html = baseHtml.replace(/<title>.*?<\/title>/i, headInject);

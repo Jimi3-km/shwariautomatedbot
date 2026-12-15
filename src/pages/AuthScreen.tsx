@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Sparkles, Check, Circle } from 'lucide-react';
+import { Check, Circle } from 'lucide-react';
 import { getSupabase } from '../lib/api';
+import { BrandMark } from '../components/BrandMark';
 import { Button, Field, Input } from '../components/ui';
 import { passwordProblem, passwordRules } from '../lib/password';
 
@@ -182,11 +183,8 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
     }}>
       <div style={{ width: '100%', maxWidth: 380, margin: 'auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 26 }}>
-          <div style={{
-            width: 42, height: 42, borderRadius: 12, background: 'var(--accent)',
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14,
-          }}>
-            <Sparkles size={20} color="#fff" />
+          <div style={{ display: 'inline-flex', marginBottom: 14 }}>
+            <BrandMark size={48} title="Shwari" />
           </div>
           <h1 style={{ fontSize: 21, fontWeight: 600, letterSpacing: '-0.02em' }}>{copy.title}</h1>
           <p style={{ fontSize: 13.5, color: 'var(--text-2)', marginTop: 4 }}>{copy.subtitle}</p>
@@ -353,11 +351,8 @@ export function SetNewPassword({ onDone, onCancel }: {
     }}>
       <div style={{ width: '100%', maxWidth: 380 }}>
         <div style={{ textAlign: 'center', marginBottom: 26 }}>
-          <div style={{
-            width: 42, height: 42, borderRadius: 12, background: 'var(--accent)',
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14,
-          }}>
-            <Sparkles size={20} color="#fff" />
+          <div style={{ display: 'inline-flex', marginBottom: 14 }}>
+            <BrandMark size={48} title="Shwari" />
           </div>
           <h1 style={{ fontSize: 21, fontWeight: 600, letterSpacing: '-0.02em' }}>Choose a new password</h1>
           <p style={{ fontSize: 13.5, color: 'var(--text-2)', marginTop: 4 }}>
