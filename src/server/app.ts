@@ -25,6 +25,7 @@ import { adminRouter } from './routes/admin.js';
 import { marketingRouter } from './routes/marketing.js';
 import { teamRouter } from './routes/team.js';
 import { publicBookingRouter, bookingWebsiteRouter } from './routes/bookingWebsite.js';
+import { seoRouter } from './routes/seo.js';
 import { gdprPublicRouter, gdprRouter } from './routes/gdpr.js';
 import { platformRouter } from './routes/platform.js';
 import { alertsRouter } from './routes/alerts.js';
@@ -95,6 +96,9 @@ export function createApp() {
   });
 
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
+  // Search-engine view of each public booking page, and its sitemap.
+  app.use(seoRouter);
 
   /**
    * The only configuration the browser is given: the project URL and the

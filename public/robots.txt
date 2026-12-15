@@ -22,3 +22,4 @@ Disallow: /api
 Disallow: /admin
 
 Sitemap: https://ai.tryavora.space/sitemap.xml
+Sitemap: https://ai.tryavora.space/sitemap-booking.xml
