@@ -1,0 +1,6 @@
+node_modules/
+out/
+audio/
+vo/
+fonts.css
+.venv/

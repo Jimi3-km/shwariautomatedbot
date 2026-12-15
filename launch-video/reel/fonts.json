@@ -1,0 +1,6 @@
+[
+  {"family": "Space Grotesk", "weight": 700, "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2"},
+  {"family": "Inter", "weight": 400, "src": "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2"},
+  {"family": "Inter", "weight": 500, "src": "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2"},
+  {"family": "JetBrains Mono", "weight": 400, "src": "node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"}
+]

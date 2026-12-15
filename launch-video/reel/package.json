@@ -1,0 +1,15 @@
+{
+  "name": "motion-reel-project",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs reel.html",
+    "render": "node render.mjs reel.html out/reel.mp4 --audio audio/mix.wav"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.0",
+    "@fontsource/jetbrains-mono": "^5.2.0",
+    "@fontsource/space-grotesk": "^5.2.0",
+    "puppeteer-core": "^24.0.0"
+  }
+}

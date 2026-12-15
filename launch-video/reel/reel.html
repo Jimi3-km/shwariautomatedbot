@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Shwari launch</title>
+<link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="timing.js"></script>
+<script src="vo/narration.js" onerror="0"></script>
+<script>
+// Shwari launch ad, 45 s, 1920x1080. Every frame is render(t). Product shots in assets/ are real (masked) screens.
+// Story (PAS): hook 0-4, agitate 4-10, solve 10-49.5, CTA 49.5-54. Voice: ElevenLabs via eleven_import.py. Visual beats are keyed to the voice's word times.
+const URL_LINE = 'ai.tryavora.space'; // put your site here, e.g. 'shwari.app', to show it on the end card
+const W = 1920, H = 1080, ACC = '#8B7CFF', RED = '#FF5A5F', INK = '#EEF0F6', MUT = '#7F8AA3';
+const F = 'Inter, sans-serif', G = '"Space Grotesk", sans-serif', M = '"JetBrains Mono", monospace';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => cl((t - a) / (b - a));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eo = t => 1 - Math.pow(1 - t, 3), ei = t => t * t * t, eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const back = t => { const s = 1.4; t -= 1; return t * t * ((s + 1) * t + s) + 1; };
+const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const NAR = window.NARRATION || TIMING.narration.map(l => [l[0], l[1], l[2].replace(/\{\w+\}\s*/g, ''), null]);
+// word time: line i, word j (falls back to an even spread before a voice exists)
+const wt = (i, j) => { const l = NAR[i]; if (l[3]) return l[3][Math.min(j, l[3].length - 1)]; const n = l[2].split(' ').length; return l[0] + (l[1] - l[0]) * j / n; };
+const MK = window.MARKS || {};
+const mark = (k, d) => MK[k] ?? d;
+let T = 0;
+
+const IM = {};
+const NAMES = ['ai-team', 'inbox', 'payments', 'receipt', 'phone-chat', 'phone-invoices', 'marketing-schedule'];
+
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function txt(s, x, y, size, col = INK, wt_ = 600, al = 'center', font = F, ls = 0) {
+  g.font = `${wt_} ${size}px ${font}`; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle';
+  g.letterSpacing = ls + 'px'; g.fillText(s, x, y); g.letterSpacing = '0px';
+}
+function tw(s, size, wt_ = 600, font = F, ls = 0) { g.font = `${wt_} ${size}px ${font}`; g.letterSpacing = ls + 'px'; const w = g.measureText(s).width; g.letterSpacing = '0px'; return w; }
+
+function stage() {
+  g.fillStyle = '#06070B'; g.fillRect(0, 0, W, H);
+  let r = g.createRadialGradient(W / 2, -100, 0, W / 2, -100, 1200); r.addColorStop(0, '#161C2E'); r.addColorStop(1, 'rgba(6,7,11,0)'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+  r = g.createRadialGradient(1550, 850, 0, 1550, 850, 750); r.addColorStop(0, 'rgba(139,124,255,.07)'); r.addColorStop(1, 'rgba(139,124,255,0)'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+  for (let i = 0; i * 48 <= W; i++) { g.fillStyle = i % 4 ? 'rgba(255,255,255,.025)' : 'rgba(255,255,255,.05)'; g.fillRect(i * 48, 0, 1, H); }
+  for (let i = 0; i * 48 <= H; i++) { g.fillStyle = i % 4 ? 'rgba(255,255,255,.025)' : 'rgba(255,255,255,.05)'; g.fillRect(0, i * 48, W, 1); }
+  r = g.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * 1.15); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+}
+
+// A labelled headline: small mono tag above a one-line title, rises in word by word.
+function header(tag, title, a, col = INK) {
+  const words = title.split(' ');
+  txt(tag, 120, 118, 22, ACC, 500, 'left', M, 4);
+  let x = 120;
+  g.font = `700 62px ${G}`;
+  words.forEach((w, k) => {
+    const p = eo(seg(T, a + k * .07, a + k * .07 + .45));
+    g.save(); g.globalAlpha = p; g.filter = p < 1 ? `blur(${(1 - p) * 6}px)` : 'none';
+    txt(w, x, 178 + (1 - p) * 26, 62, col, 700, 'left', G, -1.5); g.restore();
+    x += tw(w + ' ', 62, 700, G, -1.5);
+  });
+}
+
+// A real product screen in a window. Returns its geometry (to point at things inside it).
+function shot(n, cx, cy, w, a, { glow = 0, rot = 0 } = {}) {
+  const im = IM[n], h = w * im.height / im.width, p = back(seg(T, a, a + .55)), s = .86 + .14 * p, al = eo(seg(T, a, a + .25));
+  g.save(); g.globalAlpha *= al; g.translate(cx, cy); g.rotate(rot * (1 - p)); g.scale(s, s);
+  g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 70; g.shadowOffsetY = 30; rr(-w / 2, -h / 2, w, h, 18); g.fillStyle = '#10131C'; g.fill(); g.shadowColor = 'transparent';
+  g.save(); rr(-w / 2, -h / 2, w, h, 18); g.clip(); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
+  rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, 18); g.strokeStyle = glow ? `rgba(139,124,255,${glow})` : 'rgba(255,255,255,.12)'; g.lineWidth = glow ? 2.5 : 1.5; g.stroke();
+  g.restore();
+  return { x: cx - w / 2, y: cy - h / 2, w, h, k: w / im.width };
+}
+function chip(label, x, y, p, on = 0, size = 30) {
+  if (p <= 0) return;
+  const w = tw(label, size, 600) + 48, s = .7 + .3 * back(p);
+  g.save(); g.globalAlpha *= cl(p * 2); g.translate(x, y); g.scale(s, s);
+  if (on) { g.shadowColor = ACC; g.shadowBlur = 28 * on; }
+  rr(-w / 2, -30, w, 60, 30); g.fillStyle = on ? `rgba(139,124,255,${.18 + .2 * on})` : 'rgba(255,255,255,.06)'; g.fill(); g.shadowColor = 'transparent';
+  g.strokeStyle = on ? ACC : 'rgba(255,255,255,.16)'; g.lineWidth = 1.5; g.stroke();
+  txt(label, 0, 1, size, on ? '#fff' : '#DFE3EE', 600); g.restore();
+}
+function ring(x, y, r, p) { // a pulse ring that draws attention to a spot
+  if (p <= 0 || p >= 1) return;
+  g.save(); g.globalAlpha *= 1 - p; g.beginPath(); g.arc(x, y, r * (1 + 1.6 * eo(p)), 0, 7); g.strokeStyle = ACC; g.lineWidth = 3; g.stroke(); g.restore();
+}
+
+// Page transition: outgoing and incoming scenes move on the same curve, as one strip.
+const CUTS = TIMING.sections, TR = .32;
+function page(t0, t1, fn, { inMove = true, outMove = true } = {}) {
+  if (T < t0 - TR || T > t1 + TR) return;
+  const pin = inMove ? eio(seg(T, t0 - TR, t0 + TR)) : 1, pout = outMove ? eio(seg(T, t1 - TR, t1 + TR)) : 0;
+  const x = (1 - pin) * W - pout * W;
+  if (x <= -W || x >= W) return;
+  g.save(); g.translate(x, 0); fn(); g.restore();
+}
+
+// ---------- 0-10: hook and agitate. The chats pile up; three of them get named.
+const MSG = [['WHATSAPP', 'How much is the large one?'], ['INSTAGRAM', 'Is this still available?'], ['MESSENGER', 'Do you deliver to Westlands?'],
+  ['TELEGRAM', 'I have paid, check please'], ['WEB CHAT', 'Can I book Friday at 3?'], ['WHATSAPP', 'Hello? Anyone there?'], ['INSTAGRAM', 'Price?'], ['TELEGRAM', 'Where is my order?']];
+const CARDS = Array.from({ length: 54 }, (_, k) => {
+  const st = .25 + Math.pow(k / 54, 1 / 1.7) * 9.0;
+  return { st, x: 260 + rnd(k * 3) * 1400, y: 300 + rnd(k * 3 + 1) * 560, m: MSG[k % MSG.length], s: .78 + rnd(k + 9) * .4, r: (rnd(k + 5) - .5) * .12, k };
+});
+// The three cards the voice names: a price question, a lost order, a payment claim.
+const NAMED = [{ m: MSG[0], x: 560, y: 470, at: () => wt(1, 0) }, { m: MSG[7], x: 1370, y: 420, at: () => wt(1, 2) }, { m: MSG[3], x: 960, y: 690, at: () => wt(1, 6) }];
+function card(m, x, y, s, r, hot = 0, k = 0) {
+  g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s);
+  if (hot) { g.shadowColor = hot > 0 && m === MSG[3] ? RED : ACC; g.shadowBlur = 40 * hot; }
+  rr(-270, -48, 540, 96, 20); g.fillStyle = '#161A25'; g.fill(); g.shadowColor = 'transparent';
+  g.strokeStyle = hot ? `rgba(255,255,255,${.12 + .5 * hot})` : 'rgba(255,255,255,.10)'; g.lineWidth = 1.5; g.stroke();
+  g.beginPath(); g.arc(-222, 0, 22, 0, 7); g.fillStyle = `hsl(${(k * 53) % 360},22%,${hot ? 55 : 40}%)`; g.fill();
+  txt(m[0], -184, -18, 16, MUT, 500, 'left', M, 2); txt(m[1], -184, 14, 27, '#E6E9F2', 500, 'left');
+  g.beginPath(); g.arc(246, -30, 11, 0, 7); g.fillStyle = RED; g.fill(); g.restore();
+}
+function storm() {
+  // collapse into the point at 9.7-10.2
+  const col = eio(seg(T, 9.55, 10.15));
+  const ag = seg(T, 4.1, 4.6); // agitate: the crowd dims so the named cards read
+  // the clock
+  const ck = eo(seg(T, .2, .7));
+  g.save(); g.globalAlpha = ck * (1 - col);
+  txt('21:00', W / 2, 190 - (1 - ck) * 20, 120, INK, 700, 'center', G, -4);
+  txt('TUESDAY  ·  STILL OPEN', W / 2, 272, 22, MUT, 500, 'center', M, 5); g.restore();
+  // the pile
+  for (const c of CARDS) {
+    const p = back(seg(T, c.st, c.st + .3)); if (p <= 0) continue;
+    const shake = T < 4 ? Math.sin(T * 70 + c.k) * 2 * seg(T, c.st, c.st + .3) * (1 - seg(T, c.st + .3, c.st + .6)) : 0;
+    const x = lerp(c.x, W / 2, col), y = lerp(c.y, H / 2, col), s = c.s * p * (1 - col);
+    if (s <= .01) continue;
+    g.save(); g.globalAlpha = (1 - .72 * ag) * (1 - col); card(c.m, x + shake, y, s, c.r, 0, c.k); g.restore();
+  }
+  // named cards, one per phrase
+  NAMED.forEach((n, i) => {
+    const a = n.at() - .15, p = back(seg(T, a, a + .4)); if (p <= 0) return;
+    const hot = 1 - .6 * seg(T, a + .4, a + 1.2);
+    const x = lerp(n.x, W / 2, col), y = lerp(n.y, H / 2, col);
+    g.save(); g.globalAlpha = 1 - col; card(n.m, x, y, 1.12 * p * (1 - col) + .001, 0, hot, i * 7); g.restore();
+  });
+  // "you scroll to check": the claim card's chat scrolls past underneath
+  const sc = seg(T, wt(1, 11) - .1, 9.6);
+  if (sc > 0 && col < 1) {
+    g.save(); g.globalAlpha = Math.min(1, sc * 4) * (1 - col);
+    rr(760, 760, 400, 150, 16); g.fillStyle = 'rgba(16,19,28,.95)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.stroke();
+    g.save(); rr(760, 760, 400, 150, 16); g.clip(); g.filter = 'blur(1.5px)';
+    for (let i = 0; i < 18; i++) { const y = 780 + i * 34 - sc * 520; rr(790 + (i % 2) * 120, y, 160 + rnd(i) * 90, 22, 11); g.fillStyle = i % 2 ? 'rgba(139,124,255,.35)' : 'rgba(255,255,255,.12)'; g.fill(); }
+    g.restore(); txt('SCROLLING…', 960, 745, 18, MUT, 500, 'center', M, 4); g.restore();
+  }
+  // unread counter
+  const n = Math.floor(Math.pow(seg(T, .25, 9.3), 1.7) * 137) + 1;
+  g.save(); g.globalAlpha = eo(seg(T, .3, .6)) * (1 - col);
+  const lab = n + ' UNREAD', lw = tw(lab, 30, 700, M, 2) + 70;
+  rr(W / 2 - lw / 2, 320, lw, 64, 32); g.fillStyle = 'rgba(16,19,28,.92)'; g.fill(); g.strokeStyle = RED; g.lineWidth = 2; g.stroke();
+  txt(lab, W / 2 + 14, 353, 30, RED, 700, 'center', M, 2); g.restore();
+}
+
+// ---------- 10-17: the turn. The point becomes the full stop of the name.
+let WM = null; // wordmark geometry, measured once fonts load
+function wordmark(cx, cy, size, p) {
+  g.save(); g.beginPath(); g.rect(0, 0, lerp(cx - WM.w * size / 220 / 2 - 40, W, p), H); g.clip();
+  g.shadowColor = ACC; g.shadowBlur = 50; txt('Shwari', cx - 14 * size / 220, cy, size, '#fff', 700, 'center', G, -size * .04); g.restore();
+}
+function wmDot(cx, cy, size) { return [cx - 14 * size / 220 + WM.w * size / 220 / 2 + 10 * size / 220, cy + 62 * size / 220]; }
+function turn() {
+  const a = mark('shwari', 10.55);
+  const glow = eo(seg(T, a - .2, a + .8));
+  let r = g.createRadialGradient(W / 2, 420, 0, W / 2, 420, 620); r.addColorStop(0, `rgba(139,124,255,${.25 * glow})`); r.addColorStop(1, 'rgba(139,124,255,0)'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+  wordmark(W / 2, 400, 220, eo(seg(T, a - .1, a + .9)));
+  const parts = [['answers your customers', wt(2, 6), 0], ['takes the order', wt(2, 9), 0], ['gets you paid', wt(2, 13), 1]];
+  g.save(); g.globalAlpha = eo(seg(T, wt(2, 2) - .2, wt(2, 2) + .3)); txt('An AI team that…', W / 2, 600, 40, MUT, 500, 'center', F); g.restore();
+  const xs = [W / 2 - 520, W / 2, W / 2 + 470];
+  parts.forEach(([s, at, acc], k) => {
+    const p = seg(T, at - .12, at + .35);
+    chip(s, xs[k], 720, p, acc ? eo(seg(T, at, at + .5)) : 0, 40);
+    if (k < 2 && p > .5) { g.save(); g.globalAlpha = eo(seg(T, at + .1, at + .4)); txt('→', (xs[k] + xs[k + 1]) / 2 + (k ? 25 : -5), 721, 36, MUT, 500); g.restore(); }
+  });
+}
+
+// ---------- 17-22: six agents slam into a grid, one per beat.
+const AG = [['Shwari', 'manager'], ['Sales', 'answers'], ['Support', 'helps'], ['Bookings', 'books'], ['Orders & Payments', 'invoices'], ['Marketing', 'plans posts']];
+const tile = k => [W / 2 + (k % 3 - 1) * 520, 440 + Math.floor(k / 3) * 220];
+function agents() {
+  header('THE TEAM', 'Six agents. One job each.', 16.9);
+  AG.forEach(([n, sub], k) => {
+    const st = TIMING.slams[k] - .22, p = seg(T, st, st + .22); if (p <= 0) return;
+    const [tx, ty] = tile(k), d = eo(p), land = seg(T, st + .22, st + .5);
+    const y = lerp(ty - 260, ty, d), sq = 1 + .08 * Math.sin(land * Math.PI) * (1 - land);
+    g.save(); g.globalAlpha = cl(p * 3); g.translate(tx, y); g.scale(sq, 2 - sq);
+    rr(-235, -88, 470, 176, 24); g.fillStyle = '#12151F'; g.fill();
+    if (k === 0) { g.shadowColor = ACC; g.shadowBlur = 34; }
+    g.strokeStyle = k === 0 ? ACC : 'rgba(255,255,255,.1)'; g.lineWidth = k === 0 ? 2.5 : 1.5; g.stroke(); g.shadowColor = 'transparent';
+    g.beginPath(); g.arc(-168, 0, 28, 0, 7); g.fillStyle = k === 0 ? 'rgba(139,124,255,.25)' : '#232838'; g.fill();
+    txt(n, -116, -20, n.length > 10 ? 36 : 44, INK, 700, 'left', G, -1); txt(sub.toUpperCase(), -116, 30, 20, MUT, 500, 'left', M, 3);
+    g.restore();
+  });
+  // "working from your own catalogue. No invented prices." : a rule bar under the grid
+  const a = wt(3, 3) - .1, p = eo(seg(T, a, a + .5)), b = wt(3, 7), q = eo(seg(T, b - .1, b + .4));
+  if (p > 0) {
+    g.save(); g.globalAlpha = p; rr(W / 2 - 520, 840 + (1 - p) * 20, 1040, 2, 1); g.fillStyle = 'rgba(255,255,255,.15)'; g.fill();
+    txt('ANSWERS COME FROM YOUR CATALOGUE', W / 2 - 520, 890, 24, '#C9CFDF', 500, 'left', M, 3);
+    g.globalAlpha = q; txt('NO INVENTED PRICES', W / 2 + 520, 890, 24, ACC, 700, 'right', M, 3); g.restore();
+  }
+}
+
+// ---------- 22.5-31: one inbox; each channel lights as it is said; "Step in any time" rings Take over.
+const CH = ['WhatsApp', 'Instagram', 'Messenger', 'Telegram', 'Web chat'], CHW = [0, 1, 2, 3, 5];
+let INBOX = null;
+function inbox() {
+  header('ONE INBOX', 'Every channel in one place.', 22.4);
+  INBOX = shot('inbox', W / 2 + 230, 560, 1160, 22.5);
+  const lg = wt(4, 9), lp = seg(T, lg - .15, lg + .3);
+  chip('English', 250, 880, lp, eo(seg(T, lg, lg + .4)) * (1 - .6 * seg(T, wt(4, 11) - .1, wt(4, 11) + .3)), 28);
+  chip('Kiswahili', 430, 880, seg(T, wt(4, 11) - .15, wt(4, 11) + .3), eo(seg(T, wt(4, 11), wt(4, 11) + .4)), 28);
+  CH.forEach((c, k) => {
+    const at = wt(4, CHW[k]), p = seg(T, at - .15, at + .25), on = 1 - .7 * seg(T, at + .5, at + 1.2);
+    chip(c, 330, 330 + k * 96, p, p > 0 ? on : 0, 32);
+  });
+  const a = wt(4, 12), p = eo(seg(T, a - .2, a + .4));
+  if (p > 0) {
+    const [x, y] = takeOver(); g.save(); g.globalAlpha = p; rr(x - 70, y - 22, 140, 44, 12); g.strokeStyle = ACC; g.lineWidth = 3; g.shadowColor = ACC; g.shadowBlur = 20; g.stroke(); g.restore();
+    ring(x, y, 40, seg(T, a, a + .8));
+    txt('TAKE OVER', x, y - 50, 18, ACC, 700, 'center', M, 3);
+  }
+}
+const takeOver = () => INBOX ? [INBOX.x + 944 * INBOX.k, INBOX.y + 85 * INBOX.k] : [1400, 300];
+
+// ---------- 31-37: the booking page. Its search bar changes with each booking style as it is named.
+const PRE = ['Appointments', 'Stays', 'Rentals', 'Venues & events', 'Enquiry / quote'], PREW = [5, 6, 7, 8, 11];
+const BAR = [
+  [['WHEN', 'Fri 18 Dec · 3:00 PM']], 'Book appointment',
+  [['CHECK-IN', 'Fri 18 Dec'], ['CHECK-OUT', 'Mon 21 Dec'], ['GUESTS', '2']], 'Reserve',
+  [['PICKUP', '18 Dec · 9:00'], ['RETURN', '20 Dec · 9:00'], ['LOCATION', 'Westlands']], 'Book this car',
+  [['DATE', 'Sat 19 Dec'], ['PARTICIPANTS', '40']], 'Request to book',
+  [['WHAT DO YOU NEED?', 'Kitchen redesign']], 'Request a quote'];
+function booking() {
+  header('BOOKING PAGE', 'Your own booking page.', 30.9);
+  let cur = -1; PRE.forEach((n, k) => { const at = wt(5, PREW[k]); if (T >= at - .1) cur = k;
+    const p = seg(T, at - .15, at + .25), on = 1 - .7 * seg(T, (k < 4 ? wt(5, PREW[k + 1]) : 99) - .1, (k < 4 ? wt(5, PREW[k + 1]) : 99) + .4);
+    chip(n, 300, 380 + k * 100, p, p > 0 ? on : 0, 30); });
+  // the browser window
+  const a = 31.1, p = back(seg(T, a, a + .55)), x = 640, y = 260, w = 1160, h = 640;
+  g.save(); g.globalAlpha = eo(seg(T, a, a + .25)); g.translate(x + w / 2, y + h / 2); g.scale(.86 + .14 * p, .86 + .14 * p); g.translate(-w / 2, -h / 2);
+  g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 70; g.shadowOffsetY = 30; rr(0, 0, w, h, 18); g.fillStyle = '#F7F7FA'; g.fill(); g.shadowColor = 'transparent';
+  g.save(); rr(0, 0, w, h, 18); g.clip();
+  g.fillStyle = '#E9EAF0'; g.fillRect(0, 0, w, 52); [0, 1, 2].forEach(i => { g.beginPath(); g.arc(28 + i * 22, 26, 6, 0, 7); g.fillStyle = '#C9CCD6'; g.fill(); });
+  rr(110, 12, 520, 28, 14); g.fillStyle = '#fff'; g.fill(); txt('ai.tryavora.space/b/amani-home-studio', 130, 27, 17, '#5B6275', 500, 'left', M);
+  g.fillStyle = '#fff'; g.fillRect(0, 52, w, 64); rr(40, 66, 36, 36, 9); g.fillStyle = '#4F46E5'; g.fill();
+  txt('Amani Home Studio', 90, 85, 22, '#111827', 700, 'left'); rr(w - 160, 66, 120, 38, 9); g.fillStyle = '#4F46E5'; g.fill(); txt('Book now', w - 100, 86, 18, '#fff', 700);
+  const hg = g.createLinearGradient(0, 116, w, 520); hg.addColorStop(0, '#1E1B4B'); hg.addColorStop(1, '#0B1020'); g.fillStyle = hg; g.fillRect(0, 116, w, 404);
+  const glow = g.createRadialGradient(w * .7, 200, 0, w * .7, 200, 500); glow.addColorStop(0, 'rgba(139,124,255,.35)'); glow.addColorStop(1, 'rgba(139,124,255,0)'); g.fillStyle = glow; g.fillRect(0, 116, w, 404);
+  txt('AMANI HOME STUDIO', w / 2, 180, 16, '#C7C9F9', 700, 'center', F, 4); txt('Book with Amani Home Studio', w / 2, 236, 50, '#fff', 800, 'center', F, -1.5);
+  txt('Choose what you need and pick a time that works for you.', w / 2, 290, 21, '#D6D8E8', 500);
+  // the search bar for the current style
+  if (cur >= 0) {
+    const sw = seg(T, wt(5, PREW[cur]) - .1, wt(5, PREW[cur]) + .3), fields = BAR[cur * 2], btn = BAR[cur * 2 + 1];
+    const bx = 120, bw = w - 240, by = 360, bh = 92, btw = 250, fw = (bw - btw) / fields.length;
+    rr(bx, by, bw, bh, 16); g.fillStyle = '#fff'; g.fill();
+    g.save(); g.globalAlpha = eo(sw); fields.forEach(([l, v], i) => { const fx = bx + i * fw;
+      if (i) { g.fillStyle = '#E5E7EB'; g.fillRect(fx, by + 18, 1, bh - 36); }
+      txt(l, fx + 26, by + 30 + (1 - eo(sw)) * 8, 14, '#6B7280', 700, 'left', F, 2); txt(v, fx + 26, by + 60 + (1 - eo(sw)) * 8, 22, '#111827', 600, 'left'); });
+    g.restore();
+    g.save(); rr(bx + bw - btw, by, btw, bh, 16); g.clip(); g.fillStyle = '#4F46E5'; g.fillRect(bx + bw - btw, by, btw, bh);
+    g.globalAlpha = eo(sw); txt(btn, bx + bw - btw / 2, by + bh / 2 + (1 - eo(sw)) * 10, 22, '#fff', 700); g.restore();
+  }
+  // service cards and the chat bubble (the web chat agent lives on the page)
+  [0, 1, 2].forEach(i => { rr(60 + i * 360, 545, 330, 120, 14); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#E5E7EB'; g.stroke();
+    rr(76 + i * 360, 561, 88, 88, 10); g.fillStyle = ['#E0E7FF', '#FCE7F3', '#DCFCE7'][i]; g.fill(); rr(180 + i * 360, 576, 150, 14, 7); g.fillStyle = '#D1D5DB'; g.fill(); rr(180 + i * 360, 602, 90, 12, 6); g.fillStyle = '#E5E7EB'; g.fill(); });
+  g.restore();
+  const cb = back(seg(T, 32.0, 32.4)); if (cb > 0) { g.save(); g.translate(w - 60, h - 60); g.scale(cb, cb); g.beginPath(); g.arc(0, 0, 32, 0, 7); g.fillStyle = '#4F46E5'; g.shadowColor = 'rgba(79,70,229,.6)'; g.shadowBlur = 20; g.fill(); g.shadowColor = 'transparent';
+    rr(-13, -11, 26, 19, 6); g.fillStyle = '#fff'; g.fill(); g.restore(); }
+  g.restore();
+}
+
+// ---------- 37-44: a payment claim, a person verifies, the receipt goes to the chat.
+let VERIFY = [700, 770];
+function pay() {
+  header('PAYMENTS', 'They claim it. You confirm it.', 36.9);
+  shot('payments', 680, 500, 1060, 37.0);
+  // the claim message
+  const c = back(seg(T, 37.4, 37.8));
+  if (c > 0) { g.save(); g.globalAlpha = cl(c * 2); card(MSG[3], 520, 700, .95 * c, 0, .5, 3); g.restore(); }
+  const v = mark('verify', 39.0), press = seg(T, v - .12, v) - seg(T, v, v + .14), done = T >= v;
+  VERIFY = [1000, 700];
+  const bp = back(seg(T, 37.9, 38.3));
+  if (bp > 0) {
+    g.save(); g.translate(VERIFY[0], VERIFY[1]); g.scale(bp * (1 - .07 * press), bp * (1 - .07 * press));
+    rr(-200, -42, 400, 84, 18); g.fillStyle = done ? '#2C7A52' : ACC; g.shadowColor = g.fillStyle; g.shadowBlur = done ? 34 : 14; g.fill(); g.shadowColor = 'transparent';
+    txt(done ? '✓  Verified by you' : 'Verify this payment', 0, 2, 32, '#fff', 700); g.restore();
+    ring(VERIFY[0], VERIFY[1], 60, seg(T, v, v + .7));
+  }
+  // receipt flies from the button to the chat
+  const r = mark('receipt', 40.0), rp = seg(T, r - .25, r + .45);
+  if (rp > 0) {
+    const im = IM.receipt, rh = 640, rw = rh * im.width / im.height, e = eo(rp);
+    const x = lerp(VERIFY[0], 1530, e), y = lerp(VERIFY[1], 520, e), s = lerp(.15, 1, back(rp));
+    g.save(); g.translate(x, y); g.rotate(.025); g.scale(s, s);
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50; g.shadowOffsetY = 20; rr(-rw / 2, -rh / 2, rw, rh, 14); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent';
+    g.save(); rr(-rw / 2, -rh / 2, rw, rh, 14); g.clip(); g.drawImage(im, -rw / 2, -rh / 2, rw, rh); g.restore();
+    rr(-rw / 2, -rh / 2, rw, rh, 14); g.strokeStyle = ACC; g.lineWidth = 2; g.stroke(); g.restore();
+    const lp = eo(seg(T, wt(6, 12), wt(6, 12) + .4));
+    g.save(); g.globalAlpha = lp; txt('PDF RECEIPT  ·  YOUR LETTERHEAD', 1530, 885, 20, ACC, 700, 'center', M, 3); g.restore();
+  }
+}
+
+// ---------- 44-49.5: your own photos, you approve; all from your phone.
+function phone() {
+  header('MARKETING  ·  ON YOUR PHONE', 'Your photos. Your approval.', 43.9);
+  shot('marketing-schedule', 620, 545, 680, 44.05);
+  const ap = wt(7, 7);
+  chip('Approve the week', 620, 880, seg(T, ap - .15, ap + .3), eo(seg(T, ap, ap + .5)), 30);
+  const ph = wt(7, 8) - .25;
+  phoneFrame('phone-chat', 1310, 555, 330, ph);
+  phoneFrame('phone-invoices', 1620, 575, 330, ph + .18);
+}
+function phoneFrame(n, cx, cy, w, a) {
+  const p = back(seg(T, a, a + .5)); if (p <= 0) return;
+  const im = IM[n], h = w * im.height / im.width;
+  g.save(); g.globalAlpha = cl(p * 2); g.translate(cx, cy + (1 - p) * 120); g.rotate((1 - p) * .08);
+  rr(-w / 2 - 14, -h / 2 - 14, w + 28, h + 28, 46); g.fillStyle = '#0B0D13'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 60; g.shadowOffsetY = 24; g.fill(); g.shadowColor = 'transparent';
+  g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; g.stroke();
+  g.save(); rr(-w / 2, -h / 2, w, h, 34); g.clip(); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); g.restore();
+}
+
+// ---------- 49.5-54: end card.
+function end() {
+  const a = 49.6;
+  let r = g.createRadialGradient(W / 2, 400, 0, W / 2, 400, 640); r.addColorStop(0, 'rgba(139,124,255,.28)'); r.addColorStop(1, 'rgba(139,124,255,0)'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+  wordmark(W / 2, 400, 230, eo(seg(T, a, a + .8)));
+  const w = ['Meet', 'your', 'AI', 'team.']; let x = W / 2 - tw(w.join(' '), 72, 700, G, -1.5) / 2;
+  w.forEach((s, k) => {
+    const at = wt(8, k + 1) - .1, p = eo(seg(T, at, at + .4));
+    g.save(); g.globalAlpha = p; txt(s, x, 620 + (1 - p) * 20, 72, k === 3 ? ACC : INK, 700, 'left', G, -1.5); g.restore();
+    x += tw(s + ' ', 72, 700, G, -1.5);
+  });
+  if (URL_LINE) { g.save(); g.globalAlpha = eo(seg(T, 51.4, 51.9)); txt(URL_LINE, W / 2, 730, 44, '#C9CFDF', 500, 'center', M, 1); g.restore(); }
+  g.save(); g.globalAlpha = eo(seg(T, 51.6, 52.1));
+  txt('A person on your side confirms every payment. WhatsApp, Instagram and Messenger depend on Meta approving your account.', W / 2, 1030, 20, MUT, 500, 'center', F);
+  g.restore();
+}
+
+// ---------- the through-line: one accent point travels through every scene.
+function dotKeys() {
+  const wd = wmDot(W / 2, 400, 220), we = wmDot(W / 2, 400, 230), to = takeOver();
+  const ch = CHW.map((j, k) => [wt(4, j), 330 - tw(CH[k], 32, 600) / 2 - 54, 340 + k * 100, 9]);
+  return [
+    [0, W / 2 + 160, 352, 0], [.45, W / 2 + 160, 352, 0], [.75, W / 2 - tw('1 UNREAD', 30, 700, M, 2) / 2 - 8, 352, 9],
+    [9.55, W / 2 - 70, 352, 9], [10.15, W / 2, H / 2, 46], [mark('shwari', 10.55) - .1, W / 2, H / 2, 46], [mark('shwari', 10.55) + .5, wd[0], wd[1], 20],
+    [16.6, wd[0], wd[1], 20], [17.25, tile(0)[0] - 168, tile(0)[1], 14], [21.5, tile(0)[0] - 168, tile(0)[1], 14],
+    ...ch.map(([t, x, y, r]) => [t, x, y, r]), [wt(4, 8), ch[4][1], ch[4][2], 9], [wt(4, 9), 250 - 70, 880, 9], [wt(4, 11), 430 - 85, 880, 9], [wt(4, 12) - .1, to[0] - 90, to[1], 9], [30.6, to[0] - 90, to[1], 9],
+    ...PRE.map((n, k) => [wt(5, PREW[k]), 300 - tw(n, 30, 600) / 2 - 50, 380 + k * 100, 9]), [36.6, 300 - tw(PRE[4], 30, 600) / 2 - 50, 780, 9],
+    [mark('verify', 39.0) - .5, VERIFY[0] - 230, VERIFY[1], 9], [mark('receipt', 40.0) - .3, VERIFY[0] - 230, VERIFY[1], 9], [mark('receipt', 40.0) + .45, 1530 - 230, 520 - 320, 9],
+    [43.6, 1300, 200, 9], [wt(7, 7) - .2, 620 - tw('Approve the week', 30, 600) / 2 - 50, 880, 9], [wt(7, 8) - .2, 620 - tw('Approve the week', 30, 600) / 2 - 50, 880, 9],
+    [wt(7, 8) + .3, 1310, 555 - 330 * 1170 / 540 / 2 - 50, 9], [49.2, 1310, 150, 9],
+    [50.1, we[0], we[1], 21], [54, we[0], we[1], 21],
+  ];
+}
+function dot() {
+  const K = dotKeys(); let i = 0; while (i < K.length - 2 && T > K[i + 1][0]) i++;
+  const [t0, x0, y0, r0] = K[i], [t1, x1, y1, r1] = K[i + 1], p = eio(seg(T, t0, t1));
+  // curved flight: a small arc above the straight line
+  const x = lerp(x0, x1, p), y = lerp(y0, y1, p) - Math.sin(p * Math.PI) * Math.min(120, Math.hypot(x1 - x0, y1 - y0) * .15), r = lerp(r0, r1, p);
+  if (r <= .3) return;
+  let pulse = 0; for (const h of TIMING.heart || []) if (T >= h) pulse = Math.max(pulse, 1 - seg(T, h, h + .35));
+  g.save(); g.shadowColor = ACC; g.shadowBlur = 24 + 20 * pulse; g.beginPath(); g.arc(x, y, r * (1 + .25 * pulse), 0, 7); g.fillStyle = ACC; g.fill(); g.restore();
+}
+
+// ---------- captions: one block at a time, words appear as they are spoken.
+const CHUNKS = NAR.map((l, i) => {
+  const ws = l[2].split(' '), out = []; let cur = [];
+  ws.forEach((w, j) => { cur.push(j); if (/[.?!]$/.test(w) || (cur.length >= 7 && /,$/.test(w)) || cur.length >= 9) { out.push(cur); cur = []; } });
+  if (cur.length) out.push(cur); return out.map(c => ({ i, js: c }));
+});
+function captions() {
+  for (let i = 0; i < NAR.length; i++) {
+    const l = NAR[i]; if (T < l[0] - .05 || T > l[1] + .3) continue;
+    const ws = l[2].split(' '), ch = CHUNKS[i];
+    let c = ch[0]; for (const k of ch) if (T >= wt(i, k.js[0]) - .04) c = k;
+    const next = ch[ch.indexOf(c) + 1], endT = next ? wt(i, next.js[0]) - .04 : l[1] + .3;
+    const a = Math.min(seg(T, wt(i, c.js[0]) - .1, wt(i, c.js[0]) + .06), 1 - seg(T, endT - .12, endT));
+    const line = c.js.map(j => ws[j]).join(' '), w = tw(line, 38, 600) + 80;
+    g.save(); g.globalAlpha = a; rr(W / 2 - w / 2, H - 132, w, 76, 38); g.fillStyle = 'rgba(12,14,21,.86)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1.5; g.stroke();
+    let x = W / 2 - w / 2 + 40;
+    c.js.forEach(j => { const on = T >= wt(i, j) - .04; txt(ws[j], x, H - 93, 38, on ? '#fff' : 'rgba(255,255,255,.28)', 600, 'left'); x += tw(ws[j] + ' ', 38, 600); });
+    g.restore();
+  }
+}
+
+function render(t) {
+  T = t; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  stage();
+  if (T < 10.3) storm();
+  page(10, 17, turn, { inMove: false });
+  page(17, 22.5, agents);
+  page(22.5, 31, inbox);
+  page(31, 37, booking);
+  page(37, 44, pay);
+  page(44, 49.5, phone);
+  if (T > 49.4) { g.save(); g.globalAlpha = eo(seg(T, 49.4, 49.7)); end(); g.restore(); }
+  dot();
+  captions();
+  const fo = seg(T, 53.1, 54); if (fo > 0) { g.fillStyle = `rgba(0,0,0,${fo})`; g.fillRect(0, 0, W, H); }
+}
+window.DURATION = TIMING.duration;
+window.render = render;
+window.ready = (async () => {
+  await Promise.all(NAMES.map(n => new Promise(res => { const i = new Image(); i.onload = res; i.onerror = res; i.src = `assets/${n}.webp`; IM[n] = i; })));
+  await Promise.all(NAMES.map(n => IM[n].decode().catch(() => 0)));
+  await Promise.all(['700 100px "Space Grotesk"', '600 40px Inter', '500 40px Inter', '700 40px Inter', '500 30px "JetBrains Mono"', '700 30px "JetBrains Mono"'].map(f => document.fonts.load(f)));
+  WM = { w: tw('Shwari', 220, 700, G, -8.8) };
+  render(0); return true;
+})();
+// Preview in a browser: ?t=12 jumps there and plays; ?still&t=12 holds.
+if (!/render=1/.test(location.search)) window.ready.then(() => {
+  const q = new URLSearchParams(location.search); let t0 = Number(q.get('t') || 0);
+  if (q.has('still')) return render(t0);
+  const a = new Audio('audio/mix.wav'), s = performance.now();
+  document.addEventListener('click', () => { a.currentTime = t0 + (performance.now() - s) / 1000; a.play(); });
+  const loop = () => { const t = (t0 + (performance.now() - s) / 1000) % TIMING.duration; render(t); requestAnimationFrame(loop); }; loop();
+});
+</script>
+</body></html>

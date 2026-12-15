@@ -1,0 +1,129 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#06070b"><canvas id=c width=1920 height=1080></canvas>
+<script type=module>
+// Shwari launch film. Dark Tech Keynote style. 36s, 24fps. All UI drawn in code; product shots are real (assets/).
+const W=1920,H=1080,DUR=36,ACC='#8B7CFF',RED='#ff5a5f',URL_LINE=''; // set URL_LINE to your site, e.g. 'shwari.app'
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=t=>1-Math.pow(1-t,3),eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,lerp=(a,b,t)=>a+(b-a)*t;
+const back=t=>{const s=1.3;t-=1;return t*t*((s+1)*t+s)+1};
+const rnd=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const FONT='Inter,"Segoe UI",system-ui,sans-serif',MONO='"JetBrains Mono",Consolas,monospace';
+const names=['ai-team','inbox','payments','receipt','phone-chat','phone-invoices','marketing-schedule','leads'],IM={};
+await Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;i.src=`/@film/assets/${n}.webp`;IM[n]=i})));
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function stage(t){
+  g.fillStyle='#06070b';g.fillRect(0,0,W,H);
+  let r=g.createRadialGradient(W/2,0,0,W/2,0,1100);r.addColorStop(0,'#141a2b');r.addColorStop(1,'#06070b');g.fillStyle=r;g.fillRect(0,0,W,H);
+  r=g.createRadialGradient(1500,800,0,1500,800,700);r.addColorStop(0,'rgba(139,124,255,.07)');r.addColorStop(1,'rgba(139,124,255,0)');g.fillStyle=r;g.fillRect(0,0,W,H);
+  for(let i=0;i*48<=W;i++){g.fillStyle=i%4?'rgba(255,255,255,.03)':'rgba(255,255,255,.06)';g.fillRect(i*48,0,1,H)}
+  for(let i=0;i*48<=H;i++){g.fillStyle=i%4?'rgba(255,255,255,.03)':'rgba(255,255,255,.06)';g.fillRect(0,i*48,W,1)}
+  r=g.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.1);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=r;g.fillRect(0,0,W,H);
+}
+function text(s,x,y,size,col='#eef0f6',wt=600,al='center',font=FONT,ls=0){g.font=`${wt} ${size}px ${font}`;g.fillStyle=col;g.textAlign=al;g.textBaseline='middle';g.letterSpacing=ls+'px';g.fillText(s,x,y);g.letterSpacing='0px'}
+function head(s,y,a,b,col){ // one-line headline, rise+fade
+  const i=eo(seg(T,a,a+.3)),o=1-seg(T,b-.2,b);const al=Math.min(i,o);if(al<=0)return;
+  g.save();g.globalAlpha=al;text(s,W/2,y+(1-i)*18,76,col||'#eef0f6',700);g.restore()}
+function shot(n,cx,cy,w,t0,t1,{tilt=0,glow=0}={}){ // product window expands in, collapses out
+  const im=IM[n];if(!im||!im.width)return;
+  const i=back(seg(T,t0,t0+.45)),o=eo(seg(T,t1-.3,t1));const s=Math.max(0.001,i*(1-.25*o)),al=cl(seg(T,t0,t0+.2))*(1-o);
+  const h=w*im.height/im.width;g.save();g.globalAlpha=al;g.translate(cx,cy);g.scale(s,s);
+  g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=60;g.shadowOffsetY=24;rr(-w/2,-h/2,w,h,18);g.fillStyle='#10131c';g.fill();g.shadowColor='transparent';
+  if(glow){g.shadowColor=ACC;g.shadowBlur=40*glow}
+  g.save();rr(-w/2,-h/2,w,h,18);g.clip();g.drawImage(im,-w/2,-h/2,w,h);g.restore();
+  g.shadowColor='transparent';rr(-w/2+.5,-h/2+.5,w-1,h-1,18);g.strokeStyle=glow?ACC:'rgba(255,255,255,.12)';g.lineWidth=1.5;g.stroke();g.restore();return {w,h,s}}
+function chip(label,x,y,al,col=ACC,filled=false){g.save();g.globalAlpha=al;g.font=`600 30px ${FONT}`;const w=g.measureText(label).width+44;rr(x-w/2,y-28,w,56,28);g.fillStyle=filled?col:'rgba(255,255,255,.06)';g.fill();g.strokeStyle=filled?col:'rgba(255,255,255,.14)';g.lineWidth=1.5;g.stroke();text(label,x,y+1,30,filled?'#0a0b10':'#dfe3ee',600);g.restore()}
+function toast(s,a,b){const i=eo(seg(T,a,a+.16)),o=1-seg(T,b-.15,b);const al=Math.min(i,o);if(al<=0)return;
+  g.save();g.globalAlpha=al;g.font=`500 40px ${FONT}`;const w=g.measureText(s).width+120,y=H-110+(1-i)*14;
+  rr(W/2-w/2,y-42,w,84,42);g.fillStyle='rgba(16,19,28,.88)';g.fill();g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1.5;g.stroke();
+  g.beginPath();g.arc(W/2-w/2+44,y,8,0,7);g.fillStyle=ACC;g.fill();text(s,W/2+18,y+1,40,'#eef0f6',500);g.restore()}
+let T=0;
+// ---- scene 1: the storm (0-6.2)
+const msgs=[['WhatsApp','How much is the large one?'],['Instagram','Is this still available?'],['Messenger','Do you deliver?'],['Telegram','I have paid, check please'],['Web chat','Can I book Friday?'],['WhatsApp','Hello?? Anyone there?'],['Instagram','Price?'],['Telegram','Where is my order?']];
+function storm(){
+  const t0=0,t1=6.2;if(T>t1)return;const out=eo(seg(T,5.5,6.2));
+  g.save();g.globalAlpha=1-out;
+  const n=Math.floor(Math.pow(seg(T,.2,5.3),1.6)*46);
+  for(let k=0;k<n;k++){const st=.2+Math.pow(k/46,1/1.6)*5.1,a=back(seg(T,st,st+.25));if(a<=0)continue;
+    const x=300+rnd(k*3)*1320,y=170+rnd(k*3+1)*620,m=msgs[k%msgs.length];const sc=(.8+rnd(k+9)*.5)*a;
+    g.save();g.translate(x,y);g.scale(sc,sc);g.rotate((rnd(k+5)-.5)*.1);g.globalAlpha*=.92;
+    rr(-250,-44,500,88,18);g.fillStyle='#161a25';g.fill();g.strokeStyle='rgba(255,255,255,.1)';g.stroke();
+    g.beginPath();g.arc(-205,0,20,0,7);g.fillStyle=`hsl(${(k*53)%360},25%,45%)`;g.fill();
+    text(m[0],-170,-16,17,'#7f8aa3',500,'left',MONO,1);text(m[1],-170,14,25,'#e6e9f2',500,'left');
+    g.beginPath();g.arc(228,-28,12,0,7);g.fillStyle=RED;g.fill();g.restore()}
+  // unread badge
+  const cnt=Math.floor(Math.pow(seg(T,.2,5.3),1.8)*128)+1;
+  g.save();g.globalAlpha=1-out;rr(W/2-150,60,300,100,50);g.fillStyle='rgba(16,19,28,.92)';g.fill();g.strokeStyle=RED;g.lineWidth=2;g.stroke();
+  text(cnt+' unread',W/2,111,44,RED,700,'center',MONO);g.restore();g.restore()}
+// ---- scene 2: the turn, wordmark (6.2-10.3)
+function turn(){
+  const a=6.2,b=10.4;if(T<a-.05||T>b)return;const i=eo(seg(T,a,a+.5)),o=eo(seg(T,b-.4,b));g.save();g.globalAlpha=i*(1-o);
+  const lr=eo(seg(T,a+.2,a+1.4));
+  g.save();g.beginPath();g.rect(0,0,lerp(0,W,lr),H);g.clip();
+  const gl=g.createRadialGradient(W/2,470,0,W/2,470,520);gl.addColorStop(0,'rgba(139,124,255,.28)');gl.addColorStop(1,'rgba(139,124,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  g.shadowColor=ACC;g.shadowBlur=50;text('Shwari',W/2,470,230,'#fff',800,'center',FONT,-8);g.restore();
+  const e=eo(seg(T,a+1.3,a+1.9));g.globalAlpha*=e;
+  text('An AI team that answers your customers,',W/2,660+(1-e)*14,52,'#c9cfdf',500);text('takes the order and gets you paid.',W/2,730+(1-e)*14,52,ACC,600);g.restore()}
+// ---- scene 3: six agents snap to a grid (10.4-15.6)
+function agents(){
+  const a=10.4,b=15.6;if(T<a||T>b)return;const o=eo(seg(T,b-.4,b));
+  head('Six agents. One catalogue.',130,a,b-.2);
+  const list=['Shwari','Sales','Support','Bookings','Orders & Payments','Marketing'],sub=['manager','answers','helps','books','invoices','plans posts'];
+  list.forEach((n,k)=>{const col=k%3,row=Math.floor(k/3),tx=W/2+(col-1)*470,ty=470+row*230;
+    const st=a+.35+k*.18,p=back(seg(T,st,st+.4));if(p<=0)return;
+    const fx=lerp(k%2?W+200:-200,tx,eo(seg(T,st,st+.4))),fy=lerp(ty-300,ty,eo(seg(T,st,st+.4)));
+    g.save();g.globalAlpha=(1-o);g.translate(fx,fy);g.scale(lerp(1,1-.2*o,1),1);
+    rr(-210,-85,420,170,22);g.fillStyle='#12151f';g.fill();g.strokeStyle=k==0?ACC:'rgba(255,255,255,.1)';g.lineWidth=k==0?2.5:1.5;
+    if(k==0){g.shadowColor=ACC;g.shadowBlur=30}g.stroke();g.shadowColor='transparent';
+    g.beginPath();g.arc(-150,0,26,0,7);g.fillStyle=k==0?ACC:'#232838';g.fill();
+    text(n,-100,-18,n.length>10?34:40,'#eef0f6',700,'left');text(sub[k],-100,30,24,'#7f8aa3',500,'left',MONO,1);g.restore()});
+}
+// ---- scene 4: inbox + channels (15.6-20.6)
+function inbox(){
+  const a=15.6,b=20.6;if(T<a||T>b)return;
+  head('Every channel. One inbox.',110,a,b-.2);
+  shot('inbox',W/2,560,1150,a+.1,b);
+  ['WhatsApp','Instagram','Messenger','Telegram','Web chat'].forEach((c,k)=>{const st=a+.7+k*.18;chip(c,W/2+(k-2)*290,985,eo(seg(T,st,st+.25))*(1-seg(T,b-.3,b)),ACC,false)});
+}
+// ---- scene 5: payment claim -> verify -> receipt (20.6-26.2)
+function pay(){
+  const a=20.6,b=26.2;if(T<a||T>b)return;
+  head('Customers claim a payment. You confirm it.',110,a,b-.2,'#eef0f6');
+  const s=shot('payments',590,420,1050,a+.1,b);
+  // verify button
+  const bt=seg(T,a+1.9,a+2.3),press=seg(T,a+2.5,a+2.6)-seg(T,a+2.6,a+2.7);
+  const bx=590,by=760;g.save();g.globalAlpha=eo(seg(T,a+1.2,a+1.6))*(1-eo(seg(T,b-.3,b)));g.translate(bx,by);g.scale(1-.06*press,1-.06*press);
+  rr(-190,-40,380,80,16);g.fillStyle=T>a+2.55?'#2c7a52':ACC;g.shadowColor=g.fillStyle;g.shadowBlur=T>a+2.55?30:10;g.fill();g.shadowColor='transparent';
+  text(T>a+2.55?'Verified':'Verify this payment',0,2,32,'#fff',700);g.restore();
+  // receipt arrives
+  const r=back(seg(T,a+2.9,a+3.4)),ro=eo(seg(T,b-.3,b));if(r>0){const im=IM.receipt,rh=620,rw=rh*im.width/im.height;
+    g.save();g.globalAlpha=(1-ro);g.translate(1480,560);g.rotate(.03*(1-r)+.02);g.scale(r,r);g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=50;g.shadowOffsetY=20;
+    g.save();rr(-rw/2,-rh/2,rw,rh,14);g.clip();g.drawImage(im,-rw/2,-rh/2,rw,rh);g.restore();g.shadowColor='transparent';rr(-rw/2,-rh/2,rw,rh,14);g.strokeStyle=ACC;g.lineWidth=2;g.stroke();g.restore();
+    text('Receipt in the chat, as a PDF',1480,925,32,ACC,600,'center')}}
+// ---- scene 6: phone (26.2-30.4)
+function phone(){
+  const a=26.2,b=30.4;if(T<a||T>b)return;
+  head('Runs from your phone browser.',110,a,b-.2);
+  shot('phone-chat',W/2-260,600,420,a+.1,b);shot('phone-invoices',W/2+260,640,420,a+.35,b);
+}
+// ---- scene 7: marketing (30.4-34) 
+function mkt(){
+  const a=30.4,b=34.0;if(T<a||T>b)return;
+  head('Your own photos. You approve every post.',110,a,b-.2);
+  shot('marketing-schedule',W/2,590,860,a+.1,b);
+}
+// ---- scene 8: end (33.7-36)
+function end(){
+  const a=33.8;if(T<a)return;const i=eo(seg(T,a,a+.5));g.save();g.globalAlpha=i;
+  g.fillStyle='rgba(6,7,11,.93)';g.fillRect(0,0,W,H);
+  const gl=g.createRadialGradient(W/2,430,0,W/2,430,520);gl.addColorStop(0,'rgba(139,124,255,.3)');gl.addColorStop(1,'rgba(139,124,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  g.shadowColor=ACC;g.shadowBlur=50;text('Shwari',W/2,430,200,'#fff',800,'center',FONT,-7);g.shadowColor='transparent';
+  text('Meet your AI team.',W/2,620,64,ACC,700);
+  if(URL_LINE)text(URL_LINE,W/2,720,44,'#c9cfdf',500,'center',MONO);
+  text('A person confirms every payment. WhatsApp, Instagram and Messenger depend on Meta approving your account.',W/2,990,24,'#7f8aa3',500);g.restore()}
+const caps=[[.6,5.6,"Your customers message when you're busy."],[6.7,9.9,'Meet Shwari.'],[16.5,20.2,'Leads, orders and bookings in one place.'],[22.2,25.8,'Invoices and receipts on your letterhead.']];
+window.DUR=DUR;window.READY=true;
+window.render=t=>{T=t;g.setTransform(1,0,0,1,0,0);stage(t);storm();turn();agents();inbox();pay();phone();mkt();end();
+  for(const c of caps) if(!(c[0]>=30)) {} // captions kept to scenes without headlines
+  toast("Your customers message when you're busy.",.6,5.6);toast('Invoices and receipts, PDF, on your letterhead.',23.9,26)};
+window.TEXTS=()=>[];
+</script>
