@@ -1,4 +1,5 @@
 import { NotificationsBell } from '../components/NotificationsBell';
+import { ThemeToggle } from '../components/ThemeToggle';
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -463,6 +464,7 @@ function TopBar({ onMenu, showMenu }: { onMenu: () => void; showMenu: boolean })
 
       <div style={{ flex: 1 }} />
 
+      <ThemeToggle />
       <NotificationsBell />
     </header>
   );

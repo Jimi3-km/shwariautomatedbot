@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Circle } from 'lucide-react';
 import { getSupabase } from '../lib/api';
 import { BrandMark } from '../components/BrandMark';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { Button, Field, Input } from '../components/ui';
 import { passwordProblem, passwordRules } from '../lib/password';
 
@@ -181,6 +182,7 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
       height: '100%', display: 'flex',
       background: 'var(--bg)', padding: 20, overflowY: 'auto',
     }}>
+      <div style={{ position: 'fixed', top: 12, right: 12 }}><ThemeToggle /></div>
       <div style={{ width: '100%', maxWidth: 380, margin: 'auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 26 }}>
           <div style={{ display: 'inline-flex', marginBottom: 14 }}>
@@ -349,6 +351,7 @@ export function SetNewPassword({ onDone, onCancel }: {
       height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'var(--bg)', padding: 20,
     }}>
+      <div style={{ position: 'fixed', top: 12, right: 12 }}><ThemeToggle /></div>
       <div style={{ width: '100%', maxWidth: 380 }}>
         <div style={{ textAlign: 'center', marginBottom: 26 }}>
           <div style={{ display: 'inline-flex', marginBottom: 14 }}>

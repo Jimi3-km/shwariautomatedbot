@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { AuthScreen, hasAuthCallback } from './AuthScreen';
 import { BrandMark } from '../components/BrandMark';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { BrowserFrame, PhoneFrame, Shot, DemoVideo } from '../components/landing/media';
 import { SaleExplainer } from '../components/landing/SaleExplainer';
 import { AlertsExplainer, MarketingExplainer } from '../components/landing/Explainers';
@@ -127,6 +128,7 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </div>
           <div className="lp-nav-right">
+            <ThemeToggle className="lp-theme-btn" />
             <button type="button" onClick={go} className="lp-link-btn">Sign in</button>
             <button type="button" onClick={go} className="lp-primary-btn lp-sm">Start Free</button>
           </div>
@@ -153,7 +155,7 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
           <div className="lp-w lp-hero-grid">
             <div className="lp-hero-copy">
               <p className="lp-kicker">For businesses that sell in chats</p>
-              <h1 className="lp-h1">An AI team that answers your customers, takes the order and gets you paid.</h1>
+              <h1 className="lp-h1">An AI team that <span className="lp-hl">answers</span> your customers, takes the order and gets you paid.</h1>
               <p className="lp-sub">
                 Shwari is six AI agents working from your own catalogue. They answer on WhatsApp,
                 Instagram, Messenger, Telegram and web chat, record orders and bookings, and send
