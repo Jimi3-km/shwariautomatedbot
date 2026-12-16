@@ -2357,7 +2357,7 @@ select.field.board-move {
 .lp-tone-accent { --tone: var(--lp-accent); } .lp-tone-ok { --tone: var(--lp-ok); } .lp-tone-warn { --tone: var(--lp-warn); } .lp-tone-info { --tone: var(--lp-info); }
 .lp-pos-0 { left: 0; top: 0; } .lp-pos-1 { right: 0; top: 64%; } .lp-pos-2 { left: 2%; bottom: 3%; }
 .lp-delay-1 { animation-delay: -2s; } .lp-delay-2 { animation-delay: -4s; }
-.lp-home-a { left: -18px; top: -22px; } .lp-home-b { right: -10px; bottom: 26px; }
+.lp-home-a { left: -18px; top: -22px; } .lp-home-b { right: -10px; bottom: 68px; }
 .lp-orbit { width: 100%; max-width: 480px; aspect-ratio: 1; min-height: 0; margin: 0 auto; }
 .lp-orbit > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: color-mix(in srgb, var(--lp-accent) 55%, transparent); stroke-width: .4; stroke-dasharray: 2 2; animation: lp-dash 14s linear infinite; }
 .lp-hub { position: relative; width: 108px; height: 108px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--lp-accent); color: #fff; box-shadow: 0 0 0 12px color-mix(in srgb, var(--lp-accent) 18%, transparent); }
