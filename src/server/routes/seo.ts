@@ -1,7 +1,8 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { serviceClient } from '../supabase.js';
+import { SITE_ORIGIN, BUSINESS_DOMAIN, publicSiteUrl } from '../seo/hosts.js';
 
 /**
  * Search-engine view of each business's public booking page.
@@ -15,9 +16,6 @@ import { serviceClient } from '../supabase.js';
  * unchanged: the browser still loads the app and shows the live page.
  */
 export const seoRouter = Router();
-
-/** The one public address pages are canonical on. */
-export const SITE_ORIGIN = (process.env.SITE_URL || 'https://ai.tryavora.space').trim().replace(/\/+$/, '');
 
 const esc = (v: unknown) =>
   String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -98,10 +96,13 @@ export function buildBookingHead(args: {
   const name = squash(site.business_name) || squash(businessName) || 'Booking page';
   const headline = squash(site.headline);
   const tagline = squash(site.tagline);
-  const canonical = `${SITE_ORIGIN}/b/${encodeURIComponent(slug)}`;
+  const canonical = publicSiteUrl(slug);
   const image = squash(site.hero_image_url) || squash(site.logo_url) || undefined;
 
-  const title = clip(headline && headline.toLowerCase() !== name.toLowerCase() ? `${headline} | ${name}` : `${name} – book online`, 70);
+  const city = squash(site.city);
+  const address = squash(site.address);
+  const label = city ? `${name}, ${city}` : name;
+  const title = clip(headline && headline.toLowerCase() !== name.toLowerCase() ? `${headline} | ${label}` : `${label} – book online`, 70);
   // The tagline is the description. Services are added only when the whole sentence fits,
   // so the snippet never ends mid-word.
   const servicesLine = serviceNames.length ? `Services: ${serviceNames.slice(0, 5).join(', ')}.` : '';
@@ -112,6 +113,9 @@ export function buildBookingHead(args: {
 
   const ld: Record<string, unknown> = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name, url: canonical, description: desc };
   if (image) ld.image = image;
+  if (city || address) {
+    ld.address = { '@type': 'PostalAddress', ...(address ? { streetAddress: address } : {}), ...(city ? { addressLocality: city } : {}) };
+  }
   if (squash(site.contact_phone)) ld.telephone = squash(site.contact_phone);
   if (squash(site.contact_email)) ld.email = squash(site.contact_email);
   if (serviceNames.length) {
@@ -125,32 +129,40 @@ export function buildBookingHead(args: {
   const body = `<main style="max-width:780px;margin:0 auto;padding:40px 20px;font-family:sans-serif">`
     + `<h1>${esc(headline || name)}</h1>`
     + (tagline ? `<p>${esc(tagline)}</p>` : '')
+    + (address || city ? `<p>${esc([address, city].filter(Boolean).join(', '))}</p>` : '')
+    + (squash(site.contact_phone) ? `<p>${esc(site.contact_phone)}</p>` : '')
     + (serviceNames.length ? `<h2>Services</h2><ul>${serviceNames.slice(0, 20).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
     + `</main>`;
 
   return { head: { title, description: desc, canonical, image, ld: [ld] }, body };
 }
 
-seoRouter.get('/b/:slug', async (req, res, next) => {
-  const shell = await appShell();
-  if (!shell) return next(); // no built shell here (local dev): the app's own router handles it
+async function findTenant(slug: string) {
+  if (!slug) return null;
+  const { data } = await serviceClient
+    .from('tenants')
+    .select('id, business_name, booking_slug, booking_site')
+    .ilike('booking_slug', slug)
+    .maybeSingle();
+  return data?.booking_slug ? data : null;
+}
 
-  const slug = sanitizeSlug(req.params.slug || '');
-  let tenant: { id: string; business_name: string | null; booking_slug: string | null; booking_site: unknown } | null = null;
-  if (slug) {
-    const { data } = await serviceClient
-      .from('tenants')
-      .select('id, business_name, booking_slug, booking_site')
-      .ilike('booking_slug', slug)
-      .maybeSingle();
-    tenant = data ?? null;
-  }
-
+/** A business's page: its own head and readable body inside the app shell. */
+async function sendBusinessPage(res: Response, shell: string, slug: string, onSubdomain: boolean) {
+  const tenant = await findTenant(slug);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  // The platform's app manifest and service worker do not belong on a business's
+  // own address: the worker would answer "/" with the Shwari home page.
+  const page = onSubdomain
+    ? shell
+        .replace(/<script\b[^>]*vite-plugin-pwa[^>]*><\/script>/gi, '')
+        .replace(/<link\s+rel="manifest"[^>]*>/gi, '')
+        .replace(/<\/head>/i, `  <meta name="shwari-site" content="${esc(slug)}" />\n  </head>`)
+    : shell;
 
-  if (!tenant || !tenant.booking_slug) {
+  if (!tenant) {
     res.status(404).setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
-    return res.send(render(shell, {
+    return res.send(render(page, {
       title: 'Page not found',
       description: 'This booking page does not exist.',
       canonical: `${SITE_ORIGIN}/`,
@@ -166,17 +178,63 @@ seoRouter.get('/b/:slug', async (req, res, next) => {
     .eq('active', true)
     .order('name', { ascending: true })
     .limit(20);
+  const serviceNames = (services ?? []).map((s: { name: string }) => squash(s.name)).filter(Boolean);
 
   const { head, body } = buildBookingHead({
-    slug: tenant.booking_slug,
+    slug: tenant.booking_slug!,
     businessName: tenant.business_name || '',
     site,
-    serviceNames: (services ?? []).map((s: { name: string }) => squash(s.name)).filter(Boolean),
+    serviceNames,
   });
+  // An empty shell of a site would count against the whole domain: keep it out
+  // of search results until it has something to say.
+  if (!serviceNames.length && !squash(site.headline) && !squash(site.tagline)) head.robots = 'noindex';
+  else head.robots = 'index, follow, max-image-preview:large';
 
   // Fresh enough for a change to show within minutes, cheap enough for a crawler to hit.
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600');
-  res.send(render(shell, head, body));
+  res.send(render(page, head, body));
+}
+
+const sitemap = (urls: string[]) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
+  + urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n')
+  + `\n</urlset>\n`;
+
+seoRouter.get('/b/:slug', async (req, res, next) => {
+  const slug = sanitizeSlug(req.params.slug || '');
+  // One address per site, so search engines do not see two copies.
+  if (BUSINESS_DOMAIN && !publicSiteUrl(slug).startsWith(SITE_ORIGIN) && await findTenant(slug)) {
+    return res.redirect(301, publicSiteUrl(slug));
+  }
+  const shell = await appShell();
+  if (!shell) return next(); // no built shell here (local dev): the app's own router handles it
+  await sendBusinessPage(res, shell, slug, false);
+});
+
+// The next routes serve <slug>.<BUSINESS_DOMAIN>; middleware.ts points there.
+seoRouter.get('/api/site/:slug/home', async (req, res, next) => {
+  const shell = await appShell();
+  if (!shell) return next();
+  await sendBusinessPage(res, shell, sanitizeSlug(req.params.slug || ''), true);
+});
+
+seoRouter.get('/api/site/:slug/robots.txt', (req, res) => {
+  const url = publicSiteUrl(sanitizeSlug(req.params.slug || ''));
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/webchat/\n\nSitemap: ${new URL('/sitemap.xml', url)}\n`);
+});
+
+seoRouter.get('/api/site/:slug/sitemap.xml', async (req, res) => {
+  const tenant = await findTenant(sanitizeSlug(req.params.slug || ''));
+  if (!tenant) return res.status(404).type('text/plain').send('Not found');
+  res.type('application/xml').send(sitemap([publicSiteUrl(sanitizeSlug(tenant.booking_slug!))]));
+});
+
+// IndexNow asks each host to prove the key is its own.
+seoRouter.get(['/api/site/:slug/:file', '/:file'], (req, res, next) => {
+  const key = (process.env.INDEXNOW_KEY || '').trim();
+  if (!key || req.params.file !== `${key}.txt`) return next();
+  res.type('text/plain').send(key);
 });
 
 seoRouter.get('/sitemap-booking.xml', async (_req, res) => {
@@ -189,8 +247,8 @@ seoRouter.get('/sitemap-booking.xml', async (_req, res) => {
   const urls = (data ?? [])
     .map((t: { booking_slug: string | null }) => sanitizeSlug(t.booking_slug || ''))
     .filter(Boolean)
-    .map((s) => `  <url><loc>${esc(`${SITE_ORIGIN}/b/${encodeURIComponent(s)}`)}</loc></url>`);
+    .map(publicSiteUrl);
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
-  res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+  res.send(sitemap(urls));
 });

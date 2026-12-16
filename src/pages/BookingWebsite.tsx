@@ -32,6 +32,7 @@ export const BookingWebsite: React.FC = () => {
   const [services, setServices] = useState<Service[]>([]);
 
   const [slug, setSlug] = useState('');
+  const [savedUrl, setSavedUrl] = useState('');
   const [site, setSite] = useState<BookingSiteConfig>({
     business_name: '',
     theme: 'light',
@@ -64,6 +65,8 @@ export const BookingWebsite: React.FC = () => {
         if (cancelled) return;
         setSlug(bw.booking_slug || '');
         setSite(bw.site);
+        // Only a subdomain address differs from the /b/ one built here.
+        if (bw.public_url && !bw.public_url.includes('/b/')) setSavedUrl(bw.public_url);
         setServices((svc.services ?? []).filter((s) => s.active));
       })
       .catch((e) => {
@@ -75,7 +78,7 @@ export const BookingWebsite: React.FC = () => {
     return () => { cancelled = true; };
   }, []);
 
-  const publicUrl = `${window.location.origin}/b/${slug || 'your-business'}`;
+  const publicUrl = savedUrl || `${window.location.origin}/b/${slug || 'your-business'}`;
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -186,7 +189,7 @@ export const BookingWebsite: React.FC = () => {
                 />
               </Field>
 
-              <Field label="Public URL slug" hint={`Live at: /b/${slug || 'your-business'}`}>
+              <Field label="Public URL slug" hint={`Live at: ${publicUrl}`}>
                 <Input
                   value={slug}
                   onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'))}
@@ -361,6 +364,15 @@ export const BookingWebsite: React.FC = () => {
                     onChange={(e) => setSite({ ...site, contact_email: e.target.value })}
                     placeholder="hello@business.com"
                   />
+                </Field>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
+                <Field label="Street address" hint="Helps customers nearby find you on Google.">
+                  <Input value={site.address || ''} onChange={(e) => setSite({ ...site, address: e.target.value })} placeholder="Ngong Road, Prestige Plaza" />
+                </Field>
+                <Field label="Town or city">
+                  <Input value={site.city || ''} onChange={(e) => setSite({ ...site, city: e.target.value })} placeholder="Nairobi" />
                 </Field>
               </div>
 

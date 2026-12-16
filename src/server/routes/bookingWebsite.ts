@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import multer from 'multer';
 import { requireAuth, requireAdmin, handler } from '../auth.js';
 import { serviceClient } from '../supabase.js';
+import { RESERVED_SLUGS, publicSiteUrl, pingSearchEngines } from '../seo/hosts.js';
 
 const BOOKING_UNITS = ['time_slots', 'days', 'hours', 'sessions', 'flexible'];
 const clip = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
@@ -19,6 +20,8 @@ function bookingStyle(src: Record<string, any>) {
     location_label: clip(src.location_label, 40) || 'Pickup location',
     show_price_estimate: src.show_price_estimate !== false,
     cta_label: clip(src.cta_label, 40),
+    address: clip(src.address, 160),
+    city: clip(src.city, 60),
   };
 }
 
@@ -421,6 +424,7 @@ bookingWebsiteRouter.get(
     const site = (tenant.booking_site && typeof tenant.booking_site === 'object') ? tenant.booking_site : {};
 
     res.json({
+      public_url: publicSiteUrl(slug || ''),
       booking_slug: slug,
       business_name: tenant.business_name,
       site: {
@@ -448,7 +452,7 @@ bookingWebsiteRouter.put(
     const ctx = req.ctx!;
     const body = req.body ?? {};
     const slug = sanitizeSlug(String(body.booking_slug || ''));
-    if (!slug || slug.length < 2) {
+    if (!slug || slug.length < 2 || RESERVED_SLUGS.has(slug)) {
       return res.status(400).json({ error: 'Please choose a valid URL slug (at least 2 characters).' });
     }
 
@@ -484,7 +488,8 @@ bookingWebsiteRouter.put(
       .eq('id', ctx.tenantId);
 
     if (error) return res.status(400).json({ error: error.message });
-    res.json({ booking_slug: slug, site });
+    await pingSearchEngines(publicSiteUrl(slug));
+    res.json({ booking_slug: slug, site, public_url: publicSiteUrl(slug) });
   })
 );
 

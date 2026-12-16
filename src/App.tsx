@@ -225,8 +225,12 @@ export default function App() {
   // once, without waiting to find out whether they are signed in.
   const legal = legalRoute();
   const bookingMatch = window.location.pathname.match(/^\/b\/([^/]+)\/?$/);
+  // On a business's own subdomain the server names the business in the page.
+  const siteSlug = document.querySelector<HTMLMetaElement>('meta[name="shwari-site"]')?.content;
   if (legal) {
     content = <LegalPage kind={legal} />;
+  } else if (siteSlug) {
+    content = <PublicBooking slug={siteSlug} />;
   } else if (bookingMatch) {
     content = <PublicBooking slug={decodeURIComponent(bookingMatch[1])} />;
   } else if (status === 'booting') {

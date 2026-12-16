@@ -14,7 +14,11 @@ export function PwaInstallButton() {
     typeof window !== 'undefined' &&
     (window.matchMedia?.('(display-mode: standalone)').matches || (nav as any)?.standalone === true);
 
-  if (isStandalone || dismissed || (!showAndroidButton && !isIOS)) return null;
+  // Customers on a business's booking page are not installing Shwari.
+  const onBusinessSite = typeof document !== 'undefined'
+    && (!!document.querySelector('meta[name="shwari-site"]') || window.location.pathname.startsWith('/b/'));
+
+  if (onBusinessSite || isStandalone || dismissed || (!showAndroidButton && !isIOS)) return null;
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">

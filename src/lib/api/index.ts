@@ -844,11 +844,14 @@ export interface BookingSiteConfig {
   location_label?: string;
   show_price_estimate?: boolean;
   cta_label?: string;
+  /** Used in search results and map-style structured data. */
+  address?: string;
+  city?: string;
   show_products: boolean;
 }
 
 export const getBookingWebsite = () =>
-  request<{ booking_slug: string; business_name: string; site: BookingSiteConfig }>('/booking-website');
+  request<{ booking_slug: string; business_name: string; site: BookingSiteConfig; public_url?: string }>('/booking-website');
 
 export const updateBookingWebsite = (body: BookingSiteConfig & { booking_slug: string }) =>
   request<{ booking_slug: string; site: BookingSiteConfig }>('/booking-website', { method: 'PUT', body });
