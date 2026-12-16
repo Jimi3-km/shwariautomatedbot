@@ -33,6 +33,8 @@ import { alertsRouter } from './routes/alerts.js';
 import { receiptSettingsRouter } from './routes/receiptSettings.js';
 import { activityRouter } from './routes/activity.js';
 import { invoicesRouter } from './routes/invoices.js';
+import { billingRouter } from './routes/billing.js';
+import { paystackWebhookRouter } from './routes/webhooks/paystack.js';
 import { dataDeletionRouter, metaRemovalRouter } from './routes/dataDeletion.js';
 import { recordActivity } from './security/activity.js';
 
@@ -57,6 +59,8 @@ export function createApp() {
    * payload.
    */
   app.use('/api/webhooks/meta', express.raw({ type: '*/*', limit: '1mb' }));
+  // Paystack signs the exact bytes too.
+  app.use('/api/webhooks/paystack', express.raw({ type: '*/*', limit: '1mb' }));
 
   /** Everything else is ordinary JSON. */
   app.use(
@@ -142,6 +146,7 @@ export function createApp() {
   app.use('/api', metaWebhookRouter);
   app.use('/api', telegramWebhookRouter);
   app.use('/api', brevoWebhookRouter);
+  app.use('/api', paystackWebhookRouter);
   app.use('/api', internalRouter);
 
   /**
@@ -173,6 +178,7 @@ export function createApp() {
   app.use('/api', receiptSettingsRouter);
   app.use('/api', activityRouter);
   app.use('/api', invoicesRouter);
+  app.use('/api', billingRouter);
   app.use('/api', accountRouter);
   app.use('/api', catalogRouter);
   app.use('/api', inboxRouter);

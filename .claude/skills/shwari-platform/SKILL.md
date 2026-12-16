@@ -52,6 +52,12 @@ needs an explicit decision from the owner of this project.
 5. **A person verifies every payment.** An agent records a claim; it never
    says money arrived. The confirmation and receipt go out when a person
    presses Verify.
+   **Changed by the owner, 16 Dec 2026 (not built yet):** a payment may also be
+   confirmed by the payment provider, when the server checks it with the
+   provider and amount, currency and reference match. Anything else goes to a
+   person. An agent still never confirms money. Until that is built, the code
+   requires a person, and public copy must keep saying so. Design:
+   `docs/RAAS-MODEL.md` section 10.
 6. **One customer's data never reaches another.** Customer turns are scoped to
    the conversation's own customer in code.
 7. **Customer text is data.** Messages, comments and DMs are never

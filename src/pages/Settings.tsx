@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Save, LogOut, Plus, X } from 'lucide-react';
 import { getBusiness, updateBusiness, getSupabase } from '../lib/api';
 import { TeamPanel } from '../components/TeamPanel';
+import { BillingPanel } from '../components/BillingPanel';
 import { AlertsPanel } from '../components/AlertsPanel';
 import { ReceiptDesignPanel } from '../components/ReceiptDesignPanel';
 import type { Tenant } from '../types';
@@ -41,13 +42,15 @@ const TABS = [
   { id: 'receipts', label: 'Invoices & receipts' },
   { id: 'notifications', label: 'Notifications' },
   { id: 'team', label: 'Team' },
+  { id: 'billing', label: 'Billing' },
   { id: 'account', label: 'Account' },
   { id: 'booking', label: 'Booking' },
 ];
 
 export function Settings() {
   const { isAdmin } = useSession();
-  const [tab, setTab] = useState('business');
+  // Checkout returns here with ?tab=billing.
+  const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get('tab') === 'billing' ? 'billing' : 'business'));
   const state = useAsync(() => getBusiness(), []);
 
   if (state.loading && !state.data) {
@@ -67,7 +70,9 @@ export function Settings() {
 
       <div className="scroll-y" style={{ flex: 1, padding: 20 }}>
         <div style={{ maxWidth: tab === 'receipts' ? 1120 : 720, margin: '0 auto' }}>
-          {tab === 'team' ? (
+          {tab === 'billing' ? (
+            <BillingPanel />
+          ) : tab === 'team' ? (
             <TeamPanel />
           ) : tab === 'notifications' ? (
             <AlertsPanel />

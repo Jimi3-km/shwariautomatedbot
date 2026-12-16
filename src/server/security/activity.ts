@@ -65,6 +65,7 @@ const SUMMARY: Record<string, string> = {
   'DELETE /channels/:id': 'Disconnected a channel',
   'POST /shwari/pairing-code': 'Created a code to link Shwari on chat',
   'DELETE /shwari/linked/:id': 'Unlinked a chat account from Shwari',
+  'POST /billing/topups': 'Started a credit top-up',
   'POST /content': 'Added to the content library',
   'PATCH /content/:id': 'Updated a library item',
   'DELETE /content/:id': 'Removed a library item',

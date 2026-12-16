@@ -278,6 +278,21 @@ export const getBusiness = () => request<{ business: Tenant }>('/business');
 export const updateBusiness = (body: Partial<Tenant>) => request<Tenant>('/business', { method: 'PUT', body });
 
 // ---------------------------------------------------------------------------
+// Prepaid credit with Shwari
+// ---------------------------------------------------------------------------
+export const getBilling = () => request<{
+  enabled: boolean;
+  currency: string;
+  limits: { min: number; max: number };
+  balance: number;
+  entries: Array<{ id: number; kind: string; amount: number; currency: string; note: string | null; created_at: string }>;
+}>('/billing');
+export const startTopup = (amount: number) =>
+  request<{ reference: string; url: string }>('/billing/topups', { method: 'POST', body: { amount } });
+export const checkTopup = (reference: string) =>
+  request<{ status: 'paid' | 'pending' | 'review' }>(`/billing/topups/${encodeURIComponent(reference)}/check`, { method: 'POST' });
+
+// ---------------------------------------------------------------------------
 // Integrations
 // ---------------------------------------------------------------------------
 export const getChannels = () => request<{ channels: Channel[] }>('/channels');
