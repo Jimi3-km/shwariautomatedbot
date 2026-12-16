@@ -2,7 +2,7 @@ import { Router, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { serviceClient } from '../supabase.js';
-import { SITE_ORIGIN, BUSINESS_DOMAIN, publicSiteUrl } from '../seo/hosts.js';
+import { SITE_ORIGIN, BUSINESS_DOMAIN, RESERVED_SLUGS, publicSiteUrl } from '../seo/hosts.js';
 
 /**
  * Search-engine view of each business's public booking page.
@@ -136,6 +136,19 @@ export function buildBookingHead(args: {
 
   return { head: { title, description: desc, canonical, image, ld: [ld] }, body };
 }
+
+// On a business subdomain the server is handed the address the visitor asked
+// for ("/", not the path middleware.ts rewrote to), so map it from the host.
+seoRouter.use((req, _res, next) => {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(':')[0].toLowerCase();
+  if (!BUSINESS_DOMAIN || !host.endsWith(`.${BUSINESS_DOMAIN}`)) return next();
+  const slug = host.slice(0, -(BUSINESS_DOMAIN.length + 1));
+  const [path, query] = req.url.split('?');
+  if (/^[a-z0-9-]+$/.test(slug) && !RESERVED_SLUGS.has(slug) && /^\/($|sitemap\.xml$|[A-Za-z0-9-]+\.txt$)/.test(path)) {
+    req.url = `/api/site/${slug}/${path === '/' ? 'home' : path.slice(1)}${query ? `?${query}` : ''}`;
+  }
+  next();
+});
 
 async function findTenant(slug: string) {
   if (!slug) return null;
