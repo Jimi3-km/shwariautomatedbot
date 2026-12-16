@@ -27,6 +27,7 @@ import { Avatar, Drawer, Button } from '../components/ui';
 import { useIsMobile } from '../hooks';
 import { Guide, useGuideOverlay } from '../components/guide/Guide';
 import { useSession } from '../app/SessionContext';
+import { updateOnNavigate } from '../lib/appUpdate';
 
 interface NavEntry {
   to: string;
@@ -114,6 +115,12 @@ export function AppShell() {
     // After the render that lifts `inert`, or the button cannot take focus.
     setTimeout(() => guideButton.current?.focus(), 0);
   };
+
+  // A newer deploy is applied between pages. Deferred so the drawer has closed.
+  useEffect(() => {
+    const t = setTimeout(updateOnNavigate, 0);
+    return () => clearTimeout(t);
+  }, [location.pathname]);
 
   // Ctrl+K (Cmd+K) opens the guide from anywhere.
   useEffect(() => {

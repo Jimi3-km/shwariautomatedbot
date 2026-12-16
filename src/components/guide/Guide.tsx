@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Send, Sparkles, SquarePen, Square, X } from 'lucide-react';
 import { ApiError, NetworkError } from '../../lib/api';
+import { holdUpdates } from '../../lib/appUpdate';
 import {
   actionById, buildRequest, fitForModel, GUIDE_ACTIONS, needsConfirm, pageFor, roleAllows, SECRET_TEXT,
   type ActionArgs,
@@ -96,6 +97,7 @@ export function Guide({ open, onOpen, onClose }: { open: boolean; onOpen: () => 
   const starters = pageFor(pathname)?.starters ?? [];
 
   useEffect(() => { if (open) setPeek(null); }, [open]);
+  useEffect(() => { holdUpdates(busy || !!pending); }, [busy, pending]);
   // The preview gets out of the way on its own; the reply stays in the guide.
   useEffect(() => {
     if (!peek) return;
