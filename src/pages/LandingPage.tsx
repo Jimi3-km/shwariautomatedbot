@@ -10,6 +10,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import { BrowserFrame, PhoneFrame, Shot, DemoVideo } from '../components/landing/media';
 import { SaleExplainer } from '../components/landing/SaleExplainer';
 import { AlertsExplainer, MarketingExplainer } from '../components/landing/Explainers';
+import { Flow, ScreenTour } from '../components/landing/Visuals';
 import { PricingTable } from '../components/landing/Pricing';
 import { PUBLIC_PAGES, publicPage, type PublicPage } from '../shared/publicPages';
 
@@ -179,22 +180,29 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
             <div className="lp-hero-media">
               <BrowserFrame label="The dashboard">
                 <DemoVideo
-                  name="tour" w={960} h={570}
-                  label="A tour of the Shwari Agents dashboard: Overview, Inbox, Leads, Invoices, Payments and the AI team"
+                  name="tour" w={960} h={452}
+                  label="A tour of the Shwari Agents dashboard: Overview, Inbox, Leads, Marketing, Analytics and the AI team"
                 />
               </BrowserFrame>
-              <p className="lp-caption">The real dashboard, recorded from a live business. Customer details are replaced with demo values.</p>
+              <p className="lp-caption">The real dashboard, captured from a live business. Customer names, numbers and messages are replaced with demo values.</p>
             </div>
           </div>
         </section>
         )}
         {page.path !== '/' && (
           <header className="lp-section lp-page-head">
-            <div className="lp-w">
-              <p className="lp-label">{page.nav}</p>
-              <h1 className="lp-h2">{page.h1}</h1>
-              <p className="lp-desc">{page.intro}</p>
-              <ul className="lp-desc">{page.points.map((t) => <li key={t}>{t}</li>)}</ul>
+            <div className="lp-w lp-head-grid">
+              <div>
+                <p className="lp-label">{page.nav}</p>
+                <h1 className="lp-h2">{page.h1}</h1>
+                <p className="lp-desc">{page.intro}</p>
+                <Ticks items={page.points} />
+                <div className="lp-hero-actions">
+                  <button type="button" onClick={go} className="lp-primary-btn lp-lg">Start Free <ArrowRight size={16} aria-hidden="true" /></button>
+                  {page.path !== '/pricing' && <a href="/pricing" className="lp-outline-btn lp-lg">See pricing</a>}
+                </div>
+              </div>
+              <Flow path={page.path} />
             </div>
           </header>
         )}
@@ -216,19 +224,13 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
         )}
 
         {page.path === '/pricing' && <PricingTable />}
+        <ScreenTour path={page.path} />
 
 
         {/* ── How a sale happens ─────────────────────────────────── */}
         {page.path === '/how-it-works' && (
         <section id="how" className="lp-section lp-section-alt">
           <div className="lp-w">
-            <Reveal>
-              <p className="lp-label">How a sale happens</p>
-              <h2 className="lp-h2">From the first message to a receipt.</h2>
-              <p className="lp-desc">
-                The agents do the talking and the record-keeping. You keep an eye on the money.
-              </p>
-            </Reveal>
             <Reveal><SaleExplainer /></Reveal>
           </div>
         </section>
@@ -246,8 +248,8 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                 marked with its channel and whether an agent or a person is handling it.
               </p>
             </Reveal>
-            <div className="lp-split lp-split-lg">
-              <Reveal className="lp-split-text">
+            <div>
+              <Reveal>
                 <ul className="lp-channels">
                   {CHANNELS.map(({ icon: I, name, how }) => (
                     <li key={name}>
@@ -260,23 +262,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                   WhatsApp, Instagram and Messenger connect through Meta&rsquo;s own sign-in, so they depend on Meta approving the account.
                 </p>
               </Reveal>
-              <Reveal className="lp-split-media">
-                <BrowserFrame label="Inbox">
-                  <Shot name="inbox" w={1280} h={760}
-                    alt="The Inbox: a list of conversations with channel and lead stage, an open Telegram conversation where the agent sent an invoice as a PDF, and the customer's details and payments beside it" />
-                </BrowserFrame>
-                <p className="lp-caption">Press <strong>Take over</strong> to answer yourself. The agent steps back on that conversation.</p>
-              </Reveal>
             </div>
-            <Reveal>
-              <div className="lp-wide">
-                <BrowserFrame label="Leads">
-                  <Shot name="leads" w={1048} h={400}
-                    alt="The Leads board: columns for New, Contacted, Interested and Quoted, with each customer on a card showing channel and interest score" />
-                </BrowserFrame>
-                <p className="lp-caption">Everyone the agents have spoken to is on the Leads board, from New through Payment verified to Won.</p>
-              </div>
-            </Reveal>
           </div>
         </section>
         )}
@@ -402,14 +388,6 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
         <section id="team" className="lp-section lp-section-alt">
           <div className="lp-w">
             <Reveal>
-              <p className="lp-label">The team</p>
-              <h2 className="lp-h2">Six agents, each with one job.</h2>
-              <p className="lp-desc">
-                Every business gets the same team. Shwari works with you, four departments answer your
-                customers, and Marketing keeps you posting.
-              </p>
-            </Reveal>
-            <Reveal>
               <ul className="lp-team">
                 {TEAM.map(({ icon: I, name, who, does }) => (
                   <li key={name} className="lp-agent">
@@ -488,15 +466,6 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
         {page.path === '/social-media' && (
         <section id="marketing" className="lp-section lp-section-alt">
           <div className="lp-w">
-            <Reveal>
-              <p className="lp-label">Marketing</p>
-              <h2 className="lp-h2">Your own photos, a week approved at a time.</h2>
-              <p className="lp-desc">
-                Upload your photos and videos, say what each is about, and the Marketing agent lays out the
-                next seven days for Instagram and your Facebook Page. Nothing is generated, and nothing
-                unapproved is published.
-              </p>
-            </Reveal>
             <Reveal><MarketingExplainer /></Reveal>
             <div className="lp-split">
               <Reveal className="lp-split-text">

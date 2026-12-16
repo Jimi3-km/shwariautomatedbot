@@ -2300,3 +2300,25 @@ select.field.board-move {
 }
 /* Docked beside the page, the guide takes the room of the inbox's detail column. */
 @media (max-width: 1599px) { .app-shell.guide-open .hide-lg { display: none !important; } }
+
+/* ── Page head, flow illustration and screen walk-through ────────── */
+.lp-head-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: center; }
+.lp-page-head .lp-label, .lp-page-head .lp-h2, .lp-page-head .lp-desc { text-align: left; margin-left: 0; margin-right: 0; }
+.lp-page-head .lp-desc, .lp-page-head .lp-desc:last-child { margin-bottom: 20px; }
+.lp-page-head .lp-hero-actions { margin-top: 28px; }
+.lp-flow { background: var(--lp-s1); border: 1px solid var(--lp-border); border-radius: 16px; padding: 24px; }
+.lp-flow figcaption { font-size: 12px; font-weight: 700; color: var(--lp-t3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 18px; }
+.lp-flow li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; position: relative; padding-bottom: 18px; }
+.lp-flow li:last-child { padding-bottom: 0; }
+.lp-flow li:not(:last-child)::before { content: ''; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: var(--lp-border); }
+.lp-flow li > span { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--lp-s2); border: 1px solid var(--lp-border); color: var(--lp-accent); }
+.lp-flow li strong { display: block; font-size: 14px; color: var(--lp-t1); }
+.lp-flow li p { font-size: 13px; color: var(--lp-t2); line-height: 1.5; }
+.lp-tour { display: grid; gap: 72px; }
+.lp-tour li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 40px; align-items: center; }
+.lp-tour a.lp-frame { display: block; overflow: hidden; }
+.lp-tour img { width: 100%; }
+@media (max-width: 900px) {
+  .lp-head-grid, .lp-tour li { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .lp-tour { gap: 48px; }
+}

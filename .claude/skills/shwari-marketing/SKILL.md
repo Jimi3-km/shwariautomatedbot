@@ -189,6 +189,12 @@ preview). Never press Send, Create and send, Save as draft, Mark paid, Verify,
 Reject, Approve, Plan next 7 days, Invite, Withdraw, Disconnect or any Save.
 Close dialogs with Escape and reload when done so nothing typed lingers.
 
+**Dashboard walk-through (`public/landing/app/*.webp`).** Captured 16 Dec 2026
+from the Shwari Agents business at 1356x638, one plain screenshot per section,
+with names, numbers, emails, handles and chat messages replaced in the page by
+demo values. Listed in `src/components/landing/Visuals.tsx`, which also draws
+the flow illustrations. `tour.*` is a crossfade of six of these.
+
 ## Data masking
 
 The demo business holds real people's details. Nothing that identifies a real
@@ -233,9 +239,10 @@ Rules:
 
 ## Never claim
 
-- That an agent confirms, verifies or receives a payment, or that payments
-  are matched or collected automatically. There is no M-Pesa integration and
-  no payment links.
+- That an agent confirms, verifies or receives a payment. Since 16 Dec 2026 a
+  business can connect its own Paystack account (M-Pesa or card, payment
+  links) and Paystack confirms those; every other payment is verified by a
+  person. There is no direct M-Pesa till integration.
 - That anything is posted without approval, or that images, video or captions
   are produced without the owner. Media is the owner's own.
 - That agents reply to public comments or reviews. Planned, not built.
@@ -246,7 +253,8 @@ Rules:
   business. They depend on Meta approving the account; say so.
 - Response times, uptime, "24/7", conversion rates, time saved, number of
   customers or messages, or any other figure nobody measured.
-- Testimonials, customer logos, case studies, awards, pricing or plans.
+- Testimonials, customer logos, case studies or awards. Prices only as the
+  pricing page states them.
 - That it replaces staff, or that no person is needed. A person verifies
   every payment and handles what the team flags.
 - The model, vendor or any internal technical detail as a selling point.
