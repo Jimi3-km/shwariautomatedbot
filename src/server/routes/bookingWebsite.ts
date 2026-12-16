@@ -3,6 +3,8 @@ import crypto from 'node:crypto';
 import multer from 'multer';
 import { requireAuth, requireAdmin, handler } from '../auth.js';
 import { serviceClient } from '../supabase.js';
+import { noteResult } from '../services/resultBilling.js';
+import { accountOf, dueOn, payLink } from '../services/collect.js';
 import { complete, sanitizeCompletionText } from '../ai/llm.js';
 import { rateLimit } from '../channels/webchat/rateLimit.js';
 import { RESERVED_SLUGS, publicSiteUrl, pingSearchEngines } from '../seo/hosts.js';
@@ -233,6 +235,10 @@ publicBookingRouter.post(
       return res.status(500).json({ error: 'Could not save your booking. Please try again.' });
     }
 
+    await noteResult({ tenantId: tenant.id, kind: 'booking', recordId: appointment.id, source: 'website' });
+    const online = await accountOf(tenant.id).catch(() => null);
+    const due = online ? await dueOn('booking', String(appointment.id)).catch(() => null) : null;
+
     res.status(201).json({
       appointment: {
         id: appointment.id,
@@ -240,6 +246,7 @@ publicBookingRouter.post(
         scheduled_at: appointment.starts_at,
         status: appointment.status,
       },
+      pay_url: due ? payLink('booking', appointment.id) : null,
     });
   })
 );
@@ -300,6 +307,9 @@ publicBookingRouter.post(
       return res.status(500).json({ error: 'Could not place your order. Please try again.' });
     }
 
+    await noteResult({ tenantId: tenant.id, kind: 'order', recordId: order.id, source: 'website' });
+    const payUrl = total && await accountOf(tenant.id).catch(() => null) ? payLink('order', order.id) : null;
+
     let invoiceSent = false;
     if (customer_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(customer_email).trim())) {
       try {
@@ -325,6 +335,7 @@ publicBookingRouter.post(
                 <div><strong>Total:</strong> ${totalStr}</div>
               </div>
               ${payDetails ? `<h3 style="font-size:15px;margin:0 0 8px">How to pay</h3><ul style="font-size:14px;padding-left:18px;margin:0 0 20px">${payDetails}</ul>` : ''}
+              ${payUrl ? `<p style="margin:0 0 12px"><a href="${esc(payUrl)}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:8px">Pay now (M-Pesa or card)</a></p>` : ''}
               <p style="margin:0 0 20px">
                 <a href="${esc(confirmPayUrl)}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:8px">
                   I have paid — Confirm Payment
@@ -347,7 +358,7 @@ publicBookingRouter.post(
       }
     }
 
-    res.status(201).json({ order, invoice_sent: invoiceSent });
+    res.status(201).json({ order, invoice_sent: invoiceSent, pay_url: payUrl });
   })
 );
 

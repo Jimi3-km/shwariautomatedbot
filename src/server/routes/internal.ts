@@ -10,6 +10,8 @@ import { planNurture } from '../services/nurture.js';
 import { learnFromStaffReplies, learnFromOwnMistakes } from '../ai/learning.js';
 import { retryInterruptedEvents } from '../services/pipeline.js';
 import { refreshInstagramTokens, pruneWebhookEvents } from '../services/maintenance.js';
+import { chargeDueResults } from '../services/resultBilling.js';
+import { sweepCollections } from '../services/collect.js';
 import { publishDuePosts, planDueWeeks } from '../services/marketing.js';
 
 export const internalRouter = Router();
@@ -248,7 +250,12 @@ internalRouter.get(
       console.error('[internal] weekly post planning failed:', e instanceof Error ? e.message : e);
       return null;
     });
-    res.json({ ok: true, events, nurture, follow_ups: followUps, posts, post_plans: postPlans });
+    const collected = await sweepCollections().catch(() => 0);
+    const charged = await chargeDueResults().catch((e) => {
+      console.error('[internal] result billing failed:', e instanceof Error ? e.message : e);
+      return 0;
+    });
+    res.json({ ok: true, events, nurture, follow_ups: followUps, posts, post_plans: postPlans, collected, charged });
   })
 );
 

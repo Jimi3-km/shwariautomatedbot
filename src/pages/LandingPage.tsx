@@ -10,6 +10,8 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import { BrowserFrame, PhoneFrame, Shot, DemoVideo } from '../components/landing/media';
 import { SaleExplainer } from '../components/landing/SaleExplainer';
 import { AlertsExplainer, MarketingExplainer } from '../components/landing/Explainers';
+import { PricingTable } from '../components/landing/Pricing';
+import { PUBLIC_PAGES, publicPage, type PublicPage } from '../shared/publicPages';
 
 /**
  * The public landing page.
@@ -57,19 +59,14 @@ function useScrollUnlock() {
   }, []);
 }
 
-interface LandingPageProps { onSignedIn: () => void; }
+interface LandingPageProps { onSignedIn: () => void; signedIn?: boolean; }
 
 /** Arrived on a staff invitation: skip the marketing page. */
 function hasPendingInvite(): boolean {
   try { return Boolean(localStorage.getItem('shwari.pending_invite')); } catch { return false; }
 }
 
-const NAV = [
-  { href: '#how', label: 'How a sale happens' },
-  { href: '#paid', label: 'Getting paid' },
-  { href: '#team', label: 'The team' },
-  { href: '#marketing', label: 'Marketing' },
-];
+const NAV = PUBLIC_PAGES.slice(1).map((p) => ({ href: p.path, label: p.nav }));
 
 const CHANNELS = [
   { icon: MessageCircle, name: 'WhatsApp Business', how: 'Approve access with Meta and your number is set up for you.' },
@@ -105,7 +102,18 @@ function Ticks({ items }: { items: string[] }) {
   );
 }
 
-export function LandingPage({ onSignedIn }: LandingPageProps) {
+/** Keeps the head right when the app was served from its cached shell. */
+function useHead(page: PublicPage) {
+  useEffect(() => {
+    document.title = page.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', page.desc);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://ai.tryavora.space${page.path}`);
+  }, [page]);
+}
+
+export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
+  const page = publicPage(window.location.pathname) ?? PUBLIC_PAGES[0];
+  useHead(page);
   // The Instagram OAuth callback lands signed-out users here. Go straight to
   // the auth screen in that case: it finishes the sign-in or shows the error.
   const [showAuth, setShowAuth] = React.useState(() => hasAuthCallback() || hasPendingInvite());
@@ -114,7 +122,8 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
 
   if (showAuth) return <AuthScreen onSignedIn={onSignedIn} />;
 
-  const go = () => setShowAuth(true);
+  // Someone already signed in goes to their dashboard.
+  const go = () => (signedIn ? window.location.assign('/') : setShowAuth(true));
 
   return (
     <div className="lp">
@@ -151,6 +160,7 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
 
       <main id="main">
         {/* ── Hero ───────────────────────────────────────────────── */}
+        {page.path === '/' && (
         <section className="lp-hero">
           <div className="lp-w lp-hero-grid">
             <div className="lp-hero-copy">
@@ -159,11 +169,11 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
               <p className="lp-sub">
                 Shwari Agents is six AI agents working from your own catalogue. They answer on WhatsApp,
                 Instagram, Messenger, Telegram and web chat, record orders and bookings, and send
-                invoices and receipts. A person on your side confirms every payment.
+                invoices and receipts. Customers pay you directly.
               </p>
               <div className="lp-hero-actions">
                 <button type="button" onClick={go} className="lp-primary-btn lp-lg">Start Free <ArrowRight size={16} aria-hidden="true" /></button>
-                <a href="#how" className="lp-outline-btn lp-lg">See how a sale happens</a>
+                <a href="/how-it-works" className="lp-outline-btn lp-lg">See how a sale happens</a>
               </div>
             </div>
             <div className="lp-hero-media">
@@ -177,22 +187,55 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             </div>
           </div>
         </section>
+        )}
+        {page.path !== '/' && (
+          <header className="lp-section" style={{ paddingBottom: 0 }}>
+            <div className="lp-w">
+              <p className="lp-label">{page.nav}</p>
+              <h1 className="lp-h2">{page.h1}</h1>
+              <p className="lp-desc">{page.intro}</p>
+              <ul className="lp-desc">{page.points.map((t) => <li key={t}>{t}</li>)}</ul>
+            </div>
+          </header>
+        )}
+
+        {page.path === '/' && (
+          <section className="lp-section lp-section-alt">
+            <div className="lp-w">
+              <h2 className="lp-h2">See how it works.</h2>
+              <ul className="lp-team">
+                {PUBLIC_PAGES.slice(1).map((p) => (
+                  <li key={p.path} className="lp-agent">
+                    <h3><a href={p.path}>{p.nav}</a></h3>
+                    <p>{p.desc}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {page.path === '/pricing' && <PricingTable />}
+
 
         {/* ── How a sale happens ─────────────────────────────────── */}
+        {page.path === '/how-it-works' && (
         <section id="how" className="lp-section lp-section-alt">
           <div className="lp-w">
             <Reveal>
               <p className="lp-label">How a sale happens</p>
               <h2 className="lp-h2">From the first message to a receipt.</h2>
               <p className="lp-desc">
-                The agents do the talking and the record-keeping. You do one thing: check that the money arrived.
+                The agents do the talking and the record-keeping. You keep an eye on the money.
               </p>
             </Reveal>
             <Reveal><SaleExplainer /></Reveal>
           </div>
         </section>
+        )}
 
         {/* ── Channels ───────────────────────────────────────────── */}
+        {page.path === '/how-it-works' && (
         <section id="channels" className="lp-section">
           <div className="lp-w">
             <Reveal>
@@ -236,16 +279,18 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             </Reveal>
           </div>
         </section>
+        )}
 
         {/* ── Getting paid ───────────────────────────────────────── */}
+        {page.path === '/getting-paid' && (
         <section id="paid" className="lp-section lp-section-alt">
           <div className="lp-w">
             <Reveal>
               <p className="lp-label">Getting paid</p>
-              <h2 className="lp-h2">Customers claim a payment. You confirm it.</h2>
+              <h2 className="lp-h2">Paid online, or checked by you.</h2>
               <p className="lp-desc">
-                An agent never marks a payment verified; only a person does. Once you verify, the customer
-                gets a confirmation and a PDF receipt in the chat and by email.
+                An agent never marks a payment verified. Paystack confirms online payments and you verify the
+                rest; then the customer gets a confirmation and a PDF receipt in the chat and by email.
               </p>
             </Reveal>
 
@@ -316,8 +361,10 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ── Knowing at once ────────────────────────────────────── */}
+        {page.path === '/your-staff' && (
         <section id="alerts" className="lp-section">
           <div className="lp-w">
             <Reveal>
@@ -348,8 +395,10 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ── The team ───────────────────────────────────────────── */}
+        {page.path === '/ai-team' && (
         <section id="team" className="lp-section lp-section-alt">
           <div className="lp-w">
             <Reveal>
@@ -394,8 +443,10 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ── Shwari ─────────────────────────────────────────────── */}
+        {page.path === '/ai-team' && (
         <section id="shwari" className="lp-section">
           <div className="lp-w">
             <Reveal>
@@ -431,8 +482,10 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             </Reveal>
           </div>
         </section>
+        )}
 
         {/* ── Marketing ──────────────────────────────────────────── */}
+        {page.path === '/social-media' && (
         <section id="marketing" className="lp-section lp-section-alt">
           <div className="lp-w">
             <Reveal>
@@ -464,8 +517,10 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ── Roles ──────────────────────────────────────────────── */}
+        {page.path === '/your-staff' && (
         <section id="roles" className="lp-section">
           <div className="lp-w">
             <Reveal>
@@ -494,8 +549,10 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ── On a phone ─────────────────────────────────────────── */}
+        {page.path === '/your-staff' && (
         <section id="phone" className="lp-section lp-section-alt">
           <div className="lp-w">
             <Reveal>
@@ -525,6 +582,7 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
             </Reveal>
           </div>
         </section>
+        )}
 
         {/* ── CTA ────────────────────────────────────────────────── */}
         <section className="lp-cta">
@@ -547,7 +605,8 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
       <footer className="lp-footer">
         <div className="lp-w lp-footer-row">
           <div className="lp-brand"><BrandMark size={24} /><span>Shwari Agents</span></div>
-          <nav className="lp-footer-links" aria-label="Legal">
+          <nav className="lp-footer-links" aria-label="Footer">
+            {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
             <a href="/data-deletion">Delete your data</a>

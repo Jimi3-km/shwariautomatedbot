@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { PUBLIC_PAGES } from '../src/shared/publicPages.ts';
 
 const ORIGIN = 'https://ai.tryavora.space';
 const DIST = path.resolve(process.cwd(), 'dist');
@@ -48,31 +49,18 @@ const FAQ_LD = {
   ],
 };
 
+const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const nav = PUBLIC_PAGES.map((p) => `<a href="${p.path}">${p.nav}</a>`).join(' ');
+
 const PAGES = [
-  {
-    route: '/',
-    title: 'Shwari Agents — AI Sales, Booking & Customer Operations',
-    desc: 'Automate customer conversations, bookings, orders, invoices, and marketing across WhatsApp, Instagram, Telegram, Email, and Webchat.',
-    h1: 'AI Sales, Booking & Customer Operations',
-    body: '<p>Shwari Agents connects your business channels to specialized AI agents for sales, support, bookings, orders, and marketing.</p>',
+  ...PUBLIC_PAGES.map((p) => ({
+    route: p.path,
+    title: esc(p.title),
+    desc: esc(p.desc),
+    h1: esc(p.h1),
+    body: `<p>${esc(p.intro)}</p><ul>${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><nav>${nav}</nav>`,
     ld: [SITE_LD, ORG_LD, APP_LD],
-  },
-  {
-    route: '/features',
-    title: 'Features — Shwari Agents',
-    desc: 'Omnichannel AI inbox, customizable booking websites, product & service galleries, automated invoicing, and marketing.',
-    h1: 'Platform Features',
-    body: '<p>Manage WhatsApp, Instagram, Telegram, Email, and Webchat from one inbox. Launch a public booking website with product orders and appointment scheduling.</p>',
-    ld: [SITE_LD, ORG_LD, APP_LD],
-  },
-  {
-    route: '/pricing',
-    title: 'Pricing — Shwari Agents',
-    desc: 'Simple plans for growing businesses.',
-    h1: 'Pricing',
-    body: '<p>Contact [SALES_EMAIL_PLACEHOLDER] for current plan details.</p>',
-    ld: [ORG_LD],
-  },
+  })),
   {
     route: '/faq',
     title: 'FAQ — Shwari Agents',
@@ -140,7 +128,8 @@ const PAGES = [
 ];
 
 // Generate sitemap.xml
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(
+const listed = PAGES.filter((p) => !/PLACEHOLDER|DRAFT/.test(p.title + p.body));
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(
   (p) => `  <url><loc>${ORIGIN}${p.route}</loc></url>`
 ).join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'), sitemap);
@@ -154,6 +143,7 @@ if (fs.existsSync(path.join(DIST, 'index.html'))) {
     const ldScripts = p.ld.map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`).join('\n    ');
     const headInject = `
     <title>${p.title}</title>
+    ${listed.includes(p) ? '' : '<meta name="robots" content="noindex" />'}
     <meta name="description" content="${p.desc}" />
     <link rel="canonical" href="${canonical}" />
     <meta property="og:title" content="${p.title}" />
@@ -167,7 +157,12 @@ if (fs.existsSync(path.join(DIST, 'index.html'))) {
     <meta name="twitter:image" content="${ORIGIN}/og-image.png" />
     ${ldScripts}`;
 
-    let html = baseHtml.replace(/<title>.*?<\/title>/i, headInject);
+    let html = baseHtml
+      .replace(/<meta\s+name="description"[^>]*>/gi, '')
+      .replace(/<meta\s+(?:property|name)="(?:og|twitter):[^"]*"[^>]*>/gi, '')
+      .replace(/<link\s+rel="canonical"[^>]*>/gi, '')
+      .replace(/<noscript>\s*<main[\s\S]*?<\/noscript>/i, '')
+      .replace(/<title>.*?<\/title>/i, headInject);
     html = html.replace(
       '<div id="root"></div>',
       `<div id="root"><main style="max-width:780px;margin:0 auto;padding:40px 20px;font-family:sans-serif"><h1>${p.h1}</h1>${p.body}</main></div>`

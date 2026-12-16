@@ -285,12 +285,22 @@ export const getBilling = () => request<{
   currency: string;
   limits: { min: number; max: number };
   balance: number;
+  started_at: string | null;
+  fee: number;
+  cap: number;
   entries: Array<{ id: number; kind: string; amount: number; currency: string; note: string | null; created_at: string }>;
 }>('/billing');
 export const startTopup = (amount: number) =>
   request<{ reference: string; url: string }>('/billing/topups', { method: 'POST', body: { amount } });
 export const checkTopup = (reference: string) =>
   request<{ status: 'paid' | 'pending' | 'review' }>(`/billing/topups/${encodeURIComponent(reference)}/check`, { method: 'POST' });
+
+export const acceptPricing = () => request<{ ok: true }>('/billing/accept', { method: 'POST' });
+export const getCollection = () =>
+  request<{ connected: boolean; live: boolean; last4: string | null; webhook_url: string }>('/collection');
+export const connectCollection = (secret_key: string) =>
+  request<{ ok: true }>('/collection', { method: 'PUT', body: { secret_key } });
+export const disconnectCollection = () => request<{ ok: true }>('/collection', { method: 'DELETE' });
 
 // ---------------------------------------------------------------------------
 // Integrations
@@ -948,7 +958,7 @@ export const submitPublicOrder = (
     customer_phone?: string;
     notes?: string;
   }
-) => publicFetch<{ order: { id: string; total_amount: number | null; currency: string; status: string }; invoice_sent?: boolean }>(
+) => publicFetch<{ order: { id: string; total_amount: number | null; currency: string; status: string }; invoice_sent?: boolean; pay_url?: string | null }>(
   `/public/booking/${encodeURIComponent(slug)}/order`,
   { method: 'POST', body: JSON.stringify(body) }
 );
@@ -963,7 +973,7 @@ export const submitPublicBooking = (
     appointment_date: string;
     notes?: string;
   }
-) => publicFetch<{ appointment: { id: string; service_name: string; scheduled_at: string; status: string } }>(
+) => publicFetch<{ appointment: { id: string; service_name: string; scheduled_at: string; status: string }; pay_url?: string | null }>(
   `/public/booking/${encodeURIComponent(slug)}`,
   { method: 'POST', body: JSON.stringify(body) }
 );

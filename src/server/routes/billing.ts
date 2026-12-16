@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { serviceClient } from '../supabase.js';
-import { requireAuth, requireAdmin, handler } from '../auth.js';
+import { requireAuth, requireAdmin, requireOwner, handler } from '../auth.js';
+import { MONTHLY_CAP, rateFor, type Money } from '../../shared/pricing.js';
 import { requestOrigin, safeReturnOrigin } from '../config/origins.js';
 import { OFFICIAL_APP_URL } from '../services/authEmail.js';
 import {
@@ -24,6 +25,8 @@ billingRouter.get(
   handler(async (req, res) => {
     const { tenantId, db } = req.ctx!;
     const currency = await currencyOf(tenantId);
+    const { data: account } = await db.from('billing_accounts').select('started_at').eq('tenant_id', tenantId).maybeSingle();
+    const { data: tenant } = await serviceClient.from('tenants').select('business_category').eq('id', tenantId).maybeSingle();
     const [balance, entries] = await Promise.all([
       db.from('billing_balances').select('balance').eq('tenant_id', tenantId).eq('currency', currency).maybeSingle(),
       db.from('billing_ledger').select('id, kind, amount, currency, note, created_at')
@@ -35,8 +38,25 @@ billingRouter.get(
       currency,
       limits: TOPUP_LIMITS[currency],
       balance: Number(balance.data?.balance ?? 0),
+      started_at: account?.started_at ?? null,
+      fee: rateFor(tenant?.business_category).fee[currency as Money],
+      cap: MONTHLY_CAP[currency as Money],
       entries: entries.data ?? [],
     });
+  })
+);
+
+/** The owner agrees to pay per booking or order. Nothing before now is charged. */
+billingRouter.post(
+  '/billing/accept',
+  requireAuth,
+  requireOwner,
+  handler(async (req, res) => {
+    const ctx = req.ctx!;
+    const { error } = await serviceClient.from('billing_accounts')
+      .upsert({ tenant_id: ctx.tenantId, accepted_by: ctx.userId }, { onConflict: 'tenant_id', ignoreDuplicates: true });
+    if (error) return res.status(503).json({ error: 'Billing is not available yet.' });
+    res.json({ ok: true });
   })
 );
 

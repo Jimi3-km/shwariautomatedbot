@@ -124,7 +124,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [confirmed, setConfirmed] = useState<{ title: string; detail: string } | null>(null);
+  const [confirmed, setConfirmed] = useState<{ title: string; detail: string; payUrl?: string | null } | null>(null);
 
   // Public page scrolls the document; restore the app's scroll lock on leave.
   useEffect(() => {
@@ -232,6 +232,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           detail: isEnquiry
             ? `Your enquiry for ${res.appointment.service_name} has been received`
             : `${res.appointment.service_name} on ${new Date(res.appointment.scheduled_at).toLocaleString()}`,
+          payUrl: res.pay_url,
         });
       } else {
         if (!selectedProduct) {
@@ -252,6 +253,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
         setConfirmed({
           title: 'Order received',
           detail: `${quantity} × ${prod?.name || 'Product'}${totalTxt}${res.invoice_sent ? ' — Invoice & payment details sent to your email.' : ''}`,
+          payUrl: res.pay_url,
         });
       }
     } catch (e) {
@@ -298,6 +300,13 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           <p style={{ fontSize: 14.5, color: text2, margin: '0 0 24px', lineHeight: 1.6 }}>
             {confirmed.detail} with <strong>{business.name}</strong>.
           </p>
+          {confirmed.payUrl && (
+            <p style={{ margin: '16px 0' }}>
+              <a href={confirmed.payUrl} style={{ display: 'inline-block', background: '#111827', color: '#fff', padding: '12px 22px', borderRadius: 8, fontWeight: 600, textDecoration: 'none' }}>
+                Pay now with M-Pesa or card
+              </a>
+            </p>
+          )}
           <button
             type="button"
             onClick={() => { setConfirmed(null); setNotes(''); }}

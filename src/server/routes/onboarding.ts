@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { serviceClient } from '../supabase.js';
+import { currencyForCountry } from '../../shared/pricing.js';
 import { requireAuth, requireUser, requireWrite, requireAdmin, handler } from '../auth.js';
 import { createTenantForUser } from '../services/tenantSetup.js';
 import { allProviders, getProvider, ProviderError } from '../channels/providers/index.js';
@@ -74,7 +75,7 @@ onboardingRouter.post(
         businessName,
         businessCategory: req.body?.business_category,
         timezone: req.body?.timezone,
-        currency: req.body?.currency,
+        currency: currency || currencyForCountry(req.get('x-vercel-ip-country') || 'KE'),
       });
 
       res.status(result.created ? 201 : 200).json({

@@ -34,6 +34,7 @@ import { receiptSettingsRouter } from './routes/receiptSettings.js';
 import { activityRouter } from './routes/activity.js';
 import { invoicesRouter } from './routes/invoices.js';
 import { billingRouter } from './routes/billing.js';
+import { collectionRouter, publicPayRouter } from './routes/collection.js';
 import { paystackWebhookRouter } from './routes/webhooks/paystack.js';
 import { dataDeletionRouter, metaRemovalRouter } from './routes/dataDeletion.js';
 import { recordActivity } from './security/activity.js';
@@ -102,6 +103,12 @@ export function createApp() {
 
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
+  // Where the visitor is, as the host reports it, to show prices in their money.
+  app.get('/api/geo', (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ country: req.get('x-vercel-ip-country') ?? null });
+  });
+
   // Search-engine view of each public booking page, and its sitemap.
   app.use(seoRouter);
 
@@ -147,6 +154,7 @@ export function createApp() {
   app.use('/api', telegramWebhookRouter);
   app.use('/api', brevoWebhookRouter);
   app.use('/api', paystackWebhookRouter);
+  app.use('/api', publicPayRouter);
   app.use('/api', internalRouter);
 
   /**
@@ -179,6 +187,7 @@ export function createApp() {
   app.use('/api', activityRouter);
   app.use('/api', invoicesRouter);
   app.use('/api', billingRouter);
+  app.use('/api', collectionRouter);
   app.use('/api', accountRouter);
   app.use('/api', catalogRouter);
   app.use('/api', inboxRouter);

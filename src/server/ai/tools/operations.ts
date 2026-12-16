@@ -1,4 +1,6 @@
 import { createInvoice, findInvoiceForClaim, invoiceSettingsOf, loadBusiness as loadInvoiceBusiness, sendInvoice } from '../../services/invoices.js';
+import { noteResult } from '../../services/resultBilling.js';
+import { accountOf, payLink } from '../../services/collect.js';
 import { notify } from '../../services/notify.js';
 import { findInCatalogue } from './bulk.js';
 import { serviceClient } from '../../supabase.js';
@@ -293,6 +295,11 @@ export const bookAppointment: Tool = {
       .single();
 
     if (error) throw new Error(error.message);
+
+    // The owner's own diary entries are not results Shwari won.
+    if (!['shwari', 'manager', 'marketing'].includes(String(ctx.agentRole))) {
+      await noteResult({ tenantId: ctx.tenantId, kind: 'booking', recordId: data.id, source: 'agent' });
+    }
 
     // A business that bills on booking gets the invoice raised and sent now.
     // Never allowed to undo the booking: a failure here is logged and left.
@@ -674,6 +681,10 @@ export const recordOrder: Tool = {
 
     if (error) throw new Error(error.message);
 
+    if (!['shwari', 'manager', 'marketing'].includes(String(ctx.agentRole))) {
+      await noteResult({ tenantId: ctx.tenantId, kind: 'order', recordId: data.id, source: 'agent' });
+    }
+
     await notify({
       tenantId: ctx.tenantId,
       kind: 'new_order',
@@ -708,6 +719,14 @@ export const recordOrder: Tool = {
       }).catch((e) => console.error('[brevo] order receipt email error:', e));
     }
 
+    // A business with its own Paystack account can be paid online at once.
+    if (Number(data.total) > 0 && await accountOf(ctx.tenantId).catch(() => null)) {
+      return {
+        order: data,
+        pay_online_url: payLink('order', data.id),
+        note: 'Recorded as unpaid. Give the customer the pay_online_url exactly as written. Paystack confirms that payment; a person verifies any other.',
+      };
+    }
     return { order: data, note: 'Recorded as unpaid. A person verifies every payment.' };
   },
 };

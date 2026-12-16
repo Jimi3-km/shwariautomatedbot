@@ -56,6 +56,7 @@ function clearInvite(): void {
 captureInvite();
 import type { Me } from './types';
 import { legalRoute } from './pages/legalRoute';
+import { publicPage } from './shared/publicPages';
 import { PwaInstallButton } from './components/PwaInstallButton';
 
 type Status = 'booting' | 'signed-out' | 'recovery' | 'onboarding' | 'ready' | 'error';
@@ -224,6 +225,8 @@ export default function App() {
   // Privacy, terms and data deletion are public pages: shown to anyone, at
   // once, without waiting to find out whether they are signed in.
   const legal = legalRoute();
+  // Public pages other than the home page are the same signed in or not.
+  const marketing = publicPage(window.location.pathname);
   const bookingMatch = window.location.pathname.match(/^\/b\/([^/]+)\/?$/);
   // On a business's own subdomain the server names the business in the page.
   const siteSlug = document.querySelector<HTMLMetaElement>('meta[name="shwari-site"]')?.content;
@@ -233,6 +236,8 @@ export default function App() {
     content = <PublicBooking slug={siteSlug} />;
   } else if (bookingMatch) {
     content = <PublicBooking slug={decodeURIComponent(bookingMatch[1])} />;
+  } else if (marketing && marketing.path !== '/') {
+    content = <LandingPage onSignedIn={loadSession} signedIn={status !== 'signed-out' && status !== 'booting'} />;
   } else if (status === 'booting') {
     content = <Centered><LoadingState label="Starting…" /></Centered>;
   } else if (status === 'error') {

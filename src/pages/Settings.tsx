@@ -3,6 +3,7 @@ import { Save, LogOut, Plus, X } from 'lucide-react';
 import { getBusiness, updateBusiness, getSupabase } from '../lib/api';
 import { TeamPanel } from '../components/TeamPanel';
 import { BillingPanel } from '../components/BillingPanel';
+import { CollectionPanel } from '../components/CollectionPanel';
 import { AlertsPanel } from '../components/AlertsPanel';
 import { ReceiptDesignPanel } from '../components/ReceiptDesignPanel';
 import type { Tenant } from '../types';
@@ -197,6 +198,8 @@ function BusinessForm({
             placeholderKey="Region or condition" placeholderValue="Cost and timing" />
         </Card>
       )}
+
+      {tab === 'payments' && <CollectionPanel />}
 
       {tab === 'payments' && (
         <Card>

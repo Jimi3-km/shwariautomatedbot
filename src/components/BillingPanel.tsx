@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { checkTopup, getBilling, startTopup } from '../lib/api';
+import { acceptPricing, checkTopup, getBilling, startTopup } from '../lib/api';
 import { useAsync, useMutation } from '../hooks';
 import { useSession } from '../app/SessionContext';
 import { Button, Card, ErrorState, Field, InlineError, Input, LoadingState, StatTile, useToast } from './ui';
@@ -9,7 +9,8 @@ const KIND: Record<string, string> = { topup: 'Top-up', result: 'Booking or orde
 
 /** Prepaid credit with Shwari: what is left, what was used, and adding more. */
 export function BillingPanel() {
-  const { isAdmin } = useSession();
+  const { isAdmin, isOwner } = useSession();
+  const accept = useMutation(() => acceptPricing());
   const toast = useToast();
   const state = useAsync(() => getBilling(), []);
   const [amount, setAmount] = useState('');
@@ -37,7 +38,7 @@ export function BillingPanel() {
   if (state.error || !state.data) {
     return <ErrorState message={state.error ?? 'Could not load billing'} onRetry={state.reload} />;
   }
-  const { balance, currency, limits, entries, enabled } = state.data;
+  const { balance, currency, limits, entries, enabled, started_at, fee, cap } = state.data;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,6 +49,27 @@ export function BillingPanel() {
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       <StatTile label="Credit balance" value={formatMoney(balance, currency)} />
+      <Card>
+        <div className="field-label">What credit is for</div>
+        <p>
+          Credit pays Shwari's fee when an agent or your booking page takes a booking or order for you:{' '}
+          <strong>{formatMoney(fee, currency)}</strong> each, never more than {formatMoney(cap, currency)} a month.
+          You add it in advance because M-Pesa cannot be charged without you approving each payment.
+          What your customers pay you does not come through here. <a href="/pricing">Full pricing</a>.
+        </p>
+        {started_at ? <p>Charging started {formatDateTime(started_at)}.</p> : (
+          <>
+            <p>Nothing is charged until the owner agrees. Bookings and orders taken before then are free.</p>
+            {accept.error && <InlineError message={accept.error} />}
+            {isOwner && (
+              <Button variant="solid" loading={accept.busy} onClick={async () => { if (await accept.run()) state.reload(); }}>
+                Agree and start paying per booking
+              </Button>
+            )}
+          </>
+        )}
+        {balance < 0 && <p><strong>Your balance is below zero.</strong> Please add credit. Your agents keep answering.</p>}
+      </Card>
       {isAdmin && enabled && (
         <Card>
           <form onSubmit={submit} style={{ display: 'grid', gap: 12 }}>
