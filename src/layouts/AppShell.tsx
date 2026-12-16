@@ -25,6 +25,7 @@ function NavDot({ count }: { count: number }) {
 }
 import { Avatar, Drawer, Button } from '../components/ui';
 import { useIsMobile } from '../hooks';
+import { Guide, useGuideOverlay } from '../components/guide/Guide';
 import { useSession } from '../app/SessionContext';
 
 interface NavEntry {
@@ -105,6 +106,23 @@ export function AppShell() {
   const isMobile = useIsMobile();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guideOverlay = useGuideOverlay();
+  const guideButton = useRef<HTMLButtonElement>(null);
+  const closeGuide = () => {
+    setGuideOpen(false);
+    // After the render that lifts `inert`, or the button cannot take focus.
+    setTimeout(() => guideButton.current?.focus(), 0);
+  };
+
+  // Ctrl+K (Cmd+K) opens the guide from anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setGuideOpen((o) => !o); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   // Close the mobile drawer when navigation happens, rather than on any click
   // inside it: a blanket click handler also swallowed the business switcher.
@@ -118,7 +136,7 @@ export function AppShell() {
   }, [location.pathname, markSeen]);
 
   return (
-    <div className="app-shell" style={{ display: 'flex', background: 'var(--bg)' }}>
+    <div className={`app-shell${guideOpen ? ' guide-open' : ''}`} style={{ display: 'flex', background: 'var(--bg)' }}>
       {!isMobile && (
         <aside className="sidebar" style={{ width: 'var(--sidebar-w)', flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
           <SidebarContent />
@@ -133,8 +151,11 @@ export function AppShell() {
         </Drawer>
       )}
 
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <TopBar onMenu={() => setDrawerOpen(true)} showMenu={isMobile} />
+      <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }} inert={guideOpen && guideOverlay}>
+        <TopBar
+          onMenu={() => setDrawerOpen(true)} showMenu={isMobile}
+          guideOpen={guideOpen} onGuide={() => setGuideOpen((o) => !o)} guideButton={guideButton}
+        />
         <StatusBanners />
         {/* Pages with their own scrolling region fill this exactly; a page
             without one scrolls here instead of being cut off at the fold. */}
@@ -143,6 +164,8 @@ export function AppShell() {
         </main>
         {isMobile && <BottomNav onMore={() => setDrawerOpen(true)} />}
       </div>
+      {/* Always mounted, so the conversation survives moving between pages. */}
+      <Guide open={guideOpen} onOpen={() => setGuideOpen(true)} onClose={closeGuide} />
     </div>
   );
 }
@@ -420,7 +443,10 @@ function UserMenu() {
   );
 }
 
-function TopBar({ onMenu, showMenu }: { onMenu: () => void; showMenu: boolean }) {
+function TopBar({ onMenu, showMenu, guideOpen, onGuide, guideButton }: {
+  onMenu: () => void; showMenu: boolean;
+  guideOpen: boolean; onGuide: () => void; guideButton: React.RefObject<HTMLButtonElement | null>;
+}) {
   const navigate = useNavigate();
   const { counts } = useSession();
   const [query, setQuery] = useState('');
@@ -462,8 +488,15 @@ function TopBar({ onMenu, showMenu }: { onMenu: () => void; showMenu: boolean })
         />
       </form>
 
-      <div style={{ flex: 1 }} />
+      <div style={{ flex: showMenu ? 0 : 1 }} />
 
+      <button
+        ref={guideButton} type="button" className="guide-trigger" onClick={onGuide}
+        aria-expanded={guideOpen} aria-controls="shwari-guide" aria-label="Ask Shwari" title="Ask Shwari (Ctrl+K)"
+      >
+        <Sparkles size={15} aria-hidden />
+        <span>Ask Shwari</span>
+      </button>
       <ThemeToggle />
       <NotificationsBell />
     </header>

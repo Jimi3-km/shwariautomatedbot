@@ -160,6 +160,7 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  headers?: Record<string, string>;
 }
 
 /**
@@ -201,6 +202,7 @@ async function send<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = isForm ? {} : { 'content-type': 'application/json' };
   if (token) headers.authorization = `Bearer ${token}`;
   if (activeTenantId) headers['x-tenant-id'] = activeTenantId;
+  Object.assign(headers, options.headers);
 
   let res: Response;
   try {

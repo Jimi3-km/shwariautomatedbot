@@ -25,6 +25,8 @@ const SKIP: RegExp[] = [
   /^\/invoices(\/|$)/,
   /^\/invitations\//,
   /^\/shwari\/chat$/,
+  // The guide only thinks here; what it then does is logged by each route.
+  /^\/guide\/step$/,
   /^\/platform\//,
   /^\/admin\//,
 ];
@@ -85,10 +87,36 @@ const SUMMARY: Record<string, string> = {
 export function recordActivity(req: Request, res: Response, next: NextFunction) {
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
 
+  // What the guide carried out is noted too, so work it did can be told apart
+  // from work done by hand. The id of anything it created is kept.
+  const byGuide = req.headers['x-shwari-guide'] === '1';
+  let createdId: string | null = null;
+  if (byGuide) {
+    const json = res.json.bind(res);
+    res.json = (body: any) => {
+      createdId = typeof body?.id === 'string' ? body.id : null;
+      return json(body);
+    };
+  }
+
   res.on('finish', () => {
     const ctx = req.ctx;
     if (!ctx || res.statusCode >= 400) return;
     const pattern = typeof req.route?.path === 'string' ? req.route.path : req.path;
+    if (byGuide) {
+      const route = `${req.method} ${pattern}`;
+      void logAuditEvent({
+        tenantId: ctx.tenantId,
+        actorId: ctx.userId,
+        actorType: ctx.supportMode ? 'platform_admin' : 'user',
+        actorLabel: ctx.email,
+        action: 'guide.action',
+        resourceType: pattern.split('/').filter(Boolean)[0] ?? 'unknown',
+        resourceId: typeof req.params?.id === 'string' ? req.params.id : createdId,
+        details: { summary: `Through the Shwari guide: ${SUMMARY[route] ?? route}`, route },
+        ipAddress: req.ip ?? null,
+      });
+    }
     if (SKIP.some((r) => r.test(req.path))) return;
 
     const key = `${req.method} ${pattern}`;

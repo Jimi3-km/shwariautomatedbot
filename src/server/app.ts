@@ -17,6 +17,7 @@ import { metaWebhookRouter } from './routes/webhooks/meta.js';
 import { telegramWebhookRouter } from './routes/webhooks/telegram.js';
 import { brevoWebhookRouter } from './routes/webhooks/brevo.js';
 import { shwariRouter } from './routes/shwari.js';
+import { guideRouter } from './routes/guide.js';
 import { operationsRouter } from './routes/operations.js';
 import { internalRouter } from './routes/internal.js';
 import { webchatRouter } from './routes/webchat.js';
@@ -184,6 +185,7 @@ export function createApp() {
   app.use('/api', onboardingRouter);
   app.use('/api', setupRouter);
   app.use('/api', shwariRouter);
+  app.use('/api', guideRouter);
   app.use('/api', operationsRouter);
   app.use('/api', adminRouter);
   app.use('/api', marketingRouter);

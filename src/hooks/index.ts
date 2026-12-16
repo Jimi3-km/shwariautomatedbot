@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, NetworkError } from '../lib/api';
+import { DATA_CHANGED } from '../lib/guide/run';
 
 /** Debounces a rapidly changing value, e.g. a search box. */
 export function useDebounced<T>(value: T, delay = 300): T {
@@ -70,6 +71,11 @@ export function useAsync<T>(
   }, [...deps, nonce]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
+  // The guide can change what any page is showing.
+  useEffect(() => {
+    window.addEventListener(DATA_CHANGED, reload);
+    return () => window.removeEventListener(DATA_CHANGED, reload);
+  }, [reload]);
   return { data, loading, error, forbidden, reload, setData };
 }
 
