@@ -266,7 +266,7 @@ alertsRouter.post(
       invoice_overdue: { title: 'Invoice INV-00017 overdue (test)', body: 'Jane owes KES 16,240.00, due 29 Nov.' },
       test: { title: 'Test alert', body: 'This is how alerts from your business will arrive.' },
     };
-    const results = await deliverAlert(ctx.tenantId, kind, SAMPLES[kind], { force: true });
+    const results = await deliverAlert(ctx.tenantId, kind, SAMPLES[kind], { force: true, confirmMs: 8_000 });
     res.json({ results });
   })
 );

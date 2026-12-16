@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { verifyMetaSignature, verifyChallenge } from '../../channels/meta/signature.js';
-import { parseMetaWebhook } from '../../channels/meta/parsers.js';
+import { parseMetaWebhook, parseWhatsAppReceipts } from '../../channels/meta/parsers.js';
+import { recordAlertReceipts } from '../../services/alerts.js';
 import { resolveChannel, normalize } from '../../services/inbound.js';
 import { processInbound } from '../../services/pipeline.js';
 import { runInBackground } from '../../services/background.js';
@@ -86,6 +87,11 @@ async function handleEvents(body: unknown): Promise<void> {
     console.log('[webhooks/meta] ignoring a delivery for an unrecognised product');
     return;
   }
+  for (const sent of parseWhatsAppReceipts(body)) {
+    const channel = await resolveChannel('whatsapp', sent.accountId);
+    if (channel) await recordAlertReceipts(channel.tenantId, sent.receipts);
+  }
+
   if (!events.length) {
     // Status receipts, read notifications and changes on a Page's feed land
     // here. Normal, not an error.

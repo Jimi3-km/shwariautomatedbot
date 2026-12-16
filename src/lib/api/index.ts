@@ -383,6 +383,7 @@ export interface AlertDelivery {
   channel: 'whatsapp' | 'telegram';
   to: string;
   ok: boolean;
+  pending?: boolean;
   reason?: string;
 }
 

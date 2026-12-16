@@ -25,15 +25,32 @@ export async function enableDesktopAlerts(): Promise<DesktopAlertsState> {
   return desktopAlertsState();
 }
 
-/** Show one pop-up outside the tab. Does nothing without permission. */
-export function showDesktopAlert(title: string, body: string, onClick?: () => void): void {
-  if (desktopAlertsState() !== 'on') return;
+/**
+ * Show one pop-up outside the tab. Does nothing without permission. Resolves to
+ * whether the browser took it; the device can still be set to hide it.
+ */
+export async function showDesktopAlert(
+  title: string, body: string, onClick?: () => void, link?: string | null
+): Promise<boolean> {
+  if (desktopAlertsState() !== 'on') return false;
+  const tag = `shwari:${title}:${body}`.slice(0, 120);
   try {
-    const n = new Notification(title, { body, tag: `shwari:${title}:${body}`.slice(0, 120) });
+    const n = new Notification(title, { body, tag });
     n.onclick = () => {
       window.focus();
       onClick?.();
       n.close();
     };
-  } catch { /* some mobile browsers only allow this from a service worker */ }
+    return true;
+  } catch {
+    // Phone browsers only allow a pop-up through the service worker.
+    try {
+      const worker = await navigator.serviceWorker?.getRegistration();
+      if (!worker) return false;
+      await worker.showNotification(title, { body, tag, icon: '/icon-192.png', data: { link: link ?? '/' } });
+      return true;
+    } catch {
+      return false;
+    }
+  }
 }

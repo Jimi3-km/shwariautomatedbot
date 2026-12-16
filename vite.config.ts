@@ -28,6 +28,8 @@ export default defineConfig(() => {
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
+        // What a tap on a pop-up does where the worker had to show it.
+        importScripts: ['notification-click.js'],
         // Server routes that are reached by navigating (not fetch) must never get
         // the app shell: /api/go (hop to Meta sign-in) and the OAuth callbacks
         // were answered with index.html, so the router showed the 404 page.

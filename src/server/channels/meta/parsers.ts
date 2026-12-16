@@ -128,13 +128,53 @@ export function parseWhatsApp(body: unknown): ParsedEvent[] {
         });
       }
 
-      // `statuses` deliveries (sent/delivered/read receipts) legitimately
-      // produce no messages; they are acked and ignored.
+      // `statuses` deliveries (sent/delivered/read receipts) produce no
+      // messages; parseWhatsAppReceipts reads those.
       if (messages.length) events.push({ accountId, messages });
     }
   }
 
   return events;
+}
+
+export interface WhatsAppReceipt {
+  recipient: string;
+  /** sent, delivered, read or failed. */
+  status: string;
+  code?: string;
+  detail?: string;
+}
+
+/** What happened to messages we sent, grouped by the number that sent them. */
+export function parseWhatsAppReceipts(body: unknown): Array<{ accountId: string; receipts: WhatsAppReceipt[] }> {
+  const root = asObject(body);
+  if (!root || root.object !== 'whatsapp_business_account') return [];
+
+  const out: Array<{ accountId: string; receipts: WhatsAppReceipt[] }> = [];
+  for (const entry of asArray(root.entry)) {
+    for (const change of asArray(asObject(entry)?.changes)) {
+      const value = asObject(asObject(change)?.value);
+      const accountId = asString(asObject(value?.metadata)?.phone_number_id);
+      if (!value || !accountId) continue;
+
+      const receipts: WhatsAppReceipt[] = [];
+      for (const raw of asArray(value.statuses)) {
+        const s = asObject(raw);
+        const recipient = asString(s?.recipient_id);
+        const status = asString(s?.status);
+        if (!recipient || !status) continue;
+        const error = asObject(asArray(s?.errors)[0]);
+        receipts.push({
+          recipient,
+          status,
+          code: asString(error?.code) ?? undefined,
+          detail: asString(asObject(error?.error_data)?.details) ?? asString(error?.title) ?? undefined,
+        });
+      }
+      if (receipts.length) out.push({ accountId, receipts });
+    }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------

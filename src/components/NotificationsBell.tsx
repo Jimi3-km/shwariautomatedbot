@@ -79,7 +79,7 @@ export function NotificationsBell() {
         for (const n of fresh) {
           setTimeout(() => dismiss(n.id), 12_000);
           if (document.hidden) {
-            showDesktopAlert(n.title, n.body, () => { if (n.link) navRef.current(n.link); });
+            void showDesktopAlert(n.title, n.body, () => { if (n.link) navRef.current(n.link); }, n.link);
           }
         }
       })

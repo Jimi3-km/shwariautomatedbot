@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BellRing, Check, Plus, Send, Trash2, X } from 'lucide-react';
+import { BellRing, Check, Clock, Plus, Send, Trash2, X } from 'lucide-react';
 import {
   getAlerts, updateAlerts, addAlertRecipient, setAlertRecipientActive, removeAlertRecipient, sendTestAlert,
   setAlertTelegramBot, removeAlertTelegramBot, startAlertTelegramLink, confirmAlertTelegramLink,
@@ -11,7 +11,7 @@ import {
   Button, Card, Checkbox, ErrorState, Field, InlineError, Input, LoadingState, Pill, Select, Switch, useToast,
 } from './ui';
 import { relativeTime } from '../lib/format';
-import { desktopAlertsState, enableDesktopAlerts } from '../lib/desktopAlerts';
+import { desktopAlertsState, enableDesktopAlerts, showDesktopAlert } from '../lib/desktopAlerts';
 
 const KIND_LABEL: Record<string, { label: string; hint: string }> = {
   payment_claim: { label: 'A payment to check', hint: 'A customer says they have paid.' },
@@ -99,10 +99,25 @@ export function AlertsPanel() {
     if (r.added.length) state.reload();
   });
 
+  const [popupNote, setPopupNote] = useState<{ ok: boolean; text: string } | null>(null);
+
   const test = useMutation(async () => {
+    setResults(null);
+    // The server cannot pop anything up here, so the browser does its own.
+    const shown = await showDesktopAlert(
+      'Test alert', 'Pop-ups from your dashboard will look like this.', undefined, '/settings'
+    );
+    setPopupNote(shown
+      ? { ok: true, text: 'This browser: pop-up shown. If you did not see it, allow notifications for your browser in your device settings and turn off Do not disturb.' }
+      : {
+          ok: false,
+          text: desktopAlertsState() === 'off' ? 'This browser: no pop-up. Press Turn on under In the dashboard first.'
+            : desktopAlertsState() === 'blocked' ? 'This browser: no pop-up. Notifications are blocked for this site in your browser settings.'
+            : 'This browser could not show a pop-up.',
+        });
     const r = await sendTestAlert(testKind);
     setResults(r.results);
-    if (r.results.length && r.results.every((x) => x.ok)) toast.push('success', 'Test alert sent.');
+    if (r.results.length && r.results.every((x) => x.ok)) toast.push('success', 'Test alert delivered.');
     state.reload();
   });
 
@@ -173,7 +188,7 @@ export function AlertsPanel() {
                   +{r.address}{r.label && <span style={{ color: 'var(--text-3)' }}> · {r.label}</span>}
                 </div>
                 <div style={{ fontSize: 11.5, color: r.last_error ? 'var(--danger)' : 'var(--text-3)', lineHeight: 1.5 }}>
-                  {r.last_error ?? (r.last_sent_at ? `Last alert sent ${relativeTime(r.last_sent_at)}` : 'No alert sent yet')}
+                  {r.last_error ?? (r.last_sent_at ? `Last alert delivered ${relativeTime(r.last_sent_at)}` : 'No delivery confirmed yet')}
                 </div>
               </div>
               {canEdit ? (
@@ -275,7 +290,7 @@ export function AlertsPanel() {
                   <div style={{ flex: '1 1 180px', minWidth: 0 }}>
                     <div style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{r.label ?? 'Telegram chat'}</div>
                     <div style={{ fontSize: 11.5, color: r.last_error ? 'var(--danger)' : 'var(--text-3)', lineHeight: 1.5 }}>
-                      {r.last_error ?? (r.last_sent_at ? `Last alert sent ${relativeTime(r.last_sent_at)}` : 'No alert sent yet')}
+                      {r.last_error ?? (r.last_sent_at ? `Last alert delivered ${relativeTime(r.last_sent_at)}` : 'No delivery confirmed yet')}
                     </div>
                   </div>
                   {canEdit ? (
@@ -381,7 +396,7 @@ export function AlertsPanel() {
             <div style={{ flex: '1 1 220px', minWidth: 0 }}>
               <div className="section-label">Try it</div>
               <p className="field-hint" style={{ marginTop: 3 }}>
-                Sends a sample of the alert you choose to every number and chat above, worded as the real one will be.
+                Sends a sample of the alert you choose to every number and chat above, worded as the real one will be, and shows a pop-up in this browser.
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -397,16 +412,26 @@ export function AlertsPanel() {
           </div>
           {results && (
             <div style={{ display: 'grid', gap: 6, marginTop: 12 }}>
+              {popupNote && (
+                <div style={{ display: 'flex', gap: 8, fontSize: 12.5, lineHeight: 1.5 }}>
+                  {popupNote.ok
+                    ? <Check size={14} style={{ color: 'var(--success)', flexShrink: 0, marginTop: 2 }} />
+                    : <X size={14} style={{ color: 'var(--danger)', flexShrink: 0, marginTop: 2 }} />}
+                  <span>{popupNote.text}</span>
+                </div>
+              )}
               {results.length === 0 && (
-                <p className="field-hint">There is nobody to alert yet. Add a WhatsApp number or set up the Telegram bot.</p>
+                <p className="field-hint">Nothing was sent to a phone: there is no number or Telegram chat to alert. Add a WhatsApp number or set up the Telegram bot.</p>
               )}
               {results.map((r, i) => (
                 <div key={i} style={{ display: 'flex', gap: 8, fontSize: 12.5, lineHeight: 1.5 }}>
                   {r.ok
                     ? <Check size={14} style={{ color: 'var(--success)', flexShrink: 0, marginTop: 2 }} />
+                    : r.pending
+                    ? <Clock size={14} style={{ color: 'var(--text-3)', flexShrink: 0, marginTop: 2 }} />
                     : <X size={14} style={{ color: 'var(--danger)', flexShrink: 0, marginTop: 2 }} />}
                   <span>
-                    {r.channel === 'whatsapp' ? `WhatsApp ${r.to}` : `Telegram, ${r.to}`}: {r.ok ? 'sent' : r.reason ?? 'not sent'}
+                    {r.channel === 'whatsapp' ? `WhatsApp ${r.to}` : `Telegram, ${r.to}`}: {r.ok ? 'delivered' : r.reason ?? 'not sent'}
                   </span>
                 </div>
               ))}

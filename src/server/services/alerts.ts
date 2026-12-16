@@ -270,7 +270,10 @@ export interface AlertMessage {
 export interface DeliveryResult {
   channel: 'whatsapp' | 'telegram';
   to: string;
+  /** True only when the provider confirmed the alert arrived. */
   ok: boolean;
+  /** Accepted by the provider, with no confirmation either way yet. */
+  pending?: boolean;
   /** What went wrong, in words the owner can act on. */
   reason?: string;
 }
@@ -303,6 +306,59 @@ function sentence(m: AlertMessage): string {
 }
 
 // --- WhatsApp ---------------------------------------------------------------
+
+/**
+ * Why WhatsApp did not deliver, from Meta's error code. The same codes come
+ * back when a send is refused and, later, in a delivery receipt.
+ */
+export function whatsappFailureReason(code: string | undefined, detail = ''): string {
+  switch (code) {
+    case '131042':
+      return 'WhatsApp blocked it because of a payment problem on your WhatsApp Business account. Add or fix the payment method in Meta Business Suite, under WhatsApp Manager, then test again.';
+    case '131047':
+      return 'This number has not messaged your business number in the last 24 hours. Send your business number any message from that phone, then test again.';
+    case '131026':
+    case '131030':
+      return 'WhatsApp could not deliver to this number. Check that it is correct, is on WhatsApp and has an up-to-date app.';
+    case '131049':
+    case '130472':
+      return 'Meta held this message back to limit how many this number receives. Send your business number any message from that phone, then test again.';
+    case '131031':
+    case '368':
+      return 'Meta has restricted your WhatsApp Business account. Check it in WhatsApp Manager.';
+    default:
+      if (/not.*whatsapp|recipient/i.test(detail)) {
+        return 'WhatsApp could not deliver to this number. Check that it is correct and is on WhatsApp.';
+      }
+      return `WhatsApp did not deliver the alert${code ? ` (Meta error ${code})` : ''}. Try again in a moment.`;
+  }
+}
+
+/**
+ * Meta accepting a message is not the message arriving: what happened to it
+ * comes later, as a delivery receipt on the webhook.
+ */
+export async function recordAlertReceipts(
+  tenantId: string,
+  receipts: Array<{ recipient: string; status: string; code?: string; detail?: string }>
+): Promise<void> {
+  for (const r of receipts) {
+    let patch: { last_sent_at?: string; last_error: string | null };
+    if (r.status === 'delivered' || r.status === 'read') {
+      patch = { last_sent_at: new Date().toISOString(), last_error: null };
+    } else if (r.status === 'failed') {
+      console.warn(`[alerts] WhatsApp did not deliver for business ${tenantId}: ${r.code ?? '?'} ${r.detail ?? ''}`);
+      patch = { last_error: whatsappFailureReason(r.code, r.detail) };
+    } else {
+      continue; // 'sent' only means it left Meta.
+    }
+    // Matches nothing for a customer who is not on the alert list.
+    await serviceClient.from('notification_recipients').update(patch)
+      .eq('tenant_id', tenantId).eq('channel', 'whatsapp').eq('address', r.recipient);
+  }
+}
+
+const UNCONFIRMED = 'WhatsApp accepted it but has not confirmed it arrived. Check the phone; if nothing is there, reload this page in a minute to see why.';
 
 async function sendWhatsAppAlert(
   tenantId: string,
@@ -350,14 +406,10 @@ async function sendWhatsAppAlert(
           : 'WhatsApp needs an approved alert message to reach a number that has not written in the last 24 hours.',
     };
   } catch (e) {
-    const detail = e instanceof WhatsAppError ? e.message : e instanceof Error ? e.message : String(e);
-    console.warn(`[alerts] WhatsApp alert for business ${tenantId} failed: ${detail}`);
-    return {
-      ok: false,
-      reason: /not.*whatsapp|recipient|131026|131030/i.test(detail)
-        ? 'WhatsApp could not deliver to this number. Check that it is correct and is on WhatsApp.'
-        : 'WhatsApp refused the alert. Try again in a moment.',
-    };
+    const detail = e instanceof Error ? e.message : String(e);
+    const code = e instanceof WhatsAppError ? e.metaCode : undefined;
+    console.warn(`[alerts] WhatsApp alert for business ${tenantId} failed: ${code ?? ''} ${detail}`);
+    return { ok: false, reason: whatsappFailureReason(code, detail) };
   }
 }
 
@@ -378,13 +430,36 @@ async function sendToWhatsApp(tenantId: string, recipients: AlertRecipient[], ki
 
   const results: DeliveryResult[] = [];
   for (const r of active) {
+    // Cleared before sending, so a receipt that arrives at once is not undone.
+    await serviceClient.from('notification_recipients').update({ last_error: null }).eq('id', r.id);
     const sent = await sendWhatsAppAlert(tenantId, r.address, kind, m, creds);
+    if (sent.ok) {
+      results.push({ channel: 'whatsapp', to: `+${r.address}`, ok: false, pending: true, reason: UNCONFIRMED });
+      continue;
+    }
     results.push({ channel: 'whatsapp', to: `+${r.address}`, ...sent });
-    await serviceClient.from('notification_recipients').update(
-      sent.ok ? { last_sent_at: new Date().toISOString(), last_error: null } : { last_error: sent.reason ?? 'Not sent' }
-    ).eq('id', r.id);
+    await serviceClient.from('notification_recipients')
+      .update({ last_error: sent.reason ?? 'Not sent' }).eq('id', r.id);
   }
   return results;
+}
+
+/** Wait a short while for the delivery receipts of what was just accepted. */
+async function awaitReceipts(tenantId: string, results: DeliveryResult[], since: number, waitMs: number): Promise<void> {
+  const deadline = Date.now() + waitMs;
+  while (results.some((r) => r.pending) && Date.now() < deadline) {
+    await new Promise((done) => setTimeout(done, Math.min(1000, waitMs)));
+    const recipients = await listRecipients(tenantId);
+    for (const result of results) {
+      if (!result.pending) continue;
+      const row = recipients.find((r) => r.channel === 'whatsapp' && `+${r.address}` === result.to);
+      if (row?.last_error) {
+        Object.assign(result, { pending: false, reason: row.last_error });
+      } else if (row?.last_sent_at && new Date(row.last_sent_at).getTime() >= since) {
+        Object.assign(result, { pending: false, ok: true, reason: undefined });
+      }
+    }
+  }
 }
 
 /**
@@ -598,22 +673,24 @@ async function sendToTelegram(tenantId: string, recipients: AlertRecipient[], se
   // 2. The chats linked to Shwari, through the bot customers talk to.
   if (settings.telegram) {
     const [{ data: bots }, { data: links }] = await Promise.all([
-      serviceClient.from('channels').select('bot_token')
+      serviceClient.from('channels').select('bot_token, display_name')
         .eq('tenant_id', tenantId).eq('channel_type', 'telegram').eq('status', 'active').limit(1),
       serviceClient.from('shwari_admins').select('customer_id')
         .eq('tenant_id', tenantId).eq('channel_type', 'telegram'),
     ]);
-    const botToken = (bots?.[0] as { bot_token?: string | null } | undefined)?.bot_token;
+    const customerBot = bots?.[0] as { bot_token?: string | null; display_name?: string | null } | undefined;
+    const botToken = customerBot?.bot_token;
+    const where = `a chat with ${customerBot?.display_name || 'your customer bot'} that is linked to Shwari`;
     // Someone who joined the notification bot as well gets it once, not twice.
     const already = new Set(joined.map((r) => r.address));
     for (const link of botToken ? links ?? [] : []) {
       if (already.has(String(link.customer_id))) continue;
       try {
         await sendTelegramMessage(botToken!, link.customer_id, text);
-        results.push({ channel: 'telegram', to: 'a chat linked to Shwari', ok: true });
+        results.push({ channel: 'telegram', to: where, ok: true });
       } catch (e) {
         console.warn(`[alerts] Telegram alert for business ${tenantId} failed:`, e instanceof Error ? e.message : e);
-        results.push({ channel: 'telegram', to: 'a chat linked to Shwari', ok: false, reason: 'Telegram could not deliver the alert.' });
+        results.push({ channel: 'telegram', to: where, ok: false, reason: 'Telegram could not deliver it. Open that chat, press Start, then test again.' });
       }
     }
   }
@@ -621,15 +698,18 @@ async function sendToTelegram(tenantId: string, recipients: AlertRecipient[], se
 }
 
 /**
- * Send one alert to everyone the owner has chosen. Never throws: an alert
- * that cannot be delivered must not undo the thing it was about.
+ * Send one alert to everyone the owner has chosen. A real alert never throws:
+ * one that cannot be delivered must not undo the thing it was about. A test
+ * (`force`) does throw, so a fault is not reported as "nobody to alert", and
+ * waits up to `confirmMs` for WhatsApp to say whether it arrived.
  */
 export async function deliverAlert(
   tenantId: string,
   kind: string,
   message: AlertMessage,
-  opts: { force?: boolean } = {}
+  opts: { force?: boolean; confirmMs?: number } = {}
 ): Promise<DeliveryResult[]> {
+  const since = Date.now();
   try {
     const settings = await getAlertSettings(tenantId);
     if (!opts.force && !(settings.kinds as string[]).includes(kind)) return [];
@@ -639,9 +719,12 @@ export async function deliverAlert(
       sendToWhatsApp(tenantId, recipients, kind, message),
       sendToTelegram(tenantId, recipients, settings, kind, message),
     ]);
-    return [...wa, ...tg];
+    const results = [...wa, ...tg];
+    if (opts.confirmMs) await awaitReceipts(tenantId, results, since, opts.confirmMs);
+    return results;
   } catch (e) {
     console.warn('[alerts] delivery failed:', e instanceof Error ? e.message : e);
+    if (opts.force) throw e;
     return [];
   }
 }
