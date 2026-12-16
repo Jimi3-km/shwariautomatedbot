@@ -11,6 +11,7 @@ import { BrowserFrame, PhoneFrame, Shot, DemoVideo } from '../components/landing
 import { SaleExplainer } from '../components/landing/SaleExplainer';
 import { AlertsExplainer, MarketingExplainer } from '../components/landing/Explainers';
 import { Flow, ScreenTour } from '../components/landing/Visuals';
+import { HeroArt, HomeFloats, ChannelStrip } from '../components/landing/HeroArt';
 import { PricingTable } from '../components/landing/Pricing';
 import { PUBLIC_PAGES, publicPage, type PublicPage } from '../shared/publicPages';
 
@@ -176,8 +177,10 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                 <button type="button" onClick={go} className="lp-primary-btn lp-lg">Start Free <ArrowRight size={16} aria-hidden="true" /></button>
                 <a href="/how-it-works" className="lp-outline-btn lp-lg">See how a sale happens</a>
               </div>
+              <ChannelStrip />
             </div>
             <div className="lp-hero-media">
+              <HomeFloats />
               <BrowserFrame label="The dashboard">
                 <DemoVideo
                   name="tour" w={960} h={452}
@@ -202,9 +205,12 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                   {page.path !== '/pricing' && <a href="/pricing" className="lp-outline-btn lp-lg">See pricing</a>}
                 </div>
               </div>
-              <Flow path={page.path} />
+              <HeroArt path={page.path} />
             </div>
           </header>
+        )}
+        {page.path !== '/' && (
+          <section className="lp-flow-band"><div className="lp-w"><Flow path={page.path} /></div></section>
         )}
 
         {page.path === '/' && (
