@@ -2214,6 +2214,13 @@ select.field.board-move {
 .legal-body ul { list-style: disc; }
 .legal-body ol { list-style: decimal; }
 
+/* Website builder: form beside preview on wide screens, stacked on phones. */
+.bw-builder { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .bw-builder { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); }
+  .bw-builder.bw-builder-wide { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ------------------------------------------------------------------ Guide -- */
 /* Beside the page where there is room; over it on narrower screens. */
 .app-shell { height: 100dvh; }
