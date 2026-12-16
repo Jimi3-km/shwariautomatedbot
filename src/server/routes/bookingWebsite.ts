@@ -3,6 +3,8 @@ import crypto from 'node:crypto';
 import multer from 'multer';
 import { requireAuth, requireAdmin, handler } from '../auth.js';
 import { serviceClient } from '../supabase.js';
+import { complete, sanitizeCompletionText } from '../ai/llm.js';
+import { rateLimit } from '../channels/webchat/rateLimit.js';
 import { RESERVED_SLUGS, publicSiteUrl, pingSearchEngines } from '../seo/hosts.js';
 
 const BOOKING_UNITS = ['time_slots', 'days', 'hours', 'sessions', 'flexible'];
@@ -22,6 +24,8 @@ function bookingStyle(src: Record<string, any>) {
     cta_label: clip(src.cta_label, 40),
     address: clip(src.address, 160),
     city: clip(src.city, 60),
+    // Off-platform steps the owner has ticked in the search checklist.
+    seo_done: (Array.isArray(src.seo_done) ? src.seo_done : []).map((v: unknown) => clip(v, 20)).slice(0, 10),
   };
 }
 
@@ -522,5 +526,48 @@ bookingWebsiteRouter.post(
     const cur = (t?.booking_site && typeof t.booking_site === 'object') ? t.booking_site : {};
     await serviceClient.from('tenants').update({ booking_site: { ...cur, hero_image_url: url } }).eq('id', req.ctx!.tenantId);
     res.json({ url });
+  })
+);
+
+// A suggestion only: the owner reads it and saves it through the normal service editor.
+bookingWebsiteRouter.post(
+  '/booking-website/draft-description',
+  requireAuth,
+  requireAdmin,
+  handler(async (req, res) => {
+    const ctx = req.ctx!;
+    if (!rateLimit(`seo-draft:${ctx.tenantId}`, 20, 60_000).allowed) {
+      return res.status(429).json({ error: 'Too many drafts at once. Try again in a minute.' });
+    }
+    const { data: service } = await serviceClient
+      .from('services')
+      .select('name, description, duration_minutes')
+      .eq('tenant_id', ctx.tenantId)
+      .eq('id', String(req.body?.service_id || ''))
+      .maybeSingle();
+    if (!service) return res.status(404).json({ error: 'Service not found.' });
+
+    const { data: tenant } = await serviceClient
+      .from('tenants').select('business_name, booking_site').eq('id', ctx.tenantId).maybeSingle();
+    const city = clip((tenant?.booking_site as Record<string, unknown> | null)?.city, 60);
+
+    try {
+      const out = await complete({
+        profile: 'fast',
+        thinking: false,
+        maxTokens: 300,
+        temperature: 0.6,
+        timeoutMs: 20_000,
+        messages: [
+          { role: 'system', content: 'Write a website description of one service: 2 plain sentences, 120 to 250 characters. Use only the facts given. Never invent prices, results, awards, years or ingredients. No quotes, emojis or headings.' },
+          { role: 'user', content: JSON.stringify({ business: tenant?.business_name, town: city || undefined, service: service.name, current: service.description || undefined, minutes: service.duration_minutes || undefined }) },
+        ],
+      });
+      const draft = sanitizeCompletionText(out.text);
+      if (!draft) return res.status(502).json({ error: 'No draft came back. Please try again.' });
+      res.json({ draft: draft.slice(0, 400) });
+    } catch {
+      res.status(502).json({ error: 'Drafting is unavailable right now. You can write it yourself.' });
+    }
   })
 );

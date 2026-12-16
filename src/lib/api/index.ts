@@ -847,6 +847,7 @@ export interface BookingSiteConfig {
   /** Used in search results and map-style structured data. */
   address?: string;
   city?: string;
+  seo_done?: string[];
   show_products: boolean;
 }
 
@@ -951,3 +952,6 @@ export const submitPublicBooking = (
   `/public/booking/${encodeURIComponent(slug)}`,
   { method: 'POST', body: JSON.stringify(body) }
 );
+
+export const draftServiceDescription = (service_id: string) =>
+  request<{ draft: string }>('/booking-website/draft-description', { method: 'POST', body: { service_id } });

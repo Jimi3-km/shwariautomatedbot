@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { SeoChecklist } from '../components/SeoChecklist';
 import {
   Copy, ExternalLink, Upload, Check, Sparkles, Monitor, Smartphone,
   Calendar, Clock, Phone, Mail, Save,
@@ -77,6 +78,17 @@ export const BookingWebsite: React.FC = () => {
       });
     return () => { cancelled = true; };
   }, []);
+
+  const toggleSeoDone = async (key: string) => {
+    const done = site.seo_done ?? [];
+    const next = { ...site, seo_done: done.includes(key) ? done.filter((k) => k !== key) : [...done, key] };
+    setSite(next);
+    try {
+      await updateBookingWebsite({ ...next, booking_slug: slug });
+    } catch (err) {
+      toast.push('error', err instanceof Error ? err.message : 'Could not save.');
+    }
+  };
 
   const publicUrl = savedUrl || `${window.location.origin}/b/${slug || 'your-business'}`;
 
@@ -163,14 +175,23 @@ export const BookingWebsite: React.FC = () => {
       />
 
       <div className="scroll-y" style={{ flex: 1, padding: 20 }}>
-        <div style={{
+        <div className={menuCollapsed ? 'bw-builder bw-builder-wide' : 'bw-builder'} style={{
           maxWidth: 1360,
           margin: '0 auto',
           display: 'grid',
-          gridTemplateColumns: menuCollapsed ? '1fr' : 'minmax(320px, 400px) 1fr',
           gap: 24,
           alignItems: 'stretch',
         }}>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <SeoChecklist
+              site={site}
+              services={services}
+              publicUrl={publicUrl}
+              onToggle={toggleSeoDone}
+              onServiceSaved={(saved) => setServices((list) => list.map((s) => (s.id === saved.id ? saved : s)))}
+            />
+          </div>
+
           {/* Left: Customization Form */}
           {!menuCollapsed && (
           <Card>
@@ -181,7 +202,7 @@ export const BookingWebsite: React.FC = () => {
               </div>
 
               <Field label="Business name">
-                <Input
+                <Input id="bw-name"
                   value={site.business_name}
                   onChange={(e) => setSite({ ...site, business_name: e.target.value })}
                   placeholder="e.g. Studio Lumiere"
@@ -306,7 +327,7 @@ export const BookingWebsite: React.FC = () => {
               </div>
 
               <Field label="Headline">
-                <Input
+                <Input id="bw-headline"
                   value={site.headline}
                   onChange={(e) => setSite({ ...site, headline: e.target.value })}
                   placeholder="Book your next appointment"
@@ -314,7 +335,7 @@ export const BookingWebsite: React.FC = () => {
               </Field>
 
               <Field label="Tagline">
-                <Textarea
+                <Textarea id="bw-tagline"
                   rows={2}
                   value={site.tagline}
                   onChange={(e) => setSite({ ...site, tagline: e.target.value })}
@@ -351,7 +372,7 @@ export const BookingWebsite: React.FC = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <Field label="Contact phone">
-                  <Input
+                  <Input id="bw-phone"
                     value={site.contact_phone}
                     onChange={(e) => setSite({ ...site, contact_phone: e.target.value })}
                     placeholder="+254 700 000 000"
@@ -369,10 +390,10 @@ export const BookingWebsite: React.FC = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
                 <Field label="Street address" hint="Helps customers nearby find you on Google.">
-                  <Input value={site.address || ''} onChange={(e) => setSite({ ...site, address: e.target.value })} placeholder="Ngong Road, Prestige Plaza" />
+                  <Input id="bw-address" value={site.address || ''} onChange={(e) => setSite({ ...site, address: e.target.value })} placeholder="Ngong Road, Prestige Plaza" />
                 </Field>
                 <Field label="Town or city">
-                  <Input value={site.city || ''} onChange={(e) => setSite({ ...site, city: e.target.value })} placeholder="Nairobi" />
+                  <Input id="bw-city" value={site.city || ''} onChange={(e) => setSite({ ...site, city: e.target.value })} placeholder="Nairobi" />
                 </Field>
               </div>
 
