@@ -19,7 +19,7 @@ import type { LegalKind } from './legalRoute';
 interface LegalInfo { operator: string; contact_email: string | null; contact_phone: string | null }
 
 const UPDATED = '22 November 2026';
-const PRODUCT = 'Shwari';
+const PRODUCT = 'Shwari Agents';
 
 function useLegalInfo(): LegalInfo {
   const [info, setInfo] = useState<LegalInfo>({ operator: PRODUCT, contact_email: null, contact_phone: null });

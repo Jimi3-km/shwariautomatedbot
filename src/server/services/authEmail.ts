@@ -20,7 +20,7 @@ import { raisePlatformAlert } from './platform.js';
 /** The public address used when a request does not say where it came from. */
 export const OFFICIAL_APP_URL = 'https://ai.tryavora.space';
 
-const PRODUCT = 'Shwari';
+const PRODUCT = 'Shwari Agents';
 
 type Action = 'signup' | 'recovery' | 'magiclink' | 'invite' | 'email_change' | 'reauthentication';
 

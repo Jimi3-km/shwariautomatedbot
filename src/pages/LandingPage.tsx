@@ -123,7 +123,7 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
       {/* ── Nav ──────────────────────────────────────────────────── */}
       <nav className="lp-nav" aria-label="Main">
         <div className="lp-w lp-nav-row">
-          <a href="/" className="lp-brand" aria-label="Shwari home"><BrandMark size={28} /><span>Shwari</span></a>
+          <a href="/" className="lp-brand" aria-label="Shwari Agents home"><BrandMark size={28} /><span>Shwari Agents</span></a>
           <div className="lp-nav-links">
             {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </div>
@@ -157,7 +157,7 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
               <p className="lp-kicker">For businesses that sell in chats</p>
               <h1 className="lp-h1">An AI team that <span className="lp-hl">answers</span> your customers, takes the order and gets you paid.</h1>
               <p className="lp-sub">
-                Shwari is six AI agents working from your own catalogue. They answer on WhatsApp,
+                Shwari Agents is six AI agents working from your own catalogue. They answer on WhatsApp,
                 Instagram, Messenger, Telegram and web chat, record orders and bookings, and send
                 invoices and receipts. A person on your side confirms every payment.
               </p>
@@ -170,7 +170,7 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
               <BrowserFrame label="The dashboard">
                 <DemoVideo
                   name="tour" w={960} h={570}
-                  label="A tour of the Shwari dashboard: Overview, Inbox, Leads, Invoices, Payments and the AI team"
+                  label="A tour of the Shwari Agents dashboard: Overview, Inbox, Leads, Invoices, Payments and the AI team"
                 />
               </BrowserFrame>
               <p className="lp-caption">The real dashboard, recorded from a live business. Customer details are replaced with demo values.</p>
@@ -546,13 +546,13 @@ export function LandingPage({ onSignedIn }: LandingPageProps) {
       {/* ── Footer ───────────────────────────────────────────────── */}
       <footer className="lp-footer">
         <div className="lp-w lp-footer-row">
-          <div className="lp-brand"><BrandMark size={24} /><span>Shwari</span></div>
+          <div className="lp-brand"><BrandMark size={24} /><span>Shwari Agents</span></div>
           <nav className="lp-footer-links" aria-label="Legal">
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
             <a href="/data-deletion">Delete your data</a>
           </nav>
-          <p>&copy; {new Date().getFullYear()} Shwari. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Shwari Agents. All rights reserved.</p>
         </div>
       </footer>
     </div>

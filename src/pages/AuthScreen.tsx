@@ -186,7 +186,7 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
       <div style={{ width: '100%', maxWidth: 380, margin: 'auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 26 }}>
           <div style={{ display: 'inline-flex', marginBottom: 14 }}>
-            <BrandMark size={48} title="Shwari" />
+            <BrandMark size={48} title="Shwari Agents" />
           </div>
           <h1 style={{ fontSize: 21, fontWeight: 600, letterSpacing: '-0.02em' }}>{copy.title}</h1>
           <p style={{ fontSize: 13.5, color: 'var(--text-2)', marginTop: 4 }}>{copy.subtitle}</p>
@@ -355,7 +355,7 @@ export function SetNewPassword({ onDone, onCancel }: {
       <div style={{ width: '100%', maxWidth: 380 }}>
         <div style={{ textAlign: 'center', marginBottom: 26 }}>
           <div style={{ display: 'inline-flex', marginBottom: 14 }}>
-            <BrandMark size={48} title="Shwari" />
+            <BrandMark size={48} title="Shwari Agents" />
           </div>
           <h1 style={{ fontSize: 21, fontWeight: 600, letterSpacing: '-0.02em' }}>Choose a new password</h1>
           <p style={{ fontSize: 13.5, color: 'var(--text-2)', marginTop: 4 }}>

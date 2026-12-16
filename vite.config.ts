@@ -10,8 +10,8 @@ export default defineConfig(() => {
       register: true,
       includeAssets: ['favicon.ico', 'favicon.svg', 'favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png', 'og-image.png'],
       manifest: {
-        name: 'Shwari AI Workforce',
-        short_name: 'Shwari',
+        name: 'Shwari Agents',
+        short_name: 'Shwari Agents',
         description: 'Multi-tenant AI workforce for WhatsApp, IG, Telegram & WebChat',
         theme_color: '#14151F',
         background_color: '#14151F',

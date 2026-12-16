@@ -1,4 +1,4 @@
-# Shwari (ai.tryavora.space)
+# Shwari Agents (ai.tryavora.space)
 
 > Multi-tenant AI sales, booking, and customer operations platform for WhatsApp, Instagram, Telegram, Email, and Webchat.
 

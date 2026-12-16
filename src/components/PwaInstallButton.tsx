@@ -38,11 +38,11 @@ export function PwaInstallButton() {
         <button
           type="button"
           onClick={() => (showAndroidButton ? installAndroid() : setShowSteps((v) => !v))}
-          aria-label="Install Shwari app"
+          aria-label="Install Shwari Agents app"
           aria-expanded={isIOS ? showSteps : undefined}
           className="text-sm font-semibold whitespace-nowrap"
         >
-          {showAndroidButton ? 'Install Shwari' : 'Add to Home Screen'}
+          {showAndroidButton ? 'Install Shwari Agents' : 'Add to Home Screen'}
         </button>
         <button
           type="button"

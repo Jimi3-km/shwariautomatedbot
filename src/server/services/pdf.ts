@@ -44,7 +44,7 @@ export function pixelsToPdf(rgba: Uint8Array, width: number, height: number, tit
     Buffer.concat([
       Buffer.from(`<< /Length ${content.length} >>\nstream\n`, 'latin1'), content, Buffer.from('\nendstream', 'latin1'),
     ]),
-    Buffer.from(`<< /Title (${safeTitle}) /Producer (Shwari) >>`, 'latin1'),
+    Buffer.from(`<< /Title (${safeTitle}) /Producer (Shwari Agents) >>`, 'latin1'),
   ];
 
   const chunks: Buffer[] = [Buffer.from('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n', 'latin1')];

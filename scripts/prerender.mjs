@@ -8,15 +8,24 @@ const PUBLIC = path.resolve(process.cwd(), 'public');
 const ORG_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Shwari',
+  name: 'Shwari Agents',
   url: ORIGIN,
-  email: '[PRIVACY_EMAIL_PLACEHOLDER]',
+  logo: `${ORIGIN}/icon-512.png`,
+  sameAs: ['https://www.instagram.com/shwari.agents/'],
+};
+
+// Tells Google what to call the site in results.
+const SITE_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Shwari Agents',
+  url: ORIGIN,
 };
 
 const APP_LD = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'Shwari',
+  name: 'Shwari Agents',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web, iOS, Android',
   url: ORIGIN,
@@ -28,7 +37,7 @@ const FAQ_LD = {
   mainEntity: [
     {
       '@type': 'Question',
-      name: 'What channels does Shwari support?',
+      name: 'What channels does Shwari Agents support?',
       acceptedAnswer: { '@type': 'Answer', text: 'WhatsApp Business, Instagram DMs, Telegram, Email (Brevo), and Webchat.' },
     },
     {
@@ -42,23 +51,23 @@ const FAQ_LD = {
 const PAGES = [
   {
     route: '/',
-    title: 'Shwari — AI Sales, Booking & Customer Operations',
+    title: 'Shwari Agents — AI Sales, Booking & Customer Operations',
     desc: 'Automate customer conversations, bookings, orders, invoices, and marketing across WhatsApp, Instagram, Telegram, Email, and Webchat.',
     h1: 'AI Sales, Booking & Customer Operations',
-    body: '<p>Shwari connects your business channels to specialized AI agents for sales, support, bookings, orders, and marketing.</p>',
-    ld: [ORG_LD, APP_LD],
+    body: '<p>Shwari Agents connects your business channels to specialized AI agents for sales, support, bookings, orders, and marketing.</p>',
+    ld: [SITE_LD, ORG_LD, APP_LD],
   },
   {
     route: '/features',
-    title: 'Features — Shwari',
+    title: 'Features — Shwari Agents',
     desc: 'Omnichannel AI inbox, customizable booking websites, product & service galleries, automated invoicing, and marketing.',
     h1: 'Platform Features',
     body: '<p>Manage WhatsApp, Instagram, Telegram, Email, and Webchat from one inbox. Launch a public booking website with product orders and appointment scheduling.</p>',
-    ld: [ORG_LD, APP_LD],
+    ld: [SITE_LD, ORG_LD, APP_LD],
   },
   {
     route: '/pricing',
-    title: 'Pricing — Shwari',
+    title: 'Pricing — Shwari Agents',
     desc: 'Simple plans for growing businesses.',
     h1: 'Pricing',
     body: '<p>Contact [SALES_EMAIL_PLACEHOLDER] for current plan details.</p>',
@@ -66,31 +75,31 @@ const PAGES = [
   },
   {
     route: '/faq',
-    title: 'FAQ — Shwari',
-    desc: 'Frequently asked questions about Shwari.',
+    title: 'FAQ — Shwari Agents',
+    desc: 'Frequently asked questions about Shwari Agents.',
     h1: 'Frequently Asked Questions',
     body: '<p>Find answers on channels, booking websites, AI agents, and data protection.</p>',
     ld: [ORG_LD, FAQ_LD],
   },
   {
     route: '/about',
-    title: 'About — Shwari',
+    title: 'About — Shwari Agents',
     desc: 'About [COMPANY_LEGAL_NAME_PLACEHOLDER].',
-    h1: 'About Shwari',
+    h1: 'About Shwari Agents',
     body: '<p>Operated by [COMPANY_LEGAL_NAME_PLACEHOLDER], [COMPANY_ADDRESS_PLACEHOLDER].</p>',
     ld: [ORG_LD],
   },
   {
     route: '/contact',
-    title: 'Contact — Shwari',
-    desc: 'Contact Shwari support and privacy team.',
+    title: 'Contact — Shwari Agents',
+    desc: 'Contact Shwari Agents support and privacy team.',
     h1: 'Contact Us',
     body: '<p>Support: [SUPPORT_EMAIL_PLACEHOLDER]. Privacy / DPO: [PRIVACY_EMAIL_PLACEHOLDER].</p>',
     ld: [ORG_LD],
   },
   {
     route: '/privacy',
-    title: 'Privacy Policy (DRAFT) — Shwari',
+    title: 'Privacy Policy (DRAFT) — Shwari Agents',
     desc: 'Privacy Policy — DRAFT for lawyer review.',
     h1: 'Privacy Policy (DRAFT for lawyer review)',
     body: '<p>Controller: [COMPANY_LEGAL_NAME_PLACEHOLDER]. AI-provider disclosure: messages sent to AI agents are processed by configured LLM inference providers (e.g. NVIDIA NIM) solely to generate responses and are not sold. CCPA: California residents may opt out via our <a href="/cookies">Cookie &amp; Privacy choices</a>.</p>',
@@ -98,7 +107,7 @@ const PAGES = [
   },
   {
     route: '/terms',
-    title: 'Terms of Service (DRAFT) — Shwari',
+    title: 'Terms of Service (DRAFT) — Shwari Agents',
     desc: 'Terms of Service — DRAFT for lawyer review.',
     h1: 'Terms of Service (DRAFT for lawyer review)',
     body: '<p>DRAFT for lawyer review. Governed by [GOVERNING_LAW_PLACEHOLDER].</p>',
@@ -106,7 +115,7 @@ const PAGES = [
   },
   {
     route: '/cookies',
-    title: 'Cookie Policy (DRAFT) — Shwari',
+    title: 'Cookie Policy (DRAFT) — Shwari Agents',
     desc: 'Cookie Policy and CCPA Opt-Out — DRAFT for lawyer review.',
     h1: 'Cookie Policy &amp; Privacy Choices (DRAFT for lawyer review)',
     body: '<p>Essential cookies only unless you opt in. CCPA "Do Not Sell or Share My Personal Information" opt-out is supported via our consent banner.</p>',
@@ -114,7 +123,7 @@ const PAGES = [
   },
   {
     route: '/dpa',
-    title: 'Data Processing Addendum (DRAFT) — Shwari',
+    title: 'Data Processing Addendum (DRAFT) — Shwari Agents',
     desc: 'DPA — DRAFT for lawyer review.',
     h1: 'Data Processing Addendum (DRAFT for lawyer review)',
     body: '<p>DRAFT for lawyer review. Covers GDPR Art. 28 processor obligations for [COMPANY_LEGAL_NAME_PLACEHOLDER].</p>',
@@ -122,7 +131,7 @@ const PAGES = [
   },
   {
     route: '/subprocessors',
-    title: 'Subprocessors (DRAFT) — Shwari',
+    title: 'Subprocessors (DRAFT) — Shwari Agents',
     desc: 'Authorized subprocessors — DRAFT for lawyer review.',
     h1: 'Subprocessors (DRAFT for lawyer review)',
     body: '<p>DRAFT for lawyer review: Supabase (database/auth/storage), Vercel (hosting), Brevo (transactional email), NVIDIA NIM (LLM inference), Meta (WhatsApp/Instagram).</p>',
