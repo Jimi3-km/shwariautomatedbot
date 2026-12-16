@@ -1897,6 +1897,10 @@ select.field.board-move {
 
 /* ── Sections ────────────────────────────────────────────────────── */
 .lp-section { padding: 88px 0; }
+/* A page's own heading sits close to what it introduces. */
+.lp-page-head.lp-section { padding-bottom: 0; }
+.lp-page-head .lp-desc:last-child { margin-bottom: 0; }
+.lp-page-head + .lp-section { padding-top: 40px; }
 .lp-section-alt { background: var(--lp-s1); border-top: 1px solid var(--lp-border); border-bottom: 1px solid var(--lp-border); }
 .lp-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; margin-top: 56px; }
 .lp-split-docs { align-items: start; }

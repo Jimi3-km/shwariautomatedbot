@@ -189,7 +189,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
         </section>
         )}
         {page.path !== '/' && (
-          <header className="lp-section" style={{ paddingBottom: 0 }}>
+          <header className="lp-section lp-page-head">
             <div className="lp-w">
               <p className="lp-label">{page.nav}</p>
               <h1 className="lp-h2">{page.h1}</h1>
