@@ -13,6 +13,7 @@ import React, { useEffect, useState } from 'react';
 
 export { legalRoute } from './legalRoute';
 export type { LegalKind } from './legalRoute';
+import { BrandMark } from '../components/BrandMark';
 import type { LegalKind } from './legalRoute';
 
 interface LegalInfo { operator: string; contact_email: string | null; contact_phone: string | null }
@@ -64,7 +65,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   return (
     <div className="legal">
       <header className="legal-top">
-        <a href="/" className="legal-brand">{PRODUCT}</a>
+        <a href="/" className="legal-brand" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><BrandMark size={26} />{PRODUCT}</a>
         <nav aria-label="Legal">
           <a href="/privacy" aria-current={kind === 'privacy' ? 'page' : undefined}>Privacy</a>
           <a href="/terms" aria-current={kind === 'terms' ? 'page' : undefined}>Terms</a>

@@ -1,52 +1,54 @@
 import { useState } from 'react';
 import { usePwaInstall } from '../hooks/usePwaInstall';
+import { BrandMark } from './BrandMark';
 
 export function PwaInstallButton() {
   const [dismissed, setDismissed] = useState(false);
-  const {
-    showAndroidButton,
-    showiOSButton,
-    installAndroid,
-    installiOS,
-    showInstallUI,
-    alreadyAndroidPrompted,
-    alreadyIOSBannerShown,
-  } = usePwaInstall();
+  const [showSteps, setShowSteps] = useState(false);
+  const { showAndroidButton, installAndroid } = usePwaInstall();
 
+  const nav = typeof navigator !== 'undefined' ? navigator : undefined;
+  // iPadOS reports itself as a Mac, so touch support tells them apart.
+  const isIOS = !!nav && (/iphone|ipad|ipod/i.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1));
   const isStandalone =
     typeof window !== 'undefined' &&
-    (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true);
+    (window.matchMedia?.('(display-mode: standalone)').matches || (nav as any)?.standalone === true);
 
-  if (isStandalone || dismissed || (!showInstallUI && !showiOSButton)) return null;
-
-  const handleInstall = async () => {
-    if (showAndroidButton && !alreadyAndroidPrompted.current) {
-      await installAndroid();
-      return;
-    }
-    if (!alreadyIOSBannerShown.current) {
-      await installiOS();
-    }
-  };
+  if (isStandalone || dismissed || (!showAndroidButton && !isIOS)) return null;
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-full shadow-lg">
-      <button
-        type="button"
-        onClick={handleInstall}
-        aria-label="Install Shwari app"
-        className="text-sm font-semibold whitespace-nowrap"
-      >
-        {showAndroidButton ? 'Install Shwari' : 'Add to Home Screen'}
-      </button>
-      <button
-        type="button"
-        onClick={() => setDismissed(true)}
-        aria-label="Dismiss install prompt"
-        className="text-white/80 hover:text-white text-sm leading-none px-1"
-      >
-        ×
-      </button>
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
+      {showSteps && (
+        // Apple gives no way to install from a button, so say where to tap.
+        <ol
+          className="rounded-xl shadow-lg text-sm"
+          style={{ width: 280, margin: 0, padding: '12px 16px 12px 32px', background: 'var(--surface-2)', color: 'var(--text)', border: '1px solid var(--border)', listStyle: 'decimal', lineHeight: 1.7 }}
+        >
+          <li>Tap the <strong>Share</strong> button in your browser</li>
+          <li>Choose <strong>Add to Home Screen</strong></li>
+          <li>Tap <strong>Add</strong></li>
+        </ol>
+      )}
+      <div className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-full shadow-lg">
+        <BrandMark size={20} />
+        <button
+          type="button"
+          onClick={() => (showAndroidButton ? installAndroid() : setShowSteps((v) => !v))}
+          aria-label="Install Shwari app"
+          aria-expanded={isIOS ? showSteps : undefined}
+          className="text-sm font-semibold whitespace-nowrap"
+        >
+          {showAndroidButton ? 'Install Shwari' : 'Add to Home Screen'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setDismissed(true)}
+          aria-label="Dismiss install prompt"
+          className="text-white/80 hover:text-white text-sm leading-none px-1"
+        >
+          ×
+        </button>
+      </div>
     </div>
   );
 }
