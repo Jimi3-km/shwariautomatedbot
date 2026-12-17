@@ -4,6 +4,8 @@ import {
   getPublicBookingSite, submitPublicBooking, submitPublicOrder,
   type PublicBookingData,
 } from '../lib/api';
+import { useDisplayCurrency } from '../lib/useDisplayCurrency';
+import { DISPLAY_CURRENCIES, canConvert, showPrice } from '../shared/currency';
 
 type Mode = 'book' | 'order';
 type PageTab = 'home' | 'services' | 'products' | 'gallery' | 'detail' | 'checkout';
@@ -125,6 +127,8 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<{ title: string; detail: string; payUrl?: string | null } | null>(null);
+
+  const { rates, currency, choose } = useDisplayCurrency();
 
   // Public page scrolls the document; restore the app's scroll lock on leave.
   useEffect(() => {
@@ -283,6 +287,12 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   }
 
   const { business, site, services, products } = data;
+  // Service prices are in shillings; a product carries its own currency.
+  const baseCurrency = services.length > 0 ? 'KES' : (products[0]?.currency || 'KES');
+  const currencyOptions = [...new Set<string>([baseCurrency, ...DISPLAY_CURRENCIES])];
+  const money = (amount: number, from?: string | null) => showPrice(amount, from || 'KES', currency, rates);
+  const anyConverted = services.some((s) => s.price_amount != null && canConvert('KES', currency, rates))
+    || products.some((p) => p.price != null && canConvert(p.currency || 'KES', currency, rates));
   const isDark = site.theme === 'dark';
   const bg = isDark ? '#090a0f' : '#fafafa';
   const cardBg = isDark ? '#12141c' : '#ffffff';
@@ -351,14 +361,15 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
         <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 20px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, fontSize: 16 }}>
             {site.logo_url ? (
-              <img src={site.logo_url} alt={business.name} style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover' }} />
+              <img src={site.logo_url} alt={business.name} style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 8, objectFit: 'cover' }} />
             ) : (
-              <div style={{ width: 32, height: 32, borderRadius: 8, background: site.accent_color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 8, background: site.accent_color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Sparkles size={16} />
               </div>
             )}
             <span>{business.name}</span>
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {/* Desktop inline nav */}
           <div className="bw-nav-desktop" style={{ fontSize: 13.5, fontWeight: 500 }}>
             {(['home', 'services', 'products', 'gallery'] as PageTab[]).map((tab) => (
@@ -386,6 +397,20 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
               Book now
             </button>
           </div>
+
+          {rates && (
+            <select
+              aria-label="Show prices in"
+              value={currency ?? baseCurrency}
+              onChange={(e) => choose(e.target.value)}
+              style={{
+                padding: '8px 10px', borderRadius: 10, border: `1px solid ${border}`, flexShrink: 0,
+                background: cardBg, color: text1, fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, cursor: 'pointer',
+              }}
+            >
+              {currencyOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          )}
 
           {/* Mobile dropdown nav */}
           <div className="bw-nav-mobile">
@@ -435,6 +460,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 </button>
               </div>
             )}
+          </div>
           </div>
         </div>
       </nav>
@@ -568,7 +594,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                     <ItemMedia imageUrl={s.image_url} videoUrl={s.video_url} gallery={s.gallery} alt={s.name} border={border} />
                     {s.price_amount != null && hasMedia && (
                       <span style={{ position: 'absolute', left: 12, bottom: 12, padding: '6px 12px', borderRadius: 999, background: 'rgba(9,10,15,0.78)', color: '#fff', fontSize: 13, fontWeight: 700, backdropFilter: 'blur(6px)', pointerEvents: 'none' }}>
-                        KES {s.price_amount.toLocaleString()}{isRange ? ` / ${unitWord}` : ''}
+                        {money(s.price_amount)}{isRange ? ` / ${unitWord}` : ''}
                       </span>
                     )}
                   </div>
@@ -578,7 +604,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                         <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{s.name}</h3>
                         {(s.price_amount == null || !hasMedia) && (
                           <span style={{ fontSize: 13, fontWeight: 700, color: site.accent_color, whiteSpace: 'nowrap' }}>
-                            {s.price_amount != null ? `KES ${s.price_amount.toLocaleString()}${isRange ? ` / ${unitWord}` : ''}` : (s.price_note || 'Enquire')}
+                            {s.price_amount != null ? `${money(s.price_amount)}${isRange ? ` / ${unitWord}` : ''}` : (s.price_note || 'Enquire')}
                           </span>
                         )}
                       </div>
@@ -634,7 +660,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, borderTop: `1px solid ${border}` }}>
                       <span style={{ fontSize: 14.5, fontWeight: 700, color: site.accent_color }}>
-                        {p.price != null ? `${p.currency || 'KES'} ${p.price.toLocaleString()}` : 'Enquire'}
+                        {p.price != null ? money(p.price, p.currency) : 'Enquire'}
                       </span>
                       <button
                         type="button"
@@ -722,8 +748,8 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                   <h2 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>{item.name}</h2>
                   <span style={{ fontSize: 20, fontWeight: 700, color: site.accent_color }}>
                     {svc
-                      ? (svc.price_amount != null ? `KES ${svc.price_amount.toLocaleString()}` : (svc.price_note || 'Enquire'))
-                      : (prod?.price != null ? `${prod.currency || 'KES'} ${prod.price.toLocaleString()}` : 'Enquire')}
+                      ? (svc.price_amount != null ? money(svc.price_amount) : (svc.price_note || 'Enquire'))
+                      : (prod?.price != null ? money(prod.price, prod.currency) : 'Enquire')}
                   </span>
                 </div>
                 {item.description && <p style={{ fontSize: 15, color: text2, lineHeight: 1.65, margin: 0 }}>{item.description}</p>}
@@ -807,7 +833,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 >
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name} {s.price_amount != null ? `— KES ${s.price_amount.toLocaleString()}` : ''}
+                      {s.name} {s.price_amount != null ? `— ${money(s.price_amount)}` : ''}
                     </option>
                   ))}
                 </select>
@@ -871,7 +897,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} {p.price != null ? `— ${p.currency || 'KES'} ${p.price.toLocaleString()}` : ''}
+                      {p.name} {p.price != null ? `— ${money(p.price, p.currency)}` : ''}
                     </option>
                   ))}
                 </select>
@@ -965,9 +991,9 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             return (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', borderRadius: 12, background: inputBg, border: `1px solid ${border}`, fontSize: 13.5 }}>
                 <span style={{ color: text2 }}>
-                  {isRange ? `KES ${svc.price_amount.toLocaleString()} × ${qty} ${unitWord}${qty > 1 ? 's' : ''}` : 'Estimated price'}
+                  {isRange ? `${money(svc.price_amount)} × ${qty} ${unitWord}${qty > 1 ? 's' : ''}` : 'Estimated price'}
                 </span>
-                <strong style={{ fontSize: 16, color: site.accent_color }}>KES {total.toLocaleString()}</strong>
+                <strong style={{ fontSize: 16, color: site.accent_color }}>{money(total)}</strong>
               </div>
             );
           })()}
@@ -982,6 +1008,21 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
               style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text1, fontSize: 14, resize: 'vertical' }}
             />
           </label>
+
+          {(() => {
+            const svc = mode === 'book' ? services.find((s) => s.id === selectedService) : null;
+            const prod = mode === 'order' ? products.find((p) => p.id === selectedProduct) : null;
+            const price = svc?.price_amount ?? prod?.price;
+            const own = prod?.currency || 'KES';
+            if (!price || !canConvert(own, currency, rates)) return null;
+            const qty = prod ? quantity : isRange ? units : 1;
+            const exact = qty > 0 && (prod || site.show_price_estimate !== false) ? ` ${own} ${(price * qty).toLocaleString()}` : ` in ${own}`;
+            return (
+              <p style={{ fontSize: 13, color: text2, margin: 0, lineHeight: 1.5 }}>
+                You pay{exact}. The {currency} price is a guide.
+              </p>
+            );
+          })()}
 
           <button
             type="submit"
@@ -1012,6 +1053,12 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
 
       {/* Footer */}
       <footer style={{ borderTop: `1px solid ${border}`, padding: '28px 20px', textAlign: 'center', fontSize: 13, color: text2 }}>
+        {anyConverted && (
+          <p style={{ maxWidth: 1120, margin: '0 auto 14px', textAlign: 'left' }}>
+            Prices marked ≈ are a guide. You pay in the business&rsquo;s own currency.{' '}
+            <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>Rates By Exchange Rate API</a>
+          </p>
+        )}
         <div style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <span>© {new Date().getFullYear()} {business.name}</span>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
