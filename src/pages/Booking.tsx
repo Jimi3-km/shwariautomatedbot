@@ -6,6 +6,7 @@ import {
 } from '../lib/api';
 import { useDisplayCurrency } from '../lib/useDisplayCurrency';
 import { DISPLAY_CURRENCIES, canConvert, showPrice } from '../shared/currency';
+import { dollarPrice } from '../shared/pricing';
 
 type Mode = 'book' | 'order';
 type PageTab = 'home' | 'services' | 'products' | 'gallery' | 'detail' | 'checkout';
@@ -186,6 +187,12 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
     return unit === 'days' ? Math.max(1, Math.round(ms / 86400000)) : Math.max(1, Math.ceil(ms / 3600000));
   })();
 
+  /** What a service costs: in shillings, unless it has a set dollar price and the visitor is not viewing shillings. */
+  const quote = (s: { name: string; price_amount: number | null }): { amount: number; from: string } => {
+    const usd = canConvert('KES', currency, rates) ? dollarPrice(data?.business.slug ?? slug, s.name) : null;
+    return usd != null ? { amount: usd, from: 'USD' } : { amount: s.price_amount ?? 0, from: 'KES' };
+  };
+
   const heroCta = site_cta(data?.site);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -221,6 +228,10 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
         if (isRange) noteParts.push(`${unit === 'days' ? 'Check-out' : 'Return'}: ${checkoutDate} (${units} ${unitWord}${units > 1 ? 's' : ''})`);
         if (st.ask_guests) noteParts.push(`${st.guests_label || 'Guests'}: ${guests}`);
         if (st.ask_location && location.trim()) noteParts.push(`${st.location_label || 'Location'}: ${location.trim()}`);
+        // Say what was quoted: the booking itself only knows the shilling price.
+        const q = svc && svc.price_amount != null ? quote(svc) : null;
+        const inDollars = q?.from === 'USD';
+        if (q && inDollars) noteParts.push(`Price shown: USD ${q.amount.toLocaleString()}`);
         if (notes.trim()) noteParts.push(notes.trim());
         const extraNote = noteParts.join(' | ');
         const res = await submitPublicBooking(slug, {
@@ -236,7 +247,8 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           detail: isEnquiry
             ? `Your enquiry for ${res.appointment.service_name} has been received`
             : `${res.appointment.service_name} on ${new Date(res.appointment.scheduled_at).toLocaleString()}`,
-          payUrl: res.pay_url,
+          // The online payment link charges the shilling price, so it is not offered on a dollar quote.
+          payUrl: inDollars ? null : res.pay_url,
         });
       } else {
         if (!selectedProduct) {
@@ -291,7 +303,11 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const baseCurrency = services.length > 0 ? 'KES' : (products[0]?.currency || 'KES');
   const currencyOptions = [...new Set<string>([baseCurrency, ...DISPLAY_CURRENCIES])];
   const money = (amount: number, from?: string | null) => showPrice(amount, from || 'KES', currency, rates);
-  const anyConverted = services.some((s) => s.price_amount != null && canConvert('KES', currency, rates))
+  const serviceMoney = (s: { name: string; price_amount: number | null }, qty = 1) => {
+    const q = quote(s);
+    return money(q.amount * qty, q.from);
+  };
+  const anyConverted = services.some((s) => s.price_amount != null && canConvert(quote(s).from, currency, rates))
     || products.some((p) => p.price != null && canConvert(p.currency || 'KES', currency, rates));
   const isDark = site.theme === 'dark';
   const bg = isDark ? '#090a0f' : '#fafafa';
@@ -594,7 +610,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                     <ItemMedia imageUrl={s.image_url} videoUrl={s.video_url} gallery={s.gallery} alt={s.name} border={border} />
                     {s.price_amount != null && hasMedia && (
                       <span style={{ position: 'absolute', left: 12, bottom: 12, padding: '6px 12px', borderRadius: 999, background: 'rgba(9,10,15,0.78)', color: '#fff', fontSize: 13, fontWeight: 700, backdropFilter: 'blur(6px)', pointerEvents: 'none' }}>
-                        {money(s.price_amount)}{isRange ? ` / ${unitWord}` : ''}
+                        {serviceMoney(s)}{isRange ? ` / ${unitWord}` : ''}
                       </span>
                     )}
                   </div>
@@ -604,7 +620,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                         <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{s.name}</h3>
                         {(s.price_amount == null || !hasMedia) && (
                           <span style={{ fontSize: 13, fontWeight: 700, color: site.accent_color, whiteSpace: 'nowrap' }}>
-                            {s.price_amount != null ? `${money(s.price_amount)}${isRange ? ` / ${unitWord}` : ''}` : (s.price_note || 'Enquire')}
+                            {s.price_amount != null ? `${serviceMoney(s)}${isRange ? ` / ${unitWord}` : ''}` : (s.price_note || 'Enquire')}
                           </span>
                         )}
                       </div>
@@ -748,7 +764,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                   <h2 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>{item.name}</h2>
                   <span style={{ fontSize: 20, fontWeight: 700, color: site.accent_color }}>
                     {svc
-                      ? (svc.price_amount != null ? money(svc.price_amount) : (svc.price_note || 'Enquire'))
+                      ? (svc.price_amount != null ? serviceMoney(svc) : (svc.price_note || 'Enquire'))
                       : (prod?.price != null ? money(prod.price, prod.currency) : 'Enquire')}
                   </span>
                 </div>
@@ -833,7 +849,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
                 >
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name} {s.price_amount != null ? `— ${money(s.price_amount)}` : ''}
+                      {s.name} {s.price_amount != null ? `— ${serviceMoney(s)}` : ''}
                     </option>
                   ))}
                 </select>
@@ -987,13 +1003,12 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             if (!svc || svc.price_amount == null) return null;
             const qty = isRange ? units : 1;
             if (isRange && qty === 0) return null;
-            const total = svc.price_amount * qty;
             return (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', borderRadius: 12, background: inputBg, border: `1px solid ${border}`, fontSize: 13.5 }}>
                 <span style={{ color: text2 }}>
-                  {isRange ? `${money(svc.price_amount)} × ${qty} ${unitWord}${qty > 1 ? 's' : ''}` : 'Estimated price'}
+                  {isRange ? `${serviceMoney(svc)} × ${qty} ${unitWord}${qty > 1 ? 's' : ''}` : 'Estimated price'}
                 </span>
-                <strong style={{ fontSize: 16, color: site.accent_color }}>{money(total)}</strong>
+                <strong style={{ fontSize: 16, color: site.accent_color }}>{serviceMoney(svc, qty)}</strong>
               </div>
             );
           })()}
@@ -1012,8 +1027,9 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           {(() => {
             const svc = mode === 'book' ? services.find((s) => s.id === selectedService) : null;
             const prod = mode === 'order' ? products.find((p) => p.id === selectedProduct) : null;
-            const price = svc?.price_amount ?? prod?.price;
-            const own = prod?.currency || 'KES';
+            const q = svc && svc.price_amount != null ? quote(svc) : null;
+            const price = q?.amount ?? prod?.price;
+            const own = q?.from ?? (prod?.currency || 'KES');
             if (!price || !canConvert(own, currency, rates)) return null;
             const qty = prod ? quantity : isRange ? units : 1;
             const exact = qty > 0 && (prod || site.show_price_estimate !== false) ? ` ${own} ${(price * qty).toLocaleString()}` : ` in ${own}`;
@@ -1055,7 +1071,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
       <footer style={{ borderTop: `1px solid ${border}`, padding: '28px 20px', textAlign: 'center', fontSize: 13, color: text2 }}>
         {anyConverted && (
           <p style={{ maxWidth: 1120, margin: '0 auto 14px', textAlign: 'left' }}>
-            Prices marked ≈ are a guide. You pay in the business&rsquo;s own currency.{' '}
+            Prices marked ≈ are a guide. The booking form shows the currency you pay in.{' '}
             <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>Rates By Exchange Rate API</a>
           </p>
         )}
