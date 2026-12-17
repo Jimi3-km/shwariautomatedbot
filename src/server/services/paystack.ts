@@ -31,7 +31,7 @@ export function validSignature(raw: Buffer, signature: string | undefined): bool
   return given.length === expected.length && crypto.timingSafeEqual(given, expected);
 }
 
-async function call(path: string, body?: unknown): Promise<any> {
+export async function paystack(path: string, body?: unknown): Promise<any> {
   const res = await fetch(`${API}${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { Authorization: `Bearer ${secretKey()}`, 'Content-Type': 'application/json' },
@@ -52,7 +52,7 @@ export async function startTopup(db: SupabaseClient, input: {
     reference, tenant_id: input.tenantId, amount: input.amount, currency: input.currency, created_by: input.userId,
   });
   if (error) throw new Error(`Could not record the top-up: ${error.message}`);
-  const data = await call('/transaction/initialize', {
+  const data = await paystack('/transaction/initialize', {
     reference,
     email: input.email,
     amount: Math.round(input.amount * 100),
@@ -73,7 +73,7 @@ export async function settleTopup(db: SupabaseClient, reference: string, tenantI
   if (!topup) return 'unknown';
   if (topup.status !== 'pending') return topup.status as Settlement;
 
-  const tx = await call(`/transaction/verify/${encodeURIComponent(reference)}`);
+  const tx = await paystack(`/transaction/verify/${encodeURIComponent(reference)}`);
   if (tx?.status !== 'success') return 'pending';
 
   if (tx.amount !== Math.round(Number(topup.amount) * 100) || tx.currency !== String(topup.currency).trim()) {

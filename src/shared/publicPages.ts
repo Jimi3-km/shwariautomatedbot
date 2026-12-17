@@ -36,10 +36,10 @@ export const PUBLIC_PAGES: PublicPage[] = [
     path: '/getting-paid',
     nav: 'Getting paid',
     title: 'Get paid by M-Pesa or card, with invoices and receipts | Shwari Agents',
-    desc: 'Customers pay into your own Paystack account by M-Pesa or card, or you verify a payment yourself. Invoices and receipts are sent as PDFs on your letterhead.',
+    desc: 'Customers pay online by M-Pesa or card and the money goes to your M-Pesa or bank. Invoices and receipts are sent as PDFs on your letterhead.',
     h1: 'Your customers pay you directly.',
-    intro: 'Connect your own Paystack account and customers pay you by M-Pesa or card. Without it, they pay the way they do today and you confirm it. An agent never marks a payment verified.',
-    points: ['Money goes straight to your account', 'Invoices and receipts on your letterhead', 'Payment links on your booking page and in chats'],
+    intro: 'Enter your M-Pesa or bank details once and customers can pay you online by M-Pesa or card. Without it, they pay the way they do today and you confirm it. An agent never marks a payment verified.',
+    points: ['Paid out to your M-Pesa or bank', 'Invoices and receipts on your letterhead', 'Payment links on your booking page and in chats'],
   },
   {
     path: '/ai-team',

@@ -1,64 +1,73 @@
 /**
- * A business collecting from its customers through its own Paystack account.
+ * A business collecting from its customers, set up inside Shwari.
  *
- * The money goes straight to the business; Shwari never holds it. A payment
- * counts only after that account, asked directly, says it succeeded for the
- * amount and currency we asked for.
+ * The business gives only where it wants to be paid; we register that with
+ * Paystack as a sub-account, and Paystack pays it out directly. A payment
+ * counts only after Paystack, asked directly, says it succeeded for the amount
+ * and currency we asked for.
  */
 import crypto from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { serviceClient } from '../supabase.js';
-import { encryptToken, decryptToken } from './meta/tokens.js';
+import { paystack, paystackConfigured } from './paystack.js';
 import { publicApiUrl } from '../config/publicUrl.js';
 import { OFFICIAL_APP_URL } from './authEmail.js';
 import { settleInvoiceForPayment } from './invoices.js';
 import { notifyPaymentVerified } from './paymentNotice.js';
 import { notify } from './notify.js';
 
-const API = 'https://api.paystack.co';
-export const COLLECT_CURRENCIES = ['KES', 'USD', 'NGN', 'GHS', 'ZAR'];
+/** Our Paystack account is in Kenya, so sub-accounts are paid out in shillings. */
+export const COLLECT_CURRENCIES = ['KES'];
 export type CollectKind = 'order' | 'invoice' | 'booking';
 
 const base = () => (publicApiUrl() || OFFICIAL_APP_URL).replace(/\/+$/, '');
 export const payLink = (kind: CollectKind, recordId: string) => `${base()}/api/public/pay/${kind}/${recordId}`;
-export const webhookUrl = (tenantId: string) => `${base()}/api/webhooks/paystack/client/${tenantId}`;
 
-async function call(key: string, path: string, body?: unknown): Promise<any> {
-  const res = await fetch(`${API}${path}`, {
-    method: body ? 'POST' : 'GET',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(15_000),
+export interface PayoutAccount { subaccount_code: string; bank_name: string; last4: string; business_name: string }
+
+export async function accountOf(tenantId: string, db: SupabaseClient = serviceClient): Promise<PayoutAccount | null> {
+  if (!paystackConfigured()) return null;
+  const { data } = await db.from('payout_accounts')
+    .select('subaccount_code, bank_name, last4, business_name').eq('tenant_id', tenantId).maybeSingle();
+  return (data as PayoutAccount) ?? null;
+}
+
+/** Where Paystack can pay a Kenyan business. Paybills need more than we can send, so they are left out. */
+export async function payoutBanks(): Promise<Array<{ code: string; name: string }>> {
+  const list: any[] = await paystack('/bank?currency=KES&perPage=100');
+  return (list ?? [])
+    .filter((b) => b?.code && b.code !== 'MPPAYBILL' && b.active !== false)
+    .map((b) => ({ code: String(b.code), name: String(b.name) }))
+    .sort((a, b) => Number(b.code.startsWith('MP')) - Number(a.code.startsWith('MP')) || a.name.localeCompare(b.name));
+}
+
+export async function connectAccount(input: {
+  tenantId: string; userId: string; businessName: string; bankCode: string; accountNumber: string;
+}, db: SupabaseClient = serviceClient): Promise<void> {
+  const number = input.accountNumber.replace(/[\s-]/g, '');
+  const name = input.businessName.trim().slice(0, 100);
+  if (!name) throw new Error('Enter the business name.');
+  if (!/^\d{5,20}$/.test(number)) throw new Error('Enter the number using digits only.');
+  const bank = (await payoutBanks()).find((b) => b.code === input.bankCode);
+  if (!bank) throw new Error('Choose where you want to be paid.');
+
+  const sub = await paystack('/subaccount', {
+    business_name: name,
+    bank_code: bank.code,
+    account_number: number,
+    percentage_charge: 0,
+    metadata: { tenant_id: input.tenantId },
   });
-  const json: any = await res.json().catch(() => null);
-  if (!res.ok || !json?.status) throw new Error(json?.message || `Paystack answered ${res.status}`);
-  return json.data;
-}
-
-export async function accountOf(tenantId: string, db: SupabaseClient = serviceClient) {
-  const { data } = await db.from('payment_accounts')
-    .select('secret_cipher, last4, live').eq('tenant_id', tenantId).maybeSingle();
-  return data as { secret_cipher: string; last4: string; live: boolean } | null;
-}
-
-export async function connectAccount(tenantId: string, userId: string, secretKey: string): Promise<void> {
-  if (!/^sk_(live|test)_[A-Za-z0-9]{10,}$/.test(secretKey)) {
-    throw new Error('Paste the secret key from Paystack. It starts with sk_live_ or sk_test_.');
-  }
-  await call(secretKey, '/balance'); // Paystack refuses a wrong key
-  const { error } = await serviceClient.from('payment_accounts').upsert({
-    tenant_id: tenantId, secret_cipher: encryptToken(secretKey), last4: secretKey.slice(-4),
-    live: secretKey.startsWith('sk_live_'), connected_by: userId,
+  const { error } = await db.from('payout_accounts').upsert({
+    tenant_id: input.tenantId, subaccount_code: sub.subaccount_code, business_name: name,
+    bank_code: bank.code, bank_name: bank.name, last4: number.slice(-4), connected_by: input.userId,
   });
-  if (error) throw new Error('Could not save the connection.');
-}
-
-export async function validClientSignature(tenantId: string, raw: Buffer, signature: string | undefined): Promise<boolean> {
-  const account = await accountOf(tenantId);
-  if (!account || !signature) return false;
-  const expected = Buffer.from(crypto.createHmac('sha512', decryptToken(account.secret_cipher)).update(raw).digest('hex'));
-  const given = Buffer.from(signature);
-  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+  if (error) throw new Error('Could not save your payout details.');
+  await notify({
+    tenantId: input.tenantId, kind: 'needs_human', title: 'Payout details changed',
+    body: `Online payments now go to ${bank.name} ending ${number.slice(-4)}. If you did not do this, turn it off on the Payments page.`,
+    link: '/payments', refId: sub.subaccount_code,
+  }).catch(() => null);
 }
 
 interface Due { tenantId: string; amount: number; currency: string; email: string | null; paid: boolean }
@@ -88,21 +97,25 @@ export async function dueOn(kind: CollectKind, recordId: string, db: SupabaseCli
   };
 }
 
-export async function openCheckout(kind: CollectKind, recordId: string): Promise<{ url: string } | { error: string }> {
-  const due = await dueOn(kind, recordId);
+export async function openCheckout(
+  kind: CollectKind, recordId: string, db: SupabaseClient = serviceClient,
+): Promise<{ url: string } | { error: string }> {
+  const due = await dueOn(kind, recordId, db);
   if (!due) return { error: 'There is nothing to pay here.' };
   if (due.paid) return { error: 'This has already been paid. Thank you.' };
-  const account = await accountOf(due.tenantId);
+  const account = await accountOf(due.tenantId, db);
   if (!account || !COLLECT_CURRENCIES.includes(due.currency)) {
     return { error: 'This business does not take online payments for this. Please ask them how to pay.' };
   }
   const reference = `col-${crypto.randomUUID()}`;
-  const { error } = await serviceClient.from('collections').insert({
+  const { error } = await db.from('collections').insert({
     reference, tenant_id: due.tenantId, kind, record_id: String(recordId), amount: due.amount, currency: due.currency,
   });
   if (error) return { error: 'Could not start the payment. Please try again.' };
-  const data = await call(decryptToken(account.secret_cipher), '/transaction/initialize', {
+  const data = await paystack('/transaction/initialize', {
     reference,
+    subaccount: account.subaccount_code,
+    bearer: 'subaccount', // the business pays Paystack's fee out of its own share
     // Paystack requires an address; a customer in a chat may not have given one.
     email: due.email || `${reference}@ai.tryavora.space`,
     amount: Math.round(due.amount * 100),
@@ -118,16 +131,13 @@ export async function settleCollection(reference: string, tenantId?: string): Pr
   const { data: c } = await query.maybeSingle();
   if (!c) return 'unknown';
   if (c.status !== 'pending') return c.status;
-  const account = await accountOf(c.tenant_id);
-  if (!account) return 'pending';
-
-  const tx = await call(decryptToken(account.secret_cipher), `/transaction/verify/${encodeURIComponent(reference)}`);
+  const tx = await paystack(`/transaction/verify/${encodeURIComponent(reference)}`);
   if (tx?.status !== 'success') return 'pending';
   if (tx.amount !== Math.round(Number(c.amount) * 100) || tx.currency !== String(c.currency).trim()) {
     await serviceClient.from('collections').update({ status: 'review' }).eq('reference', reference);
     await notify({
       tenantId: c.tenant_id, kind: 'needs_human', title: 'A payment needs checking',
-      body: `Paystack shows a different amount for ${reference}. Check it in your Paystack account.`,
+      body: `Paystack shows a different amount than asked for ${reference}. Ask Shwari support before you hand anything over.`,
       link: '/payments', refId: reference,
     });
     return 'review';

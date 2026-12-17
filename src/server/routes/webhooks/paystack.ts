@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { serviceClient } from '../../supabase.js';
 import { handler } from '../../auth.js';
 import { settleTopup, validSignature } from '../../services/paystack.js';
+import { settleCollection } from '../../services/collect.js';
 
 /**
  * Paystack's notice that money arrived. The signature says it came from
@@ -20,7 +21,9 @@ paystackWebhookRouter.post(
     let event: any;
     try { event = JSON.parse(raw.toString('utf8')); } catch { return res.status(400).json({ error: 'Bad body' }); }
     if (event?.event === 'charge.success' && typeof event.data?.reference === 'string') {
-      await settleTopup(serviceClient, event.data.reference);
+      // col- is a customer paying a business; anything else is a business topping up.
+      if (event.data.reference.startsWith('col-')) await settleCollection(event.data.reference);
+      else await settleTopup(serviceClient, event.data.reference);
     }
     res.json({ ok: true });
   })
