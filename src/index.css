@@ -1374,6 +1374,9 @@ select.field.board-move {
   select.field.board-move { height: 32px; font-size: 13px; max-width: 150px; }
   .segmented > button { height: 34px; flex: 1; justify-content: center; }
   .page-header-actions > .segmented { width: 100%; display: flex; }
+  /* Four labelled views do not fit a phone with their icons. */
+  .page-header-actions > .segmented-four > button { padding: 0 4px; min-width: 0; }
+  .page-header-actions > .segmented-four svg { display: none; }
 }
 
 

@@ -21,13 +21,21 @@ export type NotificationKind =
   | 'new_booking';
 
 /** A booking, however it was made, reads the same in the bell and on the phone. */
-export function notifyBooking(input: {
+export async function notifyBooking(input: {
   tenantId: string; bookingId: string; customer: string; service: string; startsAt: string;
 }): Promise<boolean> {
-  const when = new Date(input.startsAt).toLocaleString('en-GB', {
+  const format: Intl.DateTimeFormatOptions = {
     weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
     timeZone: 'Africa/Nairobi',
-  });
+  };
+  let when: string;
+  try {
+    // The business's own clock. A failed read or an unknown zone falls back.
+    const { data } = await serviceClient.from('tenants').select('timezone').eq('id', input.tenantId).maybeSingle();
+    when = new Date(input.startsAt).toLocaleString('en-GB', { ...format, timeZone: data?.timezone || format.timeZone });
+  } catch {
+    when = new Date(input.startsAt).toLocaleString('en-GB', format);
+  }
   return notify({
     tenantId: input.tenantId,
     kind: 'new_booking',

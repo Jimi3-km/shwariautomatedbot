@@ -165,7 +165,7 @@ export function Marketing() {
         title="Marketing"
         subtitle="Your own photos and videos, posted to Instagram and your Facebook Page on a calendar you approve."
         actions={
-          <div className="segmented" role="group" aria-label="View">
+          <div className="segmented segmented-four" role="group" aria-label="View">
             <button type="button" aria-pressed={tab === 'calendar'} onClick={() => setTab('calendar')}>
               <CalendarDays size={14} /> Calendar
             </button>
