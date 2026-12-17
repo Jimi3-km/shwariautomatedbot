@@ -297,9 +297,13 @@ export const checkTopup = (reference: string) =>
 
 export const acceptPricing = () => request<{ ok: true }>('/billing/accept', { method: 'POST' });
 export const getCollection = () =>
-  request<{ connected: boolean; live: boolean; last4: string | null; webhook_url: string }>('/collection');
-export const connectCollection = (secret_key: string) =>
-  request<{ ok: true }>('/collection', { method: 'PUT', body: { secret_key } });
+  request<{
+    available: boolean; currency: string; business_name: string;
+    connected: boolean; bank_name: string | null; last4: string | null;
+  }>('/collection');
+export const getPayoutBanks = () => request<{ banks: Array<{ code: string; name: string }> }>('/collection/banks');
+export const connectCollection = (body: { business_name: string; bank_code: string; account_number: string }) =>
+  request<{ ok: true }>('/collection', { method: 'PUT', body });
 export const disconnectCollection = () => request<{ ok: true }>('/collection', { method: 'DELETE' });
 
 // ---------------------------------------------------------------------------
@@ -358,7 +362,7 @@ export interface AppNotification {
   id: string;
   kind: 'new_order' | 'payment_claim' | 'payment_verified' | 'needs_human'
     | 'posts_to_approve' | 'post_published' | 'post_failed'
-    | 'invoice_paid' | 'invoice_overdue';
+    | 'invoice_paid' | 'invoice_overdue' | 'new_booking';
   title: string;
   body: string;
   link: string | null;
@@ -843,6 +847,25 @@ export const publishPostNow = (id: string) =>
   request<{ outcome: string; post: ScheduledPost; message: string }>(`/posts/${id}/publish-now`, { method: 'POST', body: {} });
 
 export const getPostingSettings = () => request<PostingStatus>('/posting-settings');
+
+export interface PostComment {
+  id: string;
+  platform: 'instagram' | 'facebook';
+  author_name: string | null;
+  body: string;
+  reply: string | null;
+  status: 'waiting' | 'sending' | 'replied' | 'ignored';
+  error: string | null;
+  created_at: string;
+}
+export const getComments = () =>
+  request<{ comments: PostComment[]; available: boolean; auto_reply: boolean }>('/comments');
+export const sendCommentReply = (id: string, message: string) =>
+  request<{ sent: boolean }>(`/comments/${id}/reply`, { method: 'POST', body: { message } });
+export const ignoreComment = (id: string) =>
+  request<{ ignored: boolean }>(`/comments/${id}/ignore`, { method: 'POST', body: {} });
+export const setCommentAutoReply = (auto_reply: boolean) =>
+  request<{ auto_reply: boolean }>('/comments/settings', { method: 'PUT', body: { auto_reply } });
 
 export const savePostingSettings = (body: Partial<PostingSettings>) =>
   request<{ settings: PostingSettings }>('/posting-settings', { method: 'PUT', body });

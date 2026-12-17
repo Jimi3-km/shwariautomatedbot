@@ -4,6 +4,7 @@ import { getAppointments, createAppointment, updateAppointment, request } from '
 import type { Appointment, AppointmentStatus } from '../types';
 import { useAsync, useMutation } from '../hooks';
 import { useSession } from '../app/SessionContext';
+import { emailOf, whatsappNumber } from '../shared/phone';
 import {
   Button, Card, ConfirmDialog, EmptyState, ErrorState, Field, FilterChip,
   InlineError, Input, LoadingState, Modal, PageHeader, Pill, Textarea, useToast,
@@ -33,7 +34,7 @@ const STATUS_LABEL: Record<AppointmentStatus, string> = {
 };
 
 export function Appointments() {
-  const { canWrite } = useSession();
+  const { canWrite, currency } = useSession();
   const toast = useToast();
   const [filter, setFilter] = useState<AppointmentStatus | ''>('');
   const [adding, setAdding] = useState(false);
@@ -202,8 +203,29 @@ export function Appointments() {
                 rows={3}
                 value={waText}
                 onChange={(e) => setWaText(e.target.value)}
-                placeholder={`Hi ${selected.customer_name || 'there'}, confirming your ${selected.service_name} booking…`}
+                placeholder={draftFor(selected)}
               />
+              {whatsappNumber(selected.customer_id, currency) && (
+                <Button
+                  variant="accent"
+                  onClick={() => window.open(
+                    `https://wa.me/${whatsappNumber(selected.customer_id, currency)}?text=${encodeURIComponent(waText.trim() || draftFor(selected))}`,
+                    '_blank', 'noopener',
+                  )}
+                >
+                  Open in WhatsApp
+                </Button>
+              )}
+              {emailOf(selected.customer_id) && (
+                <Button
+                  variant="subtle"
+                  onClick={() => {
+                    window.location.href = `mailto:${emailOf(selected.customer_id)}?subject=${encodeURIComponent(`Your ${selected.service_name} booking`)}&body=${encodeURIComponent(waText.trim() || draftFor(selected))}`;
+                  }}
+                >
+                  Send by email
+                </Button>
+              )}
               <Button
                 variant="solid"
                 loading={waSending}
@@ -224,7 +246,7 @@ export function Appointments() {
                   }
                 }}
               >
-                Send WhatsApp message
+                Send from your business number
               </Button>
             </div>
           </div>
@@ -293,6 +315,9 @@ function NewAppointment({ onClose, onSaved }: { onClose: () => void; onSaved: ()
     </Modal>
   );
 }
+
+const draftFor = (a: Appointment) =>
+  `Hi ${a.customer_name || 'there'}, confirming your ${a.service_name} booking for ${formatWhen(a.starts_at)}.`;
 
 // ---------------------------------------------------------------------------
 // Dates

@@ -16,6 +16,7 @@ import { desktopAlertsState, enableDesktopAlerts, showDesktopAlert } from '../li
 const KIND_LABEL: Record<string, { label: string; hint: string }> = {
   payment_claim: { label: 'A payment to check', hint: 'A customer says they have paid.' },
   new_order: { label: 'A new order', hint: 'An order has been placed.' },
+  new_booking: { label: 'A new booking', hint: 'Someone booked a time with you.' },
   needs_human: { label: 'A customer needs a person', hint: 'An agent handed a conversation over.' },
   payment_verified: { label: 'A payment verified', hint: 'Someone on your team confirmed a payment.' },
   posts_to_approve: { label: 'Posts to approve', hint: "The week's posts are ready for you." },

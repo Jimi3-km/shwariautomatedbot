@@ -4,6 +4,7 @@ import multer from 'multer';
 import { requireAuth, requireAdmin, handler } from '../auth.js';
 import { serviceClient } from '../supabase.js';
 import { noteResult } from '../services/resultBilling.js';
+import { notify, notifyBooking } from '../services/notify.js';
 import { accountOf, dueOn, payLink } from '../services/collect.js';
 import { complete, sanitizeCompletionText } from '../ai/llm.js';
 import { rateLimit } from '../channels/webchat/rateLimit.js';
@@ -236,6 +237,10 @@ publicBookingRouter.post(
     }
 
     await noteResult({ tenantId: tenant.id, kind: 'booking', recordId: appointment.id, source: 'website' });
+    await notifyBooking({
+      tenantId: tenant.id, bookingId: appointment.id, customer: String(customer_name).trim(),
+      service: appointment.service_name, startsAt: appointment.starts_at,
+    });
     const online = await accountOf(tenant.id).catch(() => null);
     const due = online ? await dueOn('booking', String(appointment.id)).catch(() => null) : null;
 
@@ -308,6 +313,14 @@ publicBookingRouter.post(
     }
 
     await noteResult({ tenantId: tenant.id, kind: 'order', recordId: order.id, source: 'website' });
+    await notify({
+      tenantId: tenant.id,
+      kind: 'new_order',
+      title: `New order ${order.order_ref}`,
+      body: `${String(customer_name).trim()} ordered ${qty} x ${product.name} on your website. Unpaid.`,
+      link: '/orders',
+      refId: order.id,
+    });
     const payUrl = total && await accountOf(tenant.id).catch(() => null) ? payLink('order', order.id) : null;
 
     let invoiceSent = false;
@@ -387,14 +400,15 @@ publicBookingRouter.get(
     });
     if (payErr) console.error('[confirm-payment] payments insert failed:', payErr.message);
 
-    try {
-      await serviceClient.from('notifications').insert({
-        tenant_id: order.tenant_id,
-        kind: 'payment',
-        title: `Payment confirmation for ${order.order_ref}`,
-        body: `Customer clicked Confirm Payment on invoice (${order.currency || 'KES'} ${order.total ?? 0}).`,
-      });
-    } catch { /* notifications table optional */ }
+    // 'payment' was never an allowed kind, so this used to be refused unseen.
+    await notify({
+      tenantId: order.tenant_id,
+      kind: 'payment_claim',
+      title: `Payment confirmation for ${order.order_ref}`,
+      body: `Customer clicked Confirm Payment on invoice (${order.currency || 'KES'} ${order.total ?? 0}).`,
+      link: '/payments',
+      refId: order.id,
+    });
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(`<!doctype html><html><body style="font-family:Inter,Arial,sans-serif;background:#090a0f;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center">

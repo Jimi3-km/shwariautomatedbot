@@ -1,7 +1,7 @@
 import { createInvoice, findInvoiceForClaim, invoiceSettingsOf, loadBusiness as loadInvoiceBusiness, sendInvoice } from '../../services/invoices.js';
 import { noteResult } from '../../services/resultBilling.js';
 import { accountOf, payLink } from '../../services/collect.js';
-import { notify } from '../../services/notify.js';
+import { notify, notifyBooking } from '../../services/notify.js';
 import { findInCatalogue } from './bulk.js';
 import { serviceClient } from '../../supabase.js';
 import {
@@ -299,6 +299,10 @@ export const bookAppointment: Tool = {
     // The owner's own diary entries are not results Shwari won.
     if (!['shwari', 'manager', 'marketing'].includes(String(ctx.agentRole))) {
       await noteResult({ tenantId: ctx.tenantId, kind: 'booking', recordId: data.id, source: 'agent' });
+      await notifyBooking({
+        tenantId: ctx.tenantId, bookingId: data.id, customer: finalCustomerName ?? '',
+        service: data.service_name, startsAt: data.starts_at,
+      });
     }
 
     // A business that bills on booking gets the invoice raised and sent now.

@@ -61,7 +61,7 @@ activityRouter.get(
     };
 
     const today = new Date().toISOString().slice(0, 10);
-    const [orders, leads, appointments, support, inbox, payments, marketing, invoices] = await Promise.all([
+    const [orders, leads, appointments, support, inbox, payments, posts, invoices, comments] = await Promise.all([
       sinceCount('orders'),
       sinceCount('leads'),
       sinceCount('appointments'),
@@ -75,6 +75,9 @@ activityRouter.get(
       // Invoices past their due date and still unpaid: stays until dealt with.
       count(() => ctx.db.from('invoices').select('id', { count: 'exact', head: true })
         .eq('tenant_id', ctx.tenantId).eq('status', 'sent').lt('due_date', today)),
+      // Comments nobody has answered yet.
+      count(() => ctx.db.from('post_comments').select('id', { count: 'exact', head: true })
+        .eq('tenant_id', ctx.tenantId).eq('status', 'waiting')),
     ]);
 
     // For the people who run the platform: businesses waiting and open faults.
@@ -88,6 +91,6 @@ activityRouter.get(
       platform = pending + alerts;
     }
 
-    res.json({ orders, leads, appointments, support, inbox, payments, marketing, invoices, platform });
+    res.json({ orders, leads, appointments, support, inbox, payments, marketing: posts + comments, invoices, platform });
   })
 );

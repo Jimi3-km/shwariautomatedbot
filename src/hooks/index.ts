@@ -141,7 +141,12 @@ export function useVisiblePolling(callback: () => void, intervalMs: number, enab
     const stop = () => {
       if (timer) { clearInterval(timer); timer = null; }
     };
-    const onVisibility = () => (document.hidden ? stop() : start());
+    // Coming back to the page asks at once, rather than after a full interval.
+    const onVisibility = () => {
+      if (document.hidden) return stop();
+      saved.current();
+      start();
+    };
 
     if (!document.hidden) start();
     document.addEventListener('visibilitychange', onVisibility);

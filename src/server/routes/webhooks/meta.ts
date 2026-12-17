@@ -3,6 +3,8 @@ import type { Request, Response } from 'express';
 import { verifyMetaSignature, verifyChallenge } from '../../channels/meta/signature.js';
 import { parseMetaWebhook, parseWhatsAppReceipts } from '../../channels/meta/parsers.js';
 import { recordAlertReceipts } from '../../services/alerts.js';
+import { parseMetaComments } from '../../channels/meta/comments.js';
+import { handleComment } from '../../services/comments.js';
 import { resolveChannel, normalize } from '../../services/inbound.js';
 import { processInbound } from '../../services/pipeline.js';
 import { runInBackground } from '../../services/background.js';
@@ -92,9 +94,14 @@ async function handleEvents(body: unknown): Promise<void> {
     if (channel) await recordAlertReceipts(channel.tenantId, sent.receipts);
   }
 
+  for (const comment of parseMetaComments(body)) {
+    const channel = await resolveChannel(comment.platform, comment.accountId);
+    if (channel?.status === 'active') await handleComment(channel.tenantId, comment);
+  }
+
   if (!events.length) {
-    // Status receipts, read notifications and changes on a Page's feed land
-    // here. Normal, not an error.
+    // Status receipts, read notifications and reactions land here. Normal,
+    // not an error.
     return;
   }
 

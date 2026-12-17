@@ -16,7 +16,27 @@ export type NotificationKind =
   // Marketing (migration 0024 widens the check constraint to allow these).
   | 'posts_to_approve' | 'post_published' | 'post_failed'
   // Invoices (migration 0031).
-  | 'invoice_paid' | 'invoice_overdue';
+  | 'invoice_paid' | 'invoice_overdue'
+  // Bookings (migration 0042).
+  | 'new_booking';
+
+/** A booking, however it was made, reads the same in the bell and on the phone. */
+export function notifyBooking(input: {
+  tenantId: string; bookingId: string; customer: string; service: string; startsAt: string;
+}): Promise<boolean> {
+  const when = new Date(input.startsAt).toLocaleString('en-GB', {
+    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    timeZone: 'Africa/Nairobi',
+  });
+  return notify({
+    tenantId: input.tenantId,
+    kind: 'new_booking',
+    title: `New booking: ${input.service}`,
+    body: `${input.customer || 'A customer'} booked ${input.service} for ${when}.`,
+    link: '/appointments',
+    refId: input.bookingId,
+  });
+}
 
 export interface NotifyInput {
   tenantId: string;

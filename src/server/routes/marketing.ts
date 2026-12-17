@@ -12,6 +12,7 @@ import {
   planWeek, approvePosts, updatePost, schedulePost, publishNow,
   type ContentItem, type PostPatch, type Platform,
 } from '../services/marketing.js';
+import { sendReply } from '../services/comments.js';
 
 export const marketingRouter = Router();
 
@@ -66,6 +67,47 @@ function looksLike(buffer: Buffer, mime: string): boolean {
   if (mime === 'video/mp4') return buffer.length > 12 && buffer.subarray(4, 8).toString('latin1') === 'ftyp';
   return false;
 }
+
+// --- comments on posts -------------------------------------------------------
+
+function registerCommentRoutes() {
+  marketingRouter.get('/comments', requireAuth, route(async (req, res) => {
+    const ctx = req.ctx!;
+    const [{ data, error }, { data: tenant }] = await Promise.all([
+      ctx.db.from('post_comments')
+        .select('id, platform, author_name, body, reply, status, error, created_at, replied_at')
+        .eq('tenant_id', ctx.tenantId).order('created_at', { ascending: false }).limit(100),
+      serviceClient.from('tenants').select('comment_auto_reply').eq('id', ctx.tenantId).maybeSingle(),
+    ]);
+    // Before migration 0043 there is nothing to list, which is not a fault.
+    res.json({ comments: error ? [] : data ?? [], available: !error, auto_reply: tenant?.comment_auto_reply === true });
+  }));
+
+  marketingRouter.put('/comments/settings', requireAuth, requireAdmin, route(async (req, res) => {
+    const auto = req.body?.auto_reply === true;
+    const { error } = await serviceClient.from('tenants')
+      .update({ comment_auto_reply: auto }).eq('id', req.ctx!.tenantId);
+    if (error) throw new MarketingError('Comment replies are not set up yet (a database update is pending).', 503);
+    res.json({ auto_reply: auto });
+  }));
+
+  // What goes out is public, so only an owner or admin sends it.
+  marketingRouter.post('/comments/:id/reply', requireAuth, requireAdmin, route(async (req, res) => {
+    const message = text(req.body?.message, 500);
+    if (!message) throw new MarketingError('Write a reply first.', 400);
+    if (!isUuid(req.params.id)) throw new MarketingError('That comment was not found.', 404);
+    await sendReply(req.ctx!.tenantId, req.params.id, message);
+    res.json({ sent: true });
+  }));
+
+  marketingRouter.post('/comments/:id/ignore', requireAuth, requireAdmin, route(async (req, res) => {
+    if (!isUuid(req.params.id)) throw new MarketingError('That comment was not found.', 404);
+    await serviceClient.from('post_comments').update({ status: 'ignored' })
+      .eq('tenant_id', req.ctx!.tenantId).eq('id', req.params.id).eq('status', 'waiting');
+    res.json({ ignored: true });
+  }));
+}
+registerCommentRoutes();
 
 /** Run a handler, answering a MarketingError with its own status and words. */
 function route(fn: (req: Request, res: Response) => Promise<unknown>) {

@@ -27,11 +27,15 @@ export const INSTAGRAM_PUBLISH_SCOPE = 'instagram_business_content_publish';
  * An account connected before the publish scope was added has to be
  * reconnected once to grant it: a token never gains a scope after the fact.
  */
+// Asking for a permission Meta has not approved breaks sign-in for real
+// businesses, so comments are asked for only once INSTAGRAM_COMMENTS=true.
+const COMMENTS_ON = process.env.INSTAGRAM_COMMENTS === 'true';
 const SCOPES = [
   'instagram_business_basic',
   'instagram_business_manage_messages',
   INSTAGRAM_PUBLISH_SCOPE,
-] as const;
+  ...(COMMENTS_ON ? ['instagram_business_manage_comments'] : []),
+];
 
 export interface InstagramProfile {
   /** App-scoped id. Stable identity for sign-in. */
@@ -478,7 +482,7 @@ export async function sendInstagramMessage(
  */
 export async function subscribeToMessages(accessToken: string): Promise<void> {
   const params = new URLSearchParams({
-    subscribed_fields: 'messages',
+    subscribed_fields: COMMENTS_ON ? 'messages,comments' : 'messages',
     access_token: accessToken,
   });
   const res = await fetch(`${INSTAGRAM_GRAPH_URL}/me/subscribed_apps?${params}`, {

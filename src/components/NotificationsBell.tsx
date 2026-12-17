@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, CreditCard, LifeBuoy, MessageSquare, ShoppingCart, BadgeCheck, Megaphone, X, FileText } from 'lucide-react';
+import { Bell, CreditCard, LifeBuoy, MessageSquare, ShoppingCart, BadgeCheck, Megaphone, X, FileText, CalendarDays } from 'lucide-react';
 import { getNotifications, markNotificationsRead, type AppNotification } from '../lib/api';
 import { useVisiblePolling } from '../hooks';
 import { useSession } from '../app/SessionContext';
@@ -15,6 +15,7 @@ import { showDesktopAlert } from '../lib/desktopAlerts';
  */
 const ICONS: Record<AppNotification['kind'], React.ComponentType<{ size?: number; style?: React.CSSProperties }>> = {
   new_order: ShoppingCart,
+  new_booking: CalendarDays,
   payment_claim: CreditCard,
   payment_verified: BadgeCheck,
   needs_human: LifeBuoy,
@@ -27,6 +28,7 @@ const ICONS: Record<AppNotification['kind'], React.ComponentType<{ size?: number
 
 const TONE: Record<AppNotification['kind'], string> = {
   new_order: 'var(--info)',
+  new_booking: 'var(--info)',
   payment_claim: 'var(--warning)',
   payment_verified: 'var(--success)',
   needs_human: 'var(--danger)',

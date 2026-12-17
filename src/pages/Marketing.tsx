@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, ExternalLink,
-  Images, Megaphone, Pause, Pencil, Play, Plus, Send, Sparkles, Trash2, Upload, X,
+  Images, Megaphone, MessageSquare, Pause, Pencil, Play, Plus, Send, Sparkles, Trash2, Upload, X,
 } from 'lucide-react';
 import {
   getContent, uploadContent, updateContent, deleteContent,
@@ -19,6 +19,7 @@ import {
   LoadingState, Modal, PageHeader, Pill, Select, Textarea, useToast,
 } from '../components/ui';
 import type { PillTone } from '../components/ui';
+import { CommentsTab } from '../components/CommentsTab';
 
 /**
  * Marketing: what the business posts, and when.
@@ -32,7 +33,7 @@ import type { PillTone } from '../components/ui';
  * it is opened on: the server reads and writes wall-clock times in that zone.
  */
 
-type Tab = 'calendar' | 'library' | 'schedule';
+type Tab = 'calendar' | 'library' | 'schedule' | 'comments';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -174,6 +175,9 @@ export function Marketing() {
             <button type="button" aria-pressed={tab === 'schedule'} onClick={() => setTab('schedule')}>
               <Clock size={14} /> Schedule
             </button>
+            <button type="button" aria-pressed={tab === 'comments'} onClick={() => setTab('comments')}>
+              <MessageSquare size={14} /> Comments
+            </button>
           </div>
         }
       />
@@ -244,6 +248,7 @@ export function Marketing() {
         <CalendarTab tz={tz} mode={status.data?.settings.approval_mode ?? 'week'} isAdmin={isAdmin} />
       )}
       {tab === 'library' && <LibraryTab canWrite={canWrite} isAdmin={isAdmin} connected={connected} />}
+      {tab === 'comments' && <CommentsTab isAdmin={isAdmin} />}
       {tab === 'schedule' && (
         status.loading && !status.data ? <div className="p-5"><LoadingState rows={3} /></div>
           : status.error ? <ErrorState message={status.error} onRetry={status.reload} />

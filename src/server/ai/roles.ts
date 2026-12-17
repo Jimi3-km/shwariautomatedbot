@@ -316,7 +316,7 @@ export const AGENT_BLUEPRINTS: Record<AgentRole, AgentBlueprint> = {
       'Checks every caption against your catalogue and flags anything it is not sure about',
       'Publishes approved posts at their scheduled time, and nothing you have not approved',
       'Reports what went out, what failed and why',
-      'Later: replies to comments and passes buyers to the right department',
+      'Drafts a reply to each comment on your posts, for you to send (or sends it, if you turn that on)',
     ],
     tools: [
       // The library and the calendar

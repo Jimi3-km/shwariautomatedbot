@@ -30,7 +30,7 @@ import { publicApiUrl } from '../config/publicUrl.js';
 export const ALERT_KINDS = [
   'payment_claim', 'new_order', 'needs_human', 'payment_verified',
   'posts_to_approve', 'post_failed', 'post_published',
-  'invoice_paid', 'invoice_overdue',
+  'invoice_paid', 'invoice_overdue', 'new_booking',
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
@@ -118,6 +118,14 @@ const REASONS: Record<AlertKind, Reason> = {
       name: 'shwari_alert_published',
       body: 'A scheduled post was published: {{1}}. Open your dashboard to see it.',
       example: 'Monday 9:00 post went out on Instagram',
+    },
+  },
+  new_booking: {
+    emoji: '📅', action: 'See the booking', link: '/appointments',
+    template: {
+      name: 'shwari_alert_booking',
+      body: 'A new booking came in at your business: {{1}}. Open your dashboard to see it.',
+      example: 'Jane booked a haircut for Tue 3 Feb, 10:00',
     },
   },
 };

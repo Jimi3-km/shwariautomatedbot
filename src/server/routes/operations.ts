@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { requireAuth, requireWrite, handler } from '../auth.js';
+import { lastInboundAt, windowIsOpen } from '../channels/outbound.js';
+import { whatsappNumber } from '../../shared/phone.js';
 import { RefError, leadIdOrNull, conversationIdOrNull, customerIdOrNull, textOrNull } from './refs.js';
 
 export const operationsRouter = Router();
@@ -152,8 +154,10 @@ operationsRouter.post(
 
     if (!appt) return res.status(404).json({ error: 'Booking not found.' });
 
-    const rawPhone = String(appt.customer_id || '').split('·')[0].replace(/[^\d+]/g, '');
-    if (!rawPhone || rawPhone.length < 7) {
+    const { data: business } = await ctx.db
+      .from('tenants').select('currency').eq('id', ctx.tenantId).maybeSingle();
+    const phone = whatsappNumber(appt.customer_id, business?.currency);
+    if (!phone) {
       return res.status(400).json({ error: 'No valid phone number found on this booking.' });
     }
 
@@ -172,7 +176,21 @@ operationsRouter.post(
     const token = await loadToken(ctx.tenantId, 'whatsapp');
     if (!token) return res.status(400).json({ error: 'WhatsApp token is missing. Please reconnect WhatsApp.' });
 
-    await sendWhatsAppMessage(token.accessToken, wa.channel_account_id, rawPhone.replace(/^\+/, ''), text);
+    // Someone who booked on the website has never written to this number, and
+    // WhatsApp only carries free text for 24 hours after they do. Say so here:
+    // Meta accepts the call and drops the message later, which reads as sent.
+    if (!windowIsOpen(await lastInboundAt(ctx.tenantId, 'whatsapp', phone))) {
+      return res.status(409).json({
+        error: 'This customer has not messaged your business number in the last 24 hours, so WhatsApp will not deliver it from here. Use "Open in WhatsApp" to send it from your phone.',
+      });
+    }
+
+    try {
+      await sendWhatsAppMessage(token.accessToken, wa.channel_account_id, phone, text);
+    } catch (e) {
+      const why = e instanceof Error ? e.message : 'unknown error';
+      return res.status(502).json({ error: `WhatsApp refused the message: ${why}` });
+    }
     res.json({ sent: true });
   })
 );
