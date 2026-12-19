@@ -38,6 +38,7 @@ import { collectionRouter, publicPayRouter } from './routes/collection.js';
 import { paystackWebhookRouter } from './routes/webhooks/paystack.js';
 import { dataDeletionRouter, metaRemovalRouter } from './routes/dataDeletion.js';
 import { recordActivity } from './security/activity.js';
+import { getRates } from './services/rates.js';
 
 export function createApp() {
   const app = express();
@@ -107,6 +108,14 @@ export function createApp() {
   app.get('/api/geo', (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store');
     res.json({ country: req.get('x-vercel-ip-country') ?? null });
+  });
+
+  // Daily exchange rates, so a booking page can show prices in another currency.
+  app.get('/api/rates', async (_req, res) => {
+    const rates = await getRates();
+    res.setHeader('Cache-Control', rates ? 'public, max-age=3600, s-maxage=43200' : 'no-store');
+    if (!rates) return res.status(503).json({ error: 'Rates are not available.' });
+    res.json({ rates });
   });
 
   // Search-engine view of each public booking page, and its sitemap.

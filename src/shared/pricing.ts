@@ -32,6 +32,15 @@ export const MONTHLY_CAP: Record<Money, number> = { KES: 15_000, USD: 200, GBP: 
 export const FREE_UNDER: Record<Money, number> = { KES: 300, USD: 5, GBP: 4 };
 export const ADS_ADDON: Record<Money, number> = { KES: 10_000, USD: 199, GBP: 149 };
 
+/**
+ * Shwari's own packages sold abroad at a set dollar price, not a conversion of
+ * the shilling one. Matched on our booking page only, by the start of the name.
+ */
+const DOLLAR_PACKAGES = [{ slug: 'shwari', name: /^ads that get answered/i, usd: 199 }];
+
+export const dollarPrice = (slug: string, serviceName: string): number | null =>
+  DOLLAR_PACKAGES.find((p) => p.slug === slug && p.name.test(serviceName.trim()))?.usd ?? null;
+
 export const price = (currency: Money, n: number) => `${currency} ${n.toLocaleString('en-US')}`;
 
 export const currencyForCountry = (country: string | null | undefined): Money =>
