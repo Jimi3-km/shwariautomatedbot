@@ -156,22 +156,48 @@ export async function promptPayment(kind: CollectKind, recordId: string, phone: 
   return { reference };
 }
 
+/**
+ * The query answers that mean the money is not coming. Anything else, such as
+ * 4999 ("still under processing"), means ask again later.
+ */
+const FINAL_FAILURES = new Set([
+  '1',    // not enough money
+  '1001', // the phone was busy with another M-Pesa session
+  '1019', // the request expired
+  '1025', // the prompt could not be sent
+  '1032', // the customer cancelled
+  '1037', // the phone could not be reached
+  '2001', // wrong PIN
+  '9999', // the prompt could not be sent
+]);
+
+export function outcomeOf(resultCode: unknown): 'paid' | 'failed' | 'pending' {
+  if (resultCode === undefined || resultCode === null) return 'pending';
+  const code = String(resultCode);
+  if (code === '0') return 'paid';
+  return FINAL_FAILURES.has(code) ? 'failed' : 'pending';
+}
+
 /** Ask Safaricom what became of a prompt, and record it if it was paid. */
 export async function settleStk(reference: string, receipt?: string): Promise<'paid' | 'pending' | 'failed' | 'review' | 'unknown'> {
   const { data: c } = await serviceClient.from('collections').select('*')
     .eq('reference', reference).eq('provider', 'daraja').maybeSingle();
   if (!c) return 'unknown';
-  if (c.status !== 'pending') return c.status;
+  // A receipt means Safaricom says it was paid, so ask again even if we gave up.
+  if (c.status !== 'pending' && !(c.status === 'failed' && receipt)) return c.status;
   const account = await darajaOf(c.tenant_id);
   if (!account || !c.checkout_request_id) return 'pending';
 
   // While the customer is still deciding, the query answers with an error.
   const result = await call(account, '/mpesa/stkpushquery/v1/query', { CheckoutRequestID: c.checkout_request_id })
-    .catch(() => null);
-  if (!result || result.ResultCode === undefined) return 'pending';
-  if (String(result.ResultCode) !== '0') {
-    await serviceClient.from('collections').update({ status: 'failed' }).eq('reference', reference);
-    return 'failed';
+    .catch((e) => { console.warn('[daraja] query:', e instanceof Error ? e.message : e); return null; });
+  const outcome = outcomeOf(result?.ResultCode);
+  if (outcome !== 'paid') {
+    if (result?.ResultCode !== undefined) console.warn('[daraja] result', result.ResultCode, result.ResultDesc);
+    if (outcome === 'failed') {
+      await serviceClient.from('collections').update({ status: 'failed' }).eq('reference', reference);
+    }
+    return outcome;
   }
   const code = receipt && /^[A-Z0-9]{10}$/.test(receipt) ? receipt : c.checkout_request_id;
   await recordPaid(c, { code, method: 'mpesa' });

@@ -7,7 +7,7 @@ import assert from 'node:assert';
 
 process.env.SUPABASE_URL ||= 'http://127.0.0.1:1';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
-const { mayPrompt, msisdn } = await import('../daraja.ts');
+const { mayPrompt, msisdn, outcomeOf } = await import('../daraja.ts');
 
 let pass = 0;
 let fail = 0;
@@ -31,6 +31,13 @@ t('a regular who pays is not blocked until ten', () => {
 t('local and international numbers are the same phone', () => {
   for (const n of ['0712 345 678', '+254712345678', '254712345678', '712345678']) assert.equal(msisdn(n), '254712345678');
   assert.equal(msisdn('12345'), null);
+});
+
+t('still processing is not a failure', () => {
+  assert.equal(outcomeOf('4999'), 'pending');
+  assert.equal(outcomeOf(undefined), 'pending');
+  assert.equal(outcomeOf('0'), 'paid');
+  assert.equal(outcomeOf(1032), 'failed');
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

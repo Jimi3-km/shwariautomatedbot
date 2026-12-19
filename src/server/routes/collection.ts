@@ -95,14 +95,25 @@ const form = (action: string, problem = '') => page(
   `${problem ? `<strong>${problem}</strong><br><br>` : ''}Enter your M-Pesa number. You will get a prompt on your phone.` +
   `<form method="post" action="${action}" style="margin-top:16px"><input name="phone" inputmode="tel" required placeholder="0712 345 678" style="font-size:16px;padding:10px;width:100%;box-sizing:border-box"><button style="font-size:16px;padding:12px;margin-top:12px;width:100%">Pay with M-Pesa</button></form>`);
 
+/** A way back to the booking page of the business being paid. */
+async function backLink(reference: string): Promise<string> {
+  const { data: c } = await serviceClient.from('collections').select('tenant_id').eq('reference', reference).maybeSingle();
+  if (!c) return '';
+  const { data: t } = await serviceClient.from('tenants').select('booking_slug').eq('id', c.tenant_id).maybeSingle();
+  return t?.booking_slug ? `<br><br><a href="/b/${encodeURIComponent(t.booking_slug)}">Back to the site</a>` : '';
+}
+
 publicPayRouter.get('/public/pay/status/:reference', handler(async (req, res) => {
-  const status = await settleStk(String(req.params.reference).slice(0, 80)).catch(() => 'pending');
-  if (status === 'pending') res.setHeader('Refresh', '5');
+  const reference = String(req.params.reference).slice(0, 80);
+  const status = await settleStk(reference).catch(() => 'pending');
+  // Safaricom limits how often it may be asked.
+  if (status === 'pending') res.setHeader('Refresh', '10');
+  const back = status === 'unknown' ? '' : await backLink(reference).catch(() => '');
   res.type('html').send(page(
     status === 'paid' ? 'Payment received. Thank you.'
       : status === 'failed' ? 'The payment did not go through. Go back and try again.'
       : status === 'unknown' ? 'We could not find that payment.'
-      : 'Check your phone and enter your M-Pesa PIN. This page updates by itself.'));
+      : 'Check your phone and enter your M-Pesa PIN. This page updates by itself.') + back);
 }));
 
 publicPayRouter.post('/public/pay/:kind/:id', express.urlencoded({ extended: false, limit: '2kb' }), handler(async (req, res) => {
