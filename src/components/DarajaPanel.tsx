@@ -21,7 +21,8 @@ export function DarajaPanel() {
   if (!state.data) return null;
   const { connected, environment, kind, number } = state.data;
   const set = (name: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setForm({ ...form, [name]: e.target.value });
+    // The two numbers take digits only, so a pasted space or an autofilled email cannot get in.
+    setForm({ ...form, [name]: name === 'shortcode' || name === 'till_number' ? e.target.value.replace(/\D/g, '') : e.target.value.trim() });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +36,8 @@ export function DarajaPanel() {
 
   const input = (name: keyof typeof EMPTY, label: string, hint?: string, secret = false) => (
     <Field label={label} htmlFor={`daraja-${name}`} hint={hint}>
-      <Input id={`daraja-${name}`} type={secret ? 'password' : 'text'} autoComplete="off" required value={form[name]} onChange={set(name)} />
+      <Input id={`daraja-${name}`} type={secret ? 'password' : 'text'} name={`daraja-${name}`}
+        inputMode={secret ? undefined : 'numeric'} autoComplete={secret ? 'new-password' : 'off'} required value={form[name]} onChange={set(name)} />
     </Field>
   );
 
