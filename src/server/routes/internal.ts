@@ -12,6 +12,7 @@ import { retryInterruptedEvents } from '../services/pipeline.js';
 import { refreshInstagramTokens, pruneWebhookEvents } from '../services/maintenance.js';
 import { chargeDueResults } from '../services/resultBilling.js';
 import { sweepCollections } from '../services/collect.js';
+import { sweepStk } from '../services/daraja.js';
 import { publishDuePosts, planDueWeeks } from '../services/marketing.js';
 
 export const internalRouter = Router();
@@ -250,7 +251,7 @@ internalRouter.get(
       console.error('[internal] weekly post planning failed:', e instanceof Error ? e.message : e);
       return null;
     });
-    const collected = await sweepCollections().catch(() => 0);
+    const collected = await sweepCollections().catch(() => 0) + await sweepStk().catch(() => 0);
     const charged = await chargeDueResults().catch((e) => {
       console.error('[internal] result billing failed:', e instanceof Error ? e.message : e);
       return 0;

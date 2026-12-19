@@ -18,6 +18,7 @@ import {
   openTicket, listTickets, updateTicket, escalateToHuman,
   scheduleFollowUp, listFollowUps, cancelFollowUp,
 } from './operations.js';
+import { requestMpesaPayment } from './mpesa.js';
 import {
   listProducts, saveProduct, removeProduct, findCustomers, updateCustomer,
   saveCustomerDetails, businessMetrics, attentionNeeded,
@@ -66,6 +67,7 @@ const ALL: Tool[] = [
   saveProducts, saveServices, removeProducts, removeServices,
   listContentLibrary, proposeWeekPosts, listScheduledPosts, approvePostsTool,
   updateScheduledPost, setPostingSchedule, pausePosting,
+  requestMpesaPayment,
 ];
 
 export const TOOLS: Map<string, Tool> = new Map(ALL.map((t) => [t.name, t]));

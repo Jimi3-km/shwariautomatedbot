@@ -131,6 +131,7 @@ export async function settleCollection(reference: string, tenantId?: string): Pr
   const { data: c } = await query.maybeSingle();
   if (!c) return 'unknown';
   if (c.status !== 'pending') return c.status;
+  if (!reference.startsWith('col-')) return 'pending'; // M-Pesa prompts are settled by Daraja
   const tx = await paystack(`/transaction/verify/${encodeURIComponent(reference)}`);
   if (tx?.status !== 'success') return 'pending';
   if (tx.amount !== Math.round(Number(c.amount) * 100) || tx.currency !== String(c.currency).trim()) {
@@ -142,7 +143,13 @@ export async function settleCollection(reference: string, tenantId?: string): Pr
     });
     return 'review';
   }
+  await recordPaid(c, { code: reference, method: 'paystack' });
+  return 'paid';
+}
 
+/** Write down a payment the provider has confirmed, once. */
+export async function recordPaid(c: any, how: { code: string; method: string }): Promise<void> {
+  const reference: string = c.reference;
   const order = c.kind === 'order'
     ? (await serviceClient.from('orders').select('id, lead_id').eq('id', c.record_id).maybeSingle()).data
     : null;
@@ -151,17 +158,17 @@ export async function settleCollection(reference: string, tenantId?: string): Pr
     order_id: order?.id ?? null,
     lead_id: order?.lead_id ?? null,
     invoice_id: c.kind === 'invoice' ? c.record_id : null,
-    transaction_code: reference,
+    transaction_code: how.code,
     provider_reference: reference,
     amount: c.amount,
     currency: c.currency,
-    payment_method: 'paystack',
+    payment_method: how.method,
     verification_status: 'verified',
   }).select('id').single();
   // 23505: the webhook and the return arrived together; the other one has it.
   if (error && error.code !== '23505') throw new Error(error.message);
   await serviceClient.from('collections').update({ status: 'paid', paid_at: new Date().toISOString() }).eq('reference', reference);
-  if (!payment) return 'paid';
+  if (!payment) return;
 
   if (order) {
     await serviceClient.from('orders')
@@ -170,14 +177,13 @@ export async function settleCollection(reference: string, tenantId?: string): Pr
   }
   if (c.kind === 'invoice') await settleInvoiceForPayment(c.tenant_id, payment.id).catch(() => null);
   await notifyPaymentVerified({ tenantId: c.tenant_id, paymentId: String(payment.id) }).catch(() => null);
-  return 'paid';
 }
 
 /** Ask again about recent checkouts, in case a notice never arrived. */
 export async function sweepCollections(): Promise<number> {
   const since = new Date(Date.now() - 48 * 3_600_000).toISOString();
   const { data } = await serviceClient.from('collections').select('reference')
-    .eq('status', 'pending').gte('created_at', since).order('created_at', { ascending: false }).limit(20);
+    .eq('status', 'pending').like('reference', 'col-%').gte('created_at', since).order('created_at', { ascending: false }).limit(20);
   let paid = 0;
   for (const c of data ?? []) {
     if ((await settleCollection(c.reference).catch(() => 'pending')) === 'paid') paid++;

@@ -4,6 +4,7 @@ import {
   complete, LlmNotConfiguredError, allowedModel, type ChatMessage, type ToolDefinition, type ModelProfile,
 } from './llm.js';
 import { TOOLS, toolsFor, runTool, definitionOf, type AgentContext } from './tools/index.js';
+import { canPrompt } from './tools/mpesa.js';
 import { AGENT_BLUEPRINTS, ALL_ROLES, servesCustomers, type AgentRole } from './roles.js';
 import { buildSystemPrompt, untrustedText } from './prompts.js';
 import { describeNow, safeTimezone } from './time.js';
@@ -648,6 +649,12 @@ export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnResu
     // A customer is passed between departments at most once per message.
     turn: { done: new Map(), handoffUsed: Boolean(input.handover) },
   };
+
+  // Whoever may take an order may also ask for its M-Pesa payment, once the
+  // business has connected M-Pesa.
+  if (ctx.allowedTools.includes('record_order') && await canPrompt(input.tenantId)) {
+    ctx.allowedTools = [...ctx.allowedTools, 'request_mpesa_payment'];
+  }
 
   const available = toolsFor(ctx.allowedTools);
   const definitions: ToolDefinition[] = available.map(definitionOf);

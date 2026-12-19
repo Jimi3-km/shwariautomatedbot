@@ -1,10 +1,11 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { serviceClient } from '../supabase.js';
 import { requireAuth, requireAdmin, requireOwner, handler } from '../auth.js';
 import { paystackConfigured } from '../services/paystack.js';
 import {
-  accountOf, connectAccount, openCheckout, payoutBanks, settleCollection, COLLECT_CURRENCIES,
+  accountOf, connectAccount, dueOn, openCheckout, payoutBanks, settleCollection, COLLECT_CURRENCIES,
 } from '../services/collect.js';
+import { connectDaraja, darajaOf, promptPayment, settleStk } from '../services/daraja.js';
 
 /** Signed-in side: where a business wants its online payments to go. */
 export const collectionRouter = Router();
@@ -51,11 +52,76 @@ collectionRouter.delete('/collection', requireAuth, requireOwner, handler(async 
   res.json({ ok: true });
 }));
 
+// The business's own M-Pesa (Daraja) app. Secrets go in and never come back out.
+collectionRouter.get('/collection/daraja', requireAuth, handler(async (req, res) => {
+  const account = await darajaOf(req.ctx!.tenantId);
+  res.json({
+    connected: Boolean(account),
+    environment: account?.environment ?? null,
+    kind: account?.kind ?? null,
+    number: account ? account.till_number ?? account.shortcode : null,
+  });
+}));
+
+collectionRouter.put('/collection/daraja', requireAuth, requireOwner, handler(async (req, res) => {
+  const ctx = req.ctx!;
+  const field = (name: string) => String(req.body?.[name] || '').trim().slice(0, 300);
+  try {
+    await connectDaraja({
+      tenantId: ctx.tenantId, userId: ctx.userId,
+      environment: field('environment'), kind: field('kind'),
+      shortcode: field('shortcode'), tillNumber: field('till_number'),
+      key: field('consumer_key'), secret: field('consumer_secret'), passkey: field('passkey'),
+    });
+  } catch (e) {
+    return res.status(400).json({ error: e instanceof Error ? e.message : 'Could not connect.' });
+  }
+  res.json({ ok: true });
+}));
+
+collectionRouter.delete('/collection/daraja', requireAuth, requireOwner, handler(async (req, res) => {
+  const { error } = await serviceClient.from('daraja_accounts').delete().eq('tenant_id', req.ctx!.tenantId);
+  if (error) return res.status(500).json({ error: 'Could not disconnect M-Pesa.' });
+  res.json({ ok: true });
+}));
+
 /** Open to anyone: a customer paying, and Paystack saying they did. */
 export const publicPayRouter = Router();
 
 const page = (text: string) =>
   `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Payment</title><body style="font-family:sans-serif;max-width:420px;margin:15vh auto;padding:0 20px;text-align:center"><p>${text}</p>`;
+
+const form = (action: string, problem = '') => page(
+  `${problem ? `<strong>${problem}</strong><br><br>` : ''}Enter your M-Pesa number. You will get a prompt on your phone.` +
+  `<form method="post" action="${action}" style="margin-top:16px"><input name="phone" inputmode="tel" required placeholder="0712 345 678" style="font-size:16px;padding:10px;width:100%;box-sizing:border-box"><button style="font-size:16px;padding:12px;margin-top:12px;width:100%">Pay with M-Pesa</button></form>`);
+
+publicPayRouter.get('/public/pay/status/:reference', handler(async (req, res) => {
+  const status = await settleStk(String(req.params.reference).slice(0, 80)).catch(() => 'pending');
+  if (status === 'pending') res.setHeader('Refresh', '5');
+  res.type('html').send(page(
+    status === 'paid' ? 'Payment received. Thank you.'
+      : status === 'failed' ? 'The payment did not go through. Go back and try again.'
+      : status === 'unknown' ? 'We could not find that payment.'
+      : 'Check your phone and enter your M-Pesa PIN. This page updates by itself.'));
+}));
+
+publicPayRouter.post('/public/pay/:kind/:id', express.urlencoded({ extended: false, limit: '2kb' }), handler(async (req, res) => {
+  const kind = req.params.kind;
+  if (kind !== 'order' && kind !== 'invoice' && kind !== 'booking') return res.status(404).type('html').send(page('Not found.'));
+  const result = await promptPayment(kind, req.params.id, String(req.body?.phone || ''))
+    .catch(() => ({ error: 'Could not send the request. Please try again.' }));
+  if ('reference' in result) return res.redirect(303, `/api/public/pay/status/${result.reference}`);
+  res.type('html').send(form(`/api/public/pay/${kind}/${encodeURIComponent(req.params.id)}`, result.error));
+}));
+
+// Unsigned, so it only tells us to go and ask Safaricom.
+publicPayRouter.post('/webhooks/daraja/:reference', handler(async (req, res) => {
+  const items: any[] = req.body?.Body?.stkCallback?.CallbackMetadata?.Item ?? [];
+  const receipt = items.find?.((i) => i?.Name === 'MpesaReceiptNumber')?.Value;
+  await settleStk(String(req.params.reference).slice(0, 80), typeof receipt === 'string' ? receipt : undefined)
+    .catch((e) => console.warn('[daraja] callback:', e instanceof Error ? e.message : e));
+  res.json({ ResultCode: 0, ResultDesc: 'Accepted' });
+}));
 
 publicPayRouter.get('/public/pay/return', handler(async (req, res) => {
   const reference = String(req.query.reference || '').slice(0, 80);
@@ -69,6 +135,11 @@ publicPayRouter.get('/public/pay/return', handler(async (req, res) => {
 publicPayRouter.get('/public/pay/:kind/:id', handler(async (req, res) => {
   const kind = req.params.kind;
   if (kind !== 'order' && kind !== 'invoice' && kind !== 'booking') return res.status(404).type('html').send(page('Not found.'));
+  // A business with its own M-Pesa app is paid by a prompt to the customer's phone.
+  const due = await dueOn(kind, req.params.id).catch(() => null);
+  if (due && !due.paid && due.currency === 'KES' && await darajaOf(due.tenantId).catch(() => null)) {
+    return res.type('html').send(form(`/api/public/pay/${kind}/${encodeURIComponent(req.params.id)}`));
+  }
   const result = await openCheckout(kind, req.params.id)
     .catch(() => ({ error: 'Could not start the payment. Please try again.' }));
   if ('url' in result) return res.redirect(302, result.url);

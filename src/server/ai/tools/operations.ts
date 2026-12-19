@@ -1,6 +1,7 @@
 import { createInvoice, findInvoiceForClaim, invoiceSettingsOf, loadBusiness as loadInvoiceBusiness, sendInvoice } from '../../services/invoices.js';
 import { noteResult } from '../../services/resultBilling.js';
-import { accountOf, payLink } from '../../services/collect.js';
+import { payLink } from '../../services/collect.js';
+import { takesOnline } from '../../services/takesOnline.js';
 import { notify, notifyBooking } from '../../services/notify.js';
 import { findInCatalogue } from './bulk.js';
 import { serviceClient } from '../../supabase.js';
@@ -724,11 +725,11 @@ export const recordOrder: Tool = {
     }
 
     // A business with its own Paystack account can be paid online at once.
-    if (Number(data.total) > 0 && await accountOf(ctx.tenantId).catch(() => null)) {
+    if (Number(data.total) > 0 && await takesOnline(ctx.tenantId)) {
       return {
         order: data,
         pay_online_url: payLink('order', data.id),
-        note: 'Recorded as unpaid. Give the customer the pay_online_url exactly as written. Paystack confirms that payment; a person verifies any other.',
+        note: 'Recorded as unpaid. Give the customer the pay_online_url exactly as written. The payment provider confirms that payment; a person verifies any other.',
       };
     }
     return { order: data, note: 'Recorded as unpaid. A person verifies every payment.' };

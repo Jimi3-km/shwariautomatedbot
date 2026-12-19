@@ -5,7 +5,8 @@ import { requireAuth, requireAdmin, handler } from '../auth.js';
 import { serviceClient } from '../supabase.js';
 import { noteResult } from '../services/resultBilling.js';
 import { notify, notifyBooking } from '../services/notify.js';
-import { accountOf, dueOn, payLink } from '../services/collect.js';
+import { dueOn, payLink } from '../services/collect.js';
+import { takesOnline } from '../services/takesOnline.js';
 import { complete, sanitizeCompletionText } from '../ai/llm.js';
 import { rateLimit } from '../channels/webchat/rateLimit.js';
 import { RESERVED_SLUGS, publicSiteUrl, pingSearchEngines } from '../seo/hosts.js';
@@ -241,7 +242,7 @@ publicBookingRouter.post(
       tenantId: tenant.id, bookingId: appointment.id, customer: String(customer_name).trim(),
       service: appointment.service_name, startsAt: appointment.starts_at,
     });
-    const online = await accountOf(tenant.id).catch(() => null);
+    const online = await takesOnline(tenant.id);
     const due = online ? await dueOn('booking', String(appointment.id)).catch(() => null) : null;
 
     res.status(201).json({
@@ -321,7 +322,7 @@ publicBookingRouter.post(
       link: '/orders',
       refId: order.id,
     });
-    const payUrl = total && await accountOf(tenant.id).catch(() => null) ? payLink('order', order.id) : null;
+    const payUrl = total && await takesOnline(tenant.id) ? payLink('order', order.id) : null;
 
     let invoiceSent = false;
     if (customer_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(customer_email).trim())) {

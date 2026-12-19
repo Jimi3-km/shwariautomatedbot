@@ -69,6 +69,8 @@ const SUMMARY: Record<string, string> = {
   'POST /billing/accept': 'Accepted pay-per-booking pricing',
   'PUT /collection': 'Changed where online payments are paid out',
   'DELETE /collection': 'Turned online payments off',
+  'PUT /collection/daraja': 'Connected M-Pesa',
+  'DELETE /collection/daraja': 'Disconnected M-Pesa',
   'POST /content': 'Added to the content library',
   'PATCH /content/:id': 'Updated a library item',
   'DELETE /content/:id': 'Removed a library item',

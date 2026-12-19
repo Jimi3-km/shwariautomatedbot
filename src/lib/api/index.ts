@@ -306,6 +306,12 @@ export const connectCollection = (body: { business_name: string; bank_code: stri
   request<{ ok: true }>('/collection', { method: 'PUT', body });
 export const disconnectCollection = () => request<{ ok: true }>('/collection', { method: 'DELETE' });
 
+export const getDaraja = () =>
+  request<{ connected: boolean; environment: string | null; kind: string | null; number: string | null }>('/collection/daraja');
+export const connectDaraja = (body: Record<string, string>) =>
+  request<{ ok: true }>('/collection/daraja', { method: 'PUT', body });
+export const disconnectDaraja = () => request<{ ok: true }>('/collection/daraja', { method: 'DELETE' });
+
 // ---------------------------------------------------------------------------
 // Integrations
 // ---------------------------------------------------------------------------

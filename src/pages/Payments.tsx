@@ -10,6 +10,7 @@ import {
 } from '../components/ui';
 import { formatDateTime, formatMoney, humanize } from '../lib/format';
 import { CollectionPanel } from '../components/CollectionPanel';
+import { DarajaPanel } from '../components/DarajaPanel';
 
 const FILTERS: Array<{ id: VerificationStatus | ''; label: string }> = [
   { id: '', label: 'All' },
@@ -91,6 +92,7 @@ export function Payments() {
       <InlineError message={decide.error ?? receipt.error} />
 
       <div className="scroll-y" style={{ flex: 1, padding: 20 }}>
+        <div style={{ marginBottom: 16 }}><DarajaPanel /></div>
         <div style={{ marginBottom: 16 }}><CollectionPanel /></div>
         {state.loading && !state.data ? (
           <LoadingState rows={5} />
