@@ -195,6 +195,8 @@ export function Integrations() {
               isAdmin={isAdmin}
               onConnect={() => setConfirming('instagram')}
               onDisconnect={setDisconnecting}
+              // Signing in again adds comment access while DMs keep working.
+              onReconnect={() => setConfirming('instagram')}
             />
           ) : (
             <ComingSoon icon={<Instagram size={18} />} name="Instagram"
@@ -273,11 +275,11 @@ export function Integrations() {
 }
 
 function IntegrationCard({
-  icon, name, description, connected, channels, isAdmin, pending, onConnect, onDisconnect,
+  icon, name, description, connected, channels, isAdmin, pending, onConnect, onDisconnect, onReconnect,
 }: {
   icon: React.ReactNode; name: string; description: string; connected: boolean;
   channels: Channel[]; isAdmin: boolean; pending?: boolean;
-  onConnect: () => void; onDisconnect: (c: Channel) => void;
+  onConnect: () => void; onDisconnect: (c: Channel) => void; onReconnect?: () => void;
 }) {
   return (
     <Card>
@@ -301,7 +303,7 @@ function IntegrationCard({
           {channels.length > 0 && (
             <div style={{ marginTop: 11 }}>
               {channels.map((c) => (
-                <ConnectedChannelRow key={c.id} channel={c} isAdmin={isAdmin} onDisconnect={onDisconnect} />
+                <ConnectedChannelRow key={c.id} channel={c} isAdmin={isAdmin} onDisconnect={onDisconnect} onReconnect={onReconnect} />
               ))}
             </div>
           )}
@@ -318,8 +320,8 @@ function IntegrationCard({
 }
 
 function ConnectedChannelRow({
-  channel, isAdmin, onDisconnect,
-}: { channel: Channel; isAdmin: boolean; onDisconnect: (c: Channel) => void }) {
+  channel, isAdmin, onDisconnect, onReconnect,
+}: { channel: Channel; isAdmin: boolean; onDisconnect: (c: Channel) => void; onReconnect?: () => void }) {
   const [health, setHealth] = useState<string | null>(null);
   const check = useMutation(async () => {
     const r = await getChannelStatus(channel.id);
@@ -353,6 +355,7 @@ function ConnectedChannelRow({
       {isAdmin && (
         <>
           <Button size="sm" variant="subtle" loading={check.busy} onClick={() => check.run()}>Check</Button>
+          {onReconnect && <Button size="sm" variant="subtle" onClick={onReconnect}>Allow comments</Button>}
           <Button size="sm" variant="danger" onClick={() => onDisconnect(channel)}>Disconnect</Button>
         </>
       )}
