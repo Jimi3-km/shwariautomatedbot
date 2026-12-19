@@ -147,13 +147,37 @@ export async function settleCollection(reference: string, tenantId?: string): Pr
   return 'paid';
 }
 
+/** Website orders and bookings keep the contact as one line of text. */
+export function contactIn(text: unknown): { email: string | null; phone: string | null } {
+  const line = String(text ?? '');
+  return {
+    email: line.match(/[^\s@()·]+@[^\s@()·]+\.[^\s@()·]+/)?.[0] ?? null,
+    phone: line.match(/\+?\d[\d ]{7,}\d/)?.[0] ?? null,
+  };
+}
+
+/** Who paid, so the receipt has somewhere to go. */
+async function payerOf(c: any): Promise<{ customer_id: string | null; customer_email: string | null; customer_phone: string | null }> {
+  const table = c.kind === 'order' ? 'orders' : c.kind === 'booking' ? 'appointments' : 'invoices';
+  const { data: r } = await serviceClient.from(table).select('*')
+    .eq('tenant_id', c.tenant_id).eq('id', c.record_id).maybeSingle();
+  const found = contactIn(r?.customer_id);
+  return {
+    customer_id: r?.customer_name || r?.customer_id || null,
+    customer_email: r?.customer_email || found.email,
+    customer_phone: r?.customer_phone || found.phone || c.phone || null,
+  };
+}
+
 /** Write down a payment the provider has confirmed, once. */
 export async function recordPaid(c: any, how: { code: string; method: string }): Promise<void> {
   const reference: string = c.reference;
   const order = c.kind === 'order'
     ? (await serviceClient.from('orders').select('id, lead_id').eq('id', c.record_id).maybeSingle()).data
     : null;
+  const payer = await payerOf(c).catch(() => ({}));
   const { data: payment, error } = await serviceClient.from('payments').insert({
+    ...payer,
     tenant_id: c.tenant_id,
     order_id: order?.id ?? null,
     lead_id: order?.lead_id ?? null,

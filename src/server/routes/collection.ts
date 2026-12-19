@@ -106,11 +106,14 @@ async function backLink(reference: string): Promise<string> {
 publicPayRouter.get('/public/pay/status/:reference', handler(async (req, res) => {
   const reference = String(req.params.reference).slice(0, 80);
   const status = await settleStk(reference).catch(() => 'pending');
+  const receipted = status === 'paid'
+    ? (await serviceClient.from('payments').select('receipt_sent_at, customer_email').eq('provider_reference', reference).maybeSingle()).data
+    : null;
   // Safaricom limits how often it may be asked.
   if (status === 'pending') res.setHeader('Refresh', '10');
   const back = status === 'unknown' ? '' : await backLink(reference).catch(() => '');
   res.type('html').send(page(
-    status === 'paid' ? 'Payment received. Thank you.'
+    status === 'paid' ? `Payment received. Thank you.${receipted?.receipt_sent_at && receipted.customer_email ? '<br>Your receipt is on its way to your email.' : ''}`
       : status === 'failed' ? 'The payment did not go through. Go back and try again.'
       : status === 'unknown' ? 'We could not find that payment.'
       : 'Check your phone and enter your M-Pesa PIN. This page updates by itself.') + back);
@@ -129,8 +132,13 @@ publicPayRouter.post('/public/pay/:kind/:id', express.urlencoded({ extended: fal
 publicPayRouter.post('/webhooks/daraja/:reference', handler(async (req, res) => {
   const items: any[] = req.body?.Body?.stkCallback?.CallbackMetadata?.Item ?? [];
   const receipt = items.find?.((i) => i?.Name === 'MpesaReceiptNumber')?.Value;
-  await settleStk(String(req.params.reference).slice(0, 80), typeof receipt === 'string' ? receipt : undefined)
-    .catch((e) => console.warn('[daraja] callback:', e instanceof Error ? e.message : e));
+  // Safaricom's query can lag its callback, so ask a few times for a paid one.
+  for (let tries = 0; tries < 3; tries++) {
+    const status = await settleStk(String(req.params.reference).slice(0, 80), typeof receipt === 'string' ? receipt : undefined)
+      .catch((e) => { console.warn('[daraja] callback:', e instanceof Error ? e.message : e); return 'pending'; });
+    if (status !== 'pending' || typeof receipt !== 'string') break;
+    await new Promise((done) => setTimeout(done, 4_000));
+  }
   res.json({ ResultCode: 0, ResultDesc: 'Accepted' });
 }));
 

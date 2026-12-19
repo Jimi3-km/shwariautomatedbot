@@ -5,7 +5,7 @@ import { sendImageToCustomer } from '../channels/media.js';
 import { notify, logReceipt } from './notify.js';
 import { serviceClient } from '../supabase.js';
 import { getProvider, ProviderError } from '../channels/providers/index.js';
-import { isBrevoConfigured, sendBrevoEmail } from './brevo.js';
+import { isBrevoConfigured, sendBrevoEmail, esc } from './brevo.js';
 import { renderReceiptHtml } from '../routes/receipts.js';
 
 /**
@@ -208,11 +208,16 @@ export async function notifyPaymentVerified(input: PaymentNoticeInput): Promise<
         issuedBy: payment.verified_by ?? null,
       });
       const sum = money(payment.amount, payment.currency || (business as any)?.currency);
+      const who = (lead as any)?.customer_name || payment.customer_id || 'a customer';
+      const forWhat = (order as any)?.order_ref ? ` - ${(order as any).order_ref}` : '';
+      // No staff member pressed Verify: the payment provider confirmed it.
+      const online = !payment.verified_by;
+      if (online) await emailOwners(input.tenantId, sum ?? 'A payment', who, forWhat, payment.transaction_code);
       await notify({
         tenantId: input.tenantId,
         kind: 'payment_verified',
-        title: `Payment verified${(order as any)?.order_ref ? ` - ${(order as any).order_ref}` : ''}`,
-        body: `${sum ?? 'A payment'} from ${(lead as any)?.customer_name || 'a customer'} was verified. ${chat.notified ? 'The receipt was sent in the chat' : 'The customer was not messaged'}${result.receipt_emailed ? ' and by email' : ''}.`,
+        title: `${online ? 'Payment received' : 'Payment verified'}${forWhat}`,
+        body: `${sum ?? 'A payment'} from ${who} was ${online ? 'paid online' : 'verified'}. Receipt ${[chat.notified && 'sent in the chat', result.receipt_emailed && 'emailed'].filter(Boolean).join(' and ') || 'not sent: no chat or email for this customer'}.`,
         link: '/payments',
         refId: input.paymentId,
       });
@@ -227,6 +232,28 @@ export async function notifyPaymentVerified(input: PaymentNoticeInput): Promise<
   } catch (e) {
     console.error('[payment-notice] unexpected failure:', e instanceof Error ? e.message : e);
     return { ...result, reason: 'The customer could not be notified.' };
+  }
+}
+
+/** Tell the owners by email. A failure here never undoes a payment. */
+async function emailOwners(tenantId: string, sum: string, who: string, forWhat: string, code: unknown): Promise<void> {
+  try {
+    if (!isBrevoConfigured()) return;
+    const { data: owners } = await serviceClient.from('tenant_users')
+      .select('user_id').eq('tenant_id', tenantId).eq('role', 'owner');
+    const users = await Promise.all((owners ?? []).map((o: any) => serviceClient.auth.admin.getUserById(o.user_id)));
+    const to = users.map((u) => u.data?.user?.email).filter(Boolean).map((email) => ({ email: email as string }));
+    if (!to.length) return;
+    const line = `${sum} received from ${who}${forWhat}${code ? ` (ref ${code})` : ''}.`;
+    await sendBrevoEmail({
+      to,
+      subject: `You have been paid ${sum}${forWhat}`,
+      htmlContent: `<p>${esc(line)}</p><p><a href="https://ai.tryavora.space/payments">See the payment</a></p>`,
+      tags: ['payment-received'],
+      tenantId,
+    } as any);
+  } catch (e) {
+    console.warn('[payment-notice] owner not emailed:', e instanceof Error ? e.message : e);
   }
 }
 
