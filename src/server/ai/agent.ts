@@ -3,6 +3,7 @@ import { serviceClient } from '../supabase.js';
 import {
   complete, LlmNotConfiguredError, allowedModel, type ChatMessage, type ToolDefinition, type ModelProfile,
 } from './llm.js';
+import { isFailureNotice } from './notices.js';
 import { TOOLS, toolsFor, runTool, definitionOf, type AgentContext } from './tools/index.js';
 import { canPrompt } from './tools/mpesa.js';
 import { AGENT_BLUEPRINTS, ALL_ROLES, servesCustomers, type AgentRole } from './roles.js';
@@ -567,7 +568,7 @@ async function history(tenantId: string, conversationId: string | null, limit: n
   // again, and replaying the old exchange made the agent answer the greeting
   // with "your appointment has been booked". Walking back from the newest
   // message, everything before a long silence is left out.
-  const newestFirst = (data ?? []).filter((m) => typeof m.body === 'string' && m.body.trim());
+  const newestFirst = (data ?? []).filter((m) => typeof m.body === 'string' && m.body.trim() && !isFailureNotice(m));
   const current: typeof newestFirst = [];
   let after = Date.now();
   for (const m of newestFirst) {

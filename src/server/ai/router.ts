@@ -1,5 +1,6 @@
 import { serviceClient } from '../supabase.js';
 import { complete } from './llm.js';
+import { isFailureNotice } from './notices.js';
 import { ensureWorkforce } from './agent.js';
 import { DEPARTMENTS, AGENT_BLUEPRINTS, type AgentRole } from './roles.js';
 import { untrustedText } from './prompts.js';
@@ -91,7 +92,7 @@ async function threadOf(tenantId: string, conversationId: string): Promise<Threa
   // Skip the newest customer message: it is the one being routed.
   const earlier = (ongoing ? earlierReplies.slice(0, 5) : []).reverse();
   const recent = earlier
-    .filter((m) => typeof m.body === 'string' && m.body.trim())
+    .filter((m) => typeof m.body === 'string' && m.body.trim() && !isFailureNotice(m))
     .map((m) => `${m.sender === 'customer' ? 'Customer' : 'Us'}: ${untrustedText(m.body, 160)}`)
     .join('\n');
 

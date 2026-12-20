@@ -6,6 +6,7 @@ import { dispatchInbound, reply } from './dispatch.js';
 import { withDeadline } from './background.js';
 import type { NormalizedInboundEvent } from '../channels/meta/types.js';
 import type { ProviderId } from '../channels/providers/types.js';
+import { SLOW_REPLY } from '../ai/notices.js';
 
 /**
  * The one path every provider's inbound message takes after it has been
@@ -35,9 +36,6 @@ function turnBudgetMs(): number {
   const configured = Number(process.env.INBOUND_TURN_BUDGET_MS);
   return Number.isFinite(configured) && configured >= 5_000 ? configured : 50_000;
 }
-
-const SLOW_REPLY =
-  "Sorry, that is taking longer than it should. Please send your message again in a moment.";
 
 export async function processInbound(
   event: NormalizedInboundEvent,

@@ -6,6 +6,7 @@ import { findAdmin, redeemPairingCode, looksLikePairingCode } from '../ai/admins
 import { runAgentTurn, AgentUnavailableError } from '../ai/agent.js';
 import { chooseDepartment } from '../ai/router.js';
 import { llmConfigured } from '../ai/llm.js';
+import { DEPARTMENT_FAILED_REPLY, HOLDING_REPLY, MANAGER_FAILED_REPLY } from '../ai/notices.js';
 import type { NormalizedInboundEvent } from '../channels/meta/types.js';
 
 /**
@@ -95,7 +96,7 @@ export async function dispatchInbound(
       const message =
         e instanceof AgentUnavailableError
           ? e.message
-          : "I couldn't get to that just now. Try me again in a moment.";
+          : MANAGER_FAILED_REPLY;
       if (!(e instanceof AgentUnavailableError)) {
         console.error('[dispatch] Shwari turn failed:', e instanceof Error ? e.message : e);
       }
@@ -142,10 +143,7 @@ export async function dispatchInbound(
           `[dispatch] ${routed.role} could not answer:`,
           e instanceof Error ? e.message : e
         );
-        await reply(
-          event, channel, conversationId,
-          "Sorry, something went wrong on our side just now. Your message has reached us and someone will get back to you shortly."
-        );
+        await reply(event, channel, conversationId, DEPARTMENT_FAILED_REPLY);
         return { handledBy: 'none', reason: 'department_failed' };
       }
     }
@@ -197,9 +195,6 @@ export async function coveredByTextMessage(
     return !own && body.length > 0 && !/^\((?:the customer sent|image|photo|attachment|video|audio|voice|document|sticker)/i.test(body) && !/^\[[^\]]*\]$/.test(body);
   });
 }
-
-const HOLDING_REPLY =
-  "Thanks for your message. A member of our team will get back to you shortly.";
 
 /** How long before the holding reply may be repeated in the same conversation. */
 const HOLDING_REPLY_INTERVAL_MS = 6 * 60 * 60 * 1000;

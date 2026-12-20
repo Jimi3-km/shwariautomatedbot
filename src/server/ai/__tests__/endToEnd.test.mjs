@@ -45,6 +45,8 @@ let script = [];
 let db = [];
 /** The system prompt of the most recent model call. */
 let lastSystemPrompt = '';
+/** Everything sent in the most recent model call. */
+let lastMessages = [];
 /** What a given table should return, keyed by "METHOD /table". */
 let rows = {};
 
@@ -74,6 +76,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (href.includes('/chat/completions')) {
     // The system prompt is the first message; keep the latest so tests can
     // assert what the agent was actually told about the customer.
+    lastMessages = JSON.parse(init.body).messages ?? [];
     lastSystemPrompt = (JSON.parse(init.body).messages ?? []).find((m) => m.role === 'system')?.content ?? '';
     const next = script.shift();
     if (!next) throw new Error('the model was called more times than the test scripted');
@@ -781,6 +784,27 @@ await t('Shwari reads one customer conversation', async () => {
   assert.ok(db.some((r) => r.table === 'conversation_messages' && r.method === 'GET'),
     'it did not read the thread');
   assert.deepEqual(turn.actions, []);
+});
+
+await t('after an outage the agent is not shown its own apologies, so it cannot repeat one', async () => {
+  const at = (s) => new Date(Date.now() - s * 1000).toISOString();
+  const apology = 'Sorry, something went wrong on our side just now. Your message has reached us and someone will get back to you shortly.';
+  reset({
+    // Newest first, as the runtime asks for them.
+    'GET conversation_messages': [
+      { sender: 'customer', body: 'Hello', created_at: at(1) },
+      { sender: 'agent', body: apology, created_at: at(60) },
+      { sender: 'customer', body: 'Heyy', created_at: at(70) },
+      { sender: 'agent', body: 'Thanks for your message. A member of our team will get back to you shortly.', created_at: at(80) },
+      { sender: 'agent', body: 'Karibu! How can I help?', created_at: at(90) },
+    ],
+  });
+  script = [says('Hello, how can I help?')];
+
+  await runAgentTurn({ tenantId: 'tenant-a', role: 'manager', userId: 'user-1', conversationId: 'conv-1', text: 'Hello' });
+
+  const said = lastMessages.filter((m) => m.role === 'assistant').map((m) => m.content);
+  assert.deepEqual(said, ['Karibu! How can I help?']);
 });
 
 await t('Shwari checks which channels are connected', async () => {
