@@ -7,6 +7,7 @@ import { withDeadline } from './background.js';
 import type { NormalizedInboundEvent } from '../channels/meta/types.js';
 import type { ProviderId } from '../channels/providers/types.js';
 import { SLOW_REPLY } from '../ai/notices.js';
+import { notify } from './notify.js';
 
 /**
  * The one path every provider's inbound message takes after it has been
@@ -92,6 +93,14 @@ export async function runTurn(
     } catch {
       /* nothing further to do for this message */
     }
+    await notify({
+      tenantId: event.tenantId,
+      kind: 'agent_failed',
+      title: `${event.customerName || 'A customer'} got no answer`,
+      body: 'An agent could not finish replying. Please answer them yourself.',
+      link: `/inbox/${conversationId}`,
+      refId: `${conversationId}:${new Date().toISOString().slice(0, 10)}`,
+    });
     return timedOut ? 'timed_out' : 'failed';
   }
 }

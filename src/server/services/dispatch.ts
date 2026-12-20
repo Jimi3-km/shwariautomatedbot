@@ -1,4 +1,5 @@
 import { tenantLiveness } from './platform.js';
+import { notify } from './notify.js';
 import { serviceClient } from '../supabase.js';
 import { type ResolvedChannel } from './inbound.js';
 import { getProvider, ProviderError } from '../channels/providers/index.js';
@@ -144,6 +145,15 @@ export async function dispatchInbound(
           e instanceof Error ? e.message : e
         );
         await reply(event, channel, conversationId, DEPARTMENT_FAILED_REPLY);
+        // Once a day per conversation: an outage is one piece of news, not fifty.
+        await notify({
+          tenantId: event.tenantId,
+          kind: 'agent_failed',
+          title: `${event.customerName || 'A customer'} got no answer`,
+          body: `The ${routed.role} agent could not reply. Please answer them yourself.`,
+          link: `/inbox/${conversationId}`,
+          refId: `${conversationId}:${new Date().toISOString().slice(0, 10)}`,
+        });
         return { handledBy: 'none', reason: 'department_failed' };
       }
     }
@@ -303,6 +313,16 @@ export async function reply(
       `[dispatch] could not deliver the reply on ${event.channelType}:`,
       e instanceof Error ? e.message : e
     );
+    if (e instanceof ProviderError && e.code.endsWith('_REAUTH_REQUIRED')) {
+      await notify({
+        tenantId: event.tenantId,
+        kind: 'channel_down',
+        title: `${event.channelType} needs reconnecting`,
+        body: e.userMessage,
+        link: '/integrations',
+        refId: `${channel.id}:${new Date().toISOString().slice(0, 10)}`,
+      });
+    }
 
     // Mark the row so the Inbox can show that the customer never received it.
     const messageId = (row as { id?: unknown } | null)?.id;

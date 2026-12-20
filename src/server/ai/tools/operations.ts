@@ -778,6 +778,16 @@ export const openTicket: Tool = {
       .single();
 
     if (error) throw new Error(error.message);
+    if (isCustomerTurn(ctx)) {
+      await notify({
+        tenantId: ctx.tenantId,
+        kind: 'needs_human',
+        title: `Support request from ${customer?.customerName || 'a customer'}`,
+        body: subject,
+        link: '/support',
+        refId: data.id,
+      });
+    }
     return { ticket: data };
   },
 };

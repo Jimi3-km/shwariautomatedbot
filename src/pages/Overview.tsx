@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MessageSquare, Users, Plug, ArrowRight } from 'lucide-react';
 import { getOverview, getOnboarding } from '../lib/api';
@@ -8,6 +8,7 @@ import {
   Avatar, Button, Card, EmptyState, ErrorState, LoadingState, PageHeader, Pill, StatTile,
 } from '../components/ui';
 import { OnboardingChecklist } from '../components/OnboardingChecklist';
+import { desktopAlertsState, enableDesktopAlerts, needsHomeScreen } from '../lib/desktopAlerts';
 import type { Conversation, Lead } from '../types';
 import { formatMoney, humanize, relativeTime } from '../lib/format';
 
@@ -49,6 +50,8 @@ export function Overview() {
           {onboarding.data && !onboarding.data.dismissed && (
             <OnboardingChecklist data={onboarding.data} />
           )}
+
+          <PopupPrompt />
 
           <Group title="Conversations">
             <StatTile label="Total" value={stats.total_conversations} />
@@ -219,6 +222,27 @@ function RecentLeads({ items, currency }: { items: Lead[]; currency: string | nu
           ))}
         </div>
       )}
+    </Card>
+  );
+}
+
+/** Offers phone pop-ups where the owner lands, until they are on or refused. */
+function PopupPrompt() {
+  const [state, setState] = useState(desktopAlertsState);
+  const iphone = needsHomeScreen();
+  if (!iphone && state !== 'off') return null;
+  return (
+    <Card>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <span style={{ flex: '1 1 220px', fontSize: 13, minWidth: 0 }}>
+          {iphone
+            ? 'To get payment and booking pop-ups on this iPhone, tap Share, then Add to Home Screen, and open Shwari from there.'
+            : 'Get payment, order and booking pop-ups on this device, even when the app is closed.'}
+        </span>
+        {!iphone && (
+          <Button size="sm" onClick={async () => setState(await enableDesktopAlerts())}>Turn on pop-ups</Button>
+        )}
+      </div>
     </Card>
   );
 }

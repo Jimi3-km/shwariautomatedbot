@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, CreditCard, LifeBuoy, MessageSquare, ShoppingCart, BadgeCheck, Megaphone, X, FileText, CalendarDays } from 'lucide-react';
+import { Bell, CreditCard, LifeBuoy, MessageSquare, ShoppingCart, BadgeCheck, Megaphone, X, FileText, CalendarDays, UserPlus, Images, Unplug, AlertTriangle, MailX } from 'lucide-react';
 import { getNotifications, markNotificationsRead, type AppNotification } from '../lib/api';
 import { useVisiblePolling } from '../hooks';
 import { useSession } from '../app/SessionContext';
-import { showDesktopAlert } from '../lib/desktopAlerts';
+import { isPushOn, showDesktopAlert, syncPush } from '../lib/desktopAlerts';
 
 /**
  * The bell: a dropdown of what has happened, rather than a link to one page.
@@ -24,6 +24,11 @@ const ICONS: Record<AppNotification['kind'], React.ComponentType<{ size?: number
   post_failed: Megaphone,
   invoice_paid: FileText,
   invoice_overdue: FileText,
+  new_lead: UserPlus,
+  library_low: Images,
+  channel_down: Unplug,
+  agent_failed: AlertTriangle,
+  delivery_failed: MailX,
 };
 
 const TONE: Record<AppNotification['kind'], string> = {
@@ -37,6 +42,11 @@ const TONE: Record<AppNotification['kind'], string> = {
   post_failed: 'var(--danger)',
   invoice_paid: 'var(--success)',
   invoice_overdue: 'var(--danger)',
+  new_lead: 'var(--info)',
+  library_low: 'var(--warning)',
+  channel_down: 'var(--danger)',
+  agent_failed: 'var(--danger)',
+  delivery_failed: 'var(--danger)',
 };
 
 function ago(iso: string): string {
@@ -56,9 +66,8 @@ export function NotificationsBell() {
   const [loaded, setLoaded] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  // Pop-ups: what has arrived since this tab last looked. The first load
-  // only records what is already there, so opening the dashboard does not
-  // replay old news.
+  // Pop-ups: what has arrived since this tab last looked. On the first load
+  // only the home page shows what is still unread; other pages stay quiet.
   const [popups, setPopups] = useState<AppNotification[]>([]);
   const seen = useRef<Set<string> | null>(null);
   const navRef = useRef(navigate);
@@ -72,6 +81,11 @@ export function NotificationsBell() {
         setItems(r.notifications); setUnread(r.unread); setLoaded(true);
         if (seen.current === null) {
           seen.current = new Set(r.notifications.map((n) => n.id));
+          if (window.location.pathname === '/') {
+            const waiting = r.notifications.filter((n) => !n.read_at).slice(0, 3);
+            setPopups(waiting);
+            for (const n of waiting) setTimeout(() => dismiss(n.id), 12_000);
+          }
           return;
         }
         const fresh = r.notifications.filter((n) => !n.read_at && !seen.current!.has(n.id));
@@ -80,7 +94,7 @@ export function NotificationsBell() {
         setPopups((p) => [...fresh.reverse(), ...p].slice(0, 4));
         for (const n of fresh) {
           setTimeout(() => dismiss(n.id), 12_000);
-          if (document.hidden) {
+          if (document.hidden && !isPushOn()) {
             void showDesktopAlert(n.title, n.body, () => { if (n.link) navRef.current(n.link); }, n.link);
           }
         }
@@ -89,6 +103,7 @@ export function NotificationsBell() {
   }, [dismiss]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { void syncPush(); }, []);
   // Checked often, and in the background too: a payment waiting to be
   // verified should not sit unseen for half a minute.
   useEffect(() => {

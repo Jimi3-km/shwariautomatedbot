@@ -1,6 +1,7 @@
 import { serviceClient } from '../supabase.js';
 import { loadToken, rotateToken } from './meta/tokens.js';
 import { refreshLongLivedToken } from './meta/instagram.js';
+import { notify } from './notify.js';
 
 /**
  * Scheduled upkeep. Each function is safe to call at any frequency.
@@ -63,6 +64,30 @@ export async function refreshInstagramTokens(): Promise<TokenRefreshSummary> {
   }
 
   return summary;
+}
+
+/** Tell each business whose connection ran out in the last week. Once each. */
+export async function announceExpiredTokens(): Promise<number> {
+  const { data, error } = await serviceClient
+    .from('meta_tokens')
+    .select('tenant_id, platform, token_expires_at')
+    .lt('token_expires_at', new Date().toISOString())
+    .gt('token_expires_at', new Date(Date.now() - 7 * 86_400_000).toISOString())
+    .limit(200);
+  if (error || !Array.isArray(data)) return 0;
+  let told = 0;
+  for (const row of data) {
+    const sent = await notify({
+      tenantId: row.tenant_id,
+      kind: 'channel_down',
+      title: `${row.platform} needs reconnecting`,
+      body: 'Its authorization has expired, so messages and posts have stopped.',
+      link: '/integrations',
+      refId: `${row.platform}:${row.token_expires_at}`,
+    });
+    if (sent) told++;
+  }
+  return told;
 }
 
 /** Drop idempotency records past their useful life (7 days). */

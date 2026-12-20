@@ -11,7 +11,7 @@ import {
   Button, Card, Checkbox, ErrorState, Field, InlineError, Input, LoadingState, Pill, Select, Switch, useToast,
 } from './ui';
 import { relativeTime } from '../lib/format';
-import { desktopAlertsState, enableDesktopAlerts, showDesktopAlert } from '../lib/desktopAlerts';
+import { desktopAlertsState, enableDesktopAlerts, needsHomeScreen, showDesktopAlert } from '../lib/desktopAlerts';
 
 const KIND_LABEL: Record<string, { label: string; hint: string }> = {
   payment_claim: { label: 'A payment to check', hint: 'A customer says they have paid.' },
@@ -24,6 +24,11 @@ const KIND_LABEL: Record<string, { label: string; hint: string }> = {
   invoice_paid: { label: 'An invoice paid', hint: 'A customer settled an invoice.' },
   invoice_overdue: { label: 'An invoice overdue', hint: 'An invoice passed its due date unpaid.' },
   post_published: { label: 'A post published', hint: 'A scheduled post went out.' },
+  new_lead: { label: 'A new lead', hint: 'Someone wrote to you for the first time.' },
+  library_low: { label: 'Library needs content', hint: 'There is nothing approved left to post.' },
+  channel_down: { label: 'A channel stopped working', hint: 'It needs to be connected again.' },
+  agent_failed: { label: 'A customer got no answer', hint: 'An agent could not reply.' },
+  delivery_failed: { label: 'A message not delivered', hint: 'An invoice reached nobody.' },
 };
 
 const TEMPLATE_NOTE: Record<string, { tone: 'success' | 'warning' | 'danger'; text: string }> = {
@@ -67,7 +72,7 @@ export function AlertsPanel() {
   });
   const remove = useMutation(async (id: string) => { await removeAlertRecipient(id); state.reload(); });
   const toggle = useMutation(async (id: string, active: boolean) => { await setAlertRecipientActive(id, active); state.reload(); });
-  const save = useMutation(async (patch: { kinds?: string[]; telegram_enabled?: boolean }) => {
+  const save = useMutation(async (patch: { kinds?: string[]; telegram_enabled?: boolean; email_enabled?: boolean }) => {
     await updateAlerts(patch);
     state.reload();
   });
@@ -143,15 +148,17 @@ export function AlertsPanel() {
       <Card>
         <div className="section-label" style={{ marginBottom: 4 }}>In the dashboard</div>
         <p className="field-hint" style={{ marginBottom: 11 }}>
-          Everything appears in the bell, and pops up on screen while the dashboard is open.
+          Everything appears in the bell, and pops up on screen while the dashboard is open. Turned on for a
+          device, pop-ups arrive there even when the app is closed.
         </p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <BellRing size={15} style={{ color: 'var(--text-3)', flexShrink: 0 }} />
           <span style={{ flex: '1 1 200px', fontSize: 13, minWidth: 0 }}>
-            {desktop === 'on' ? 'Pop-ups also appear on your computer or phone when this tab is in the background.'
+            {needsHomeScreen() ? 'On an iPhone, first add this app to your Home Screen (Share, then Add to Home Screen) and open it from there.'
+              : desktop === 'on' ? 'Pop-ups also appear on this computer or phone when the app is in the background or closed.'
               : desktop === 'blocked' ? 'Pop-ups outside the tab are blocked in your browser settings for this site.'
               : desktop === 'unsupported' ? 'This browser cannot show pop-ups outside the tab.'
-              : 'Show pop-ups on your computer or phone even when this tab is in the background.'}
+              : 'Show pop-ups on this computer or phone even when the app is closed.'}
           </span>
           {desktop === 'off' && (
             <Button size="sm" variant="outline" onClick={async () => setDesktop(await enableDesktopAlerts())}>
@@ -368,9 +375,23 @@ export function AlertsPanel() {
       </Card>
 
       <Card>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+            <div className="section-label">Email</div>
+            <p className="field-hint" style={{ marginTop: 3 }}>Sends the same alerts to the owner and managers.</p>
+          </div>
+          <Switch
+            checked={data.email_enabled} disabled={!canEdit || save.busy}
+            onChange={(on: boolean) => save.run({ email_enabled: on })}
+            label={data.email_enabled ? 'On' : 'Off'}
+          />
+        </div>
+      </Card>
+
+      <Card>
         <div className="section-label" style={{ marginBottom: 4 }}>What to alert about</div>
         <p className="field-hint" style={{ marginBottom: 10 }}>
-          Everything is on. Untick anything you do not want on WhatsApp and Telegram; the dashboard bell always shows everything.
+          Everything is on. Untick anything you do not want on WhatsApp, Telegram, email or as a pop-up; the dashboard bell always shows everything.
         </p>
         <div style={{ display: 'grid', gap: 9 }}>
           {data.all_kinds.map((kind) => (

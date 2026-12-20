@@ -7,6 +7,7 @@ import {
   getNotificationBot, listRecipients, normalisePhone, removeNotificationBot, requestAllTemplates,
   setNotificationBot, startTelegramLink,
 } from '../services/alerts.js';
+import { parseSubscription, removeSubscription, saveSubscription, vapidKeys } from '../services/webPush.js';
 import { runInBackground } from '../services/background.js';
 import { rateLimit } from '../channels/webchat/rateLimit.js';
 
@@ -42,6 +43,7 @@ alertsRouter.get(
       kinds: settings.kinds,
       all_kinds: ALERT_KINDS,
       telegram_enabled: settings.telegram,
+      email_enabled: settings.email,
       recipients,
       whatsapp: {
         connected: Boolean(wa),
@@ -72,6 +74,7 @@ alertsRouter.put(
         .filter((k): k is string => typeof k === 'string' && (ALERT_KINDS as readonly string[]).includes(k));
     }
     if (typeof req.body?.telegram_enabled === 'boolean') patch.alert_telegram = req.body.telegram_enabled;
+    if (typeof req.body?.email_enabled === 'boolean') patch.alert_email = req.body.email_enabled;
     if (!Object.keys(patch).length) return res.status(400).json({ error: 'Nothing to change.' });
 
     const { error } = await serviceClient.from('tenants').update(patch).eq('id', ctx.tenantId);
@@ -265,9 +268,44 @@ alertsRouter.post(
       invoice_paid: { title: 'Invoice INV-00017 paid (test)', body: 'Jane paid KES 16,240.00.' },
       invoice_overdue: { title: 'Invoice INV-00017 overdue (test)', body: 'Jane owes KES 16,240.00, due 29 Nov.' },
       new_booking: { title: 'New booking (test)', body: 'Jane booked a haircut for Tue 3 Feb, 10:00.' },
+      new_lead: { title: 'New lead (test)', body: 'Jane wrote to you on WhatsApp.' },
+      library_low: { title: 'Your library needs content (test)', body: 'No approved items are left to post.' },
+      channel_down: { title: 'Instagram needs reconnecting (test)', body: 'Instagram authorization has expired.' },
+      agent_failed: { title: 'A customer got no answer (test)', body: 'Jane is waiting in your inbox.' },
+      delivery_failed: { title: 'Invoice not delivered (test)', body: 'Invoice INV-00017 did not reach Jane.' },
       test: { title: 'Test alert', body: 'This is how alerts from your business will arrive.' },
     };
     const results = await deliverAlert(ctx.tenantId, kind, SAMPLES[kind], { force: true, confirmMs: 8_000 });
     res.json({ results });
+  })
+);
+
+// --- pop-ups on a member's own devices --------------------------------------
+// Any member may sign up their own device; nobody can sign up another's.
+
+alertsRouter.get(
+  '/push/key',
+  requireAuth,
+  handler(async (_req, res) => {
+    res.json({ key: (await vapidKeys())?.publicKey ?? null });
+  })
+);
+
+alertsRouter.post(
+  '/push/subscribe',
+  requireAuth,
+  handler(async (req, res) => {
+    const sub = parseSubscription(req.body?.subscription);
+    if (!sub) return res.status(400).json({ error: 'This browser cannot be signed up for pop-ups.' });
+    res.json({ ok: await saveSubscription(req.ctx!.tenantId, req.ctx!.userId, sub) });
+  })
+);
+
+alertsRouter.post(
+  '/push/unsubscribe',
+  requireAuth,
+  handler(async (req, res) => {
+    await removeSubscription(req.ctx!.userId, String(req.body?.endpoint ?? ''));
+    res.json({ ok: true });
   })
 );

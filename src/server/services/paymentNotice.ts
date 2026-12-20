@@ -220,6 +220,7 @@ export async function notifyPaymentVerified(input: PaymentNoticeInput): Promise<
         body: `${sum ?? 'A payment'} from ${who} was ${online ? 'paid online' : 'verified'}. Receipt ${[chat.notified && 'sent in the chat', result.receipt_emailed && 'emailed'].filter(Boolean).join(' and ') || 'not sent: no chat or email for this customer'}.`,
         link: '/payments',
         refId: input.paymentId,
+        ownersEmailed: online,
       });
     }
 

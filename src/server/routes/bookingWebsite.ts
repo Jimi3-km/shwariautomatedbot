@@ -376,9 +376,35 @@ publicBookingRouter.post(
   })
 );
 
+/** A small page shown to a customer outside the app. */
+const payPage = (title: string, inner: string) =>
+  `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:Inter,Arial,sans-serif;background:#090a0f;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center">
+    <div style="max-width:420px;background:#12141c;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:32px">
+      <h2 style="margin:0 0 10px">${title}</h2>
+      <div style="color:#94a3b8;font-size:14px;line-height:1.6">${inner}</div>
+    </div>
+  </body></html>`;
+
+// Opening the link only asks. Email scanners open every link in a message, so
+// a claim recorded on a plain visit would be one nobody made.
 publicBookingRouter.get(
   '/public/booking/:slug/confirm-payment',
   handler(async (req, res) => {
+    const orderId = String(req.query.order_id || '').trim();
+    if (!/^[0-9a-f-]{36}$/i.test(orderId)) return res.status(400).send('Missing order_id.');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(payPage('Have you paid?', `
+      <p>Press the button only after you have sent the money. The business will check it.</p>
+      <form method="post" action="?order_id=${orderId}">
+        <button type="submit" style="background:#4f46e5;color:#fff;border:0;font-size:14px;font-weight:600;padding:12px 22px;border-radius:8px;cursor:pointer">Yes, I have paid</button>
+      </form>`));
+  })
+);
+
+publicBookingRouter.post(
+  '/public/booking/:slug/confirm-payment',
+  handler(async (req, res) => {
+    const { esc } = await import('../services/brevo.js');
     const orderId = String(req.query.order_id || '').trim();
     if (!orderId) return res.status(400).send('Missing order_id.');
 
@@ -390,13 +416,16 @@ publicBookingRouter.get(
 
     if (!order) return res.status(404).send('Order not found.');
 
-    const { error: payErr } = await serviceClient.from('payments').insert({
+    // Pressed twice is one claim.
+    const { data: earlier } = await serviceClient.from('payments').select('id')
+      .eq('tenant_id', order.tenant_id).eq('order_id', order.id).eq('transaction_code', order.order_ref).limit(1);
+    // A claim, never a payment: verification_status starts as 'unverified'.
+    const { error: payErr } = earlier?.length ? { error: null } : await serviceClient.from('payments').insert({
       tenant_id: order.tenant_id,
       order_id: order.id,
       transaction_code: order.order_ref,
       amount: order.total ?? 0,
       currency: order.currency || 'KES',
-      status: 'pending',
       customer_id: order.customer_id,
     });
     if (payErr) console.error('[confirm-payment] payments insert failed:', payErr.message);
@@ -406,18 +435,17 @@ publicBookingRouter.get(
       tenantId: order.tenant_id,
       kind: 'payment_claim',
       title: `Payment confirmation for ${order.order_ref}`,
-      body: `Customer clicked Confirm Payment on invoice (${order.currency || 'KES'} ${order.total ?? 0}).`,
+      body: `A customer says they have paid ${order.currency || 'KES'} ${order.total ?? 0} for this order.${payErr ? ' It could not be added to Payments, so note it yourself.' : ''}`,
       link: '/payments',
       refId: order.id,
     });
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.send(`<!doctype html><html><body style="font-family:Inter,Arial,sans-serif;background:#090a0f;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center">
-      <div style="max-width:420px;background:#12141c;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:32px">
-        <h2 style="margin:0 0 10px">Payment confirmation received</h2>
-        <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0">Thank you! We have recorded your payment confirmation for <strong>${order.order_ref}</strong> and notified the business.</p>
-      </div>
-    </body></html>`);
+    if (payErr) {
+      return res.status(500).send(payPage('Not recorded', `<p>We could not record it just now. We have told the business, or you can try again in a moment.</p>`));
+    }
+    res.send(payPage('Payment confirmation received',
+      `<p>Thank you. We have recorded your payment confirmation for <strong>${esc(order.order_ref)}</strong>. The business will check it and confirm.</p>`));
   })
 );
 

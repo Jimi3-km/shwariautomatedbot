@@ -18,7 +18,9 @@ export type NotificationKind =
   // Invoices (migration 0031).
   | 'invoice_paid' | 'invoice_overdue'
   // Bookings (migration 0042).
-  | 'new_booking';
+  | 'new_booking'
+  // Migration 0045.
+  | 'new_lead' | 'library_low' | 'channel_down' | 'agent_failed' | 'delivery_failed';
 
 /** A booking, however it was made, reads the same in the bell and on the phone. */
 export async function notifyBooking(input: {
@@ -55,6 +57,8 @@ export interface NotifyInput {
   link?: string | null;
   /** The row it is about. The same kind + ref is only ever announced once. */
   refId?: string | null;
+  /** The owners were already emailed about this, so it is not emailed twice. */
+  ownersEmailed?: boolean;
 }
 
 /** Set once the table is known to be missing (migration 0021 not applied). */
@@ -78,11 +82,7 @@ export async function notify(input: NotifyInput): Promise<boolean> {
       ref_id: input.refId ?? null,
     });
     if (!error) {
-      // The same news goes to the owner's phone. Sent after the response, so
-      // a slow WhatsApp call never holds up the thing being announced.
-      void runInBackground('alerts', () =>
-        deliverAlert(input.tenantId, input.kind, { title: input.title, body: input.body, link: input.link })
-      );
+      send(input);
       return true;
     }
     if (error.code === '23505') return false; // already announced
@@ -91,11 +91,26 @@ export async function notify(input: NotifyInput): Promise<boolean> {
     // 0024 not applied). The event still happened; it is just not announced.
     if (error.code === '23514') return false;
     console.warn('[notify] could not record a notification:', error.message);
+    // The bell missing it is no reason for the phone to miss it as well.
+    send(input);
     return false;
   } catch (e) {
     console.warn('[notify] failed:', e instanceof Error ? e.message : e);
+    send(input);
     return false;
   }
+}
+
+/**
+ * The same news by every other method. Sent after the response, so a slow
+ * WhatsApp call never holds up the thing being announced.
+ */
+function send(input: NotifyInput): void {
+  void runInBackground('alerts', () => deliverAlert(
+    input.tenantId, input.kind,
+    { title: input.title, body: input.body, link: input.link },
+    { ownersEmailed: input.ownersEmailed }
+  ));
 }
 
 export interface ReceiptLogInput {

@@ -368,7 +368,8 @@ export interface AppNotification {
   id: string;
   kind: 'new_order' | 'payment_claim' | 'payment_verified' | 'needs_human'
     | 'posts_to_approve' | 'post_published' | 'post_failed'
-    | 'invoice_paid' | 'invoice_overdue' | 'new_booking';
+    | 'invoice_paid' | 'invoice_overdue' | 'new_booking'
+    | 'new_lead' | 'library_low' | 'channel_down' | 'agent_failed' | 'delivery_failed';
   title: string;
   body: string;
   link: string | null;
@@ -390,7 +391,7 @@ export interface AlertRecipient {
 }
 
 export interface AlertDelivery {
-  channel: 'whatsapp' | 'telegram';
+  channel: 'whatsapp' | 'telegram' | 'email' | 'push';
   to: string;
   ok: boolean;
   pending?: boolean;
@@ -400,6 +401,7 @@ export interface AlertDelivery {
 export interface AlertsConfig {
   kinds: string[];
   all_kinds: string[];
+  email_enabled: boolean;
   telegram_enabled: boolean;
   recipients: AlertRecipient[];
   whatsapp: { connected: boolean; number: string | null; template: string | null };
@@ -421,7 +423,7 @@ export const confirmAlertTelegramLink = () =>
 
 export const getAlerts = () => request<AlertsConfig>('/alerts');
 
-export const updateAlerts = (body: { kinds?: string[]; telegram_enabled?: boolean }) =>
+export const updateAlerts = (body: { kinds?: string[]; telegram_enabled?: boolean; email_enabled?: boolean }) =>
   request<{ kinds: string[]; telegram: boolean }>('/alerts', { method: 'PUT', body });
 
 export const addAlertRecipient = (phone: string, label: string) =>
@@ -564,6 +566,13 @@ export const getNotifications = () =>
 
 export const markNotificationsRead = (ids?: string[]) =>
   request<{ ok: boolean }>('/notifications/read', { method: 'POST', body: ids ? { ids } : {} });
+
+/** Pop-ups on this device while the app is closed. */
+export const getPushKey = () => request<{ key: string | null }>('/push/key');
+export const savePushSubscription = (subscription: PushSubscriptionJSON) =>
+  request<{ ok: boolean }>('/push/subscribe', { method: 'POST', body: { subscription } });
+export const removePushSubscription = (endpoint: string) =>
+  request<{ ok: boolean }>('/push/unsubscribe', { method: 'POST', body: { endpoint } });
 
 /** Operator readiness. Admin-only; 403 for anyone else. */
 export const getSetupStatus = () => request<SetupStatus>('/setup/status');

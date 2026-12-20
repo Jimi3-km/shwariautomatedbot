@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './app/routes';
 import { SessionProvider, signOutOfSupabase } from './app/SessionContext';
+import { stopPush } from './lib/desktopAlerts';
 import { SetNewPassword } from './pages/AuthScreen';
 import { ToastProvider, LoadingState, ErrorState } from './components/ui';
 import {
@@ -216,6 +217,7 @@ export default function App() {
   }, [loadSession]);
 
   const signOut = useCallback(async () => {
+    await stopPush();
     await signOutOfSupabase();
     setMe(null);
     setStatus('signed-out');

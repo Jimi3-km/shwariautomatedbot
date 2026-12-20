@@ -1,4 +1,5 @@
 import { identityLabel } from './identity.js';
+import { notify } from './notify.js';
 import { serviceClient } from '../supabase.js';
 import type { NormalizedInboundEvent, ParsedEvent } from '../channels/meta/types.js';
 import type { ProviderId } from '../channels/providers/types.js';
@@ -339,6 +340,14 @@ async function upsertLead(event: NormalizedInboundEvent, conversationId: string)
       .update({ lead_id: created.id })
       .eq('id', conversationId)
       .eq('tenant_id', event.tenantId);
+    await notify({
+      tenantId: event.tenantId,
+      kind: 'new_lead',
+      title: `New lead: ${event.customerName || 'someone new'}`,
+      body: `First message on ${event.channelType}: ${lastMessage}`,
+      link: `/inbox/${conversationId}`,
+      refId: String(created.id),
+    });
   }
 }
 

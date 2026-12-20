@@ -365,6 +365,15 @@ export async function sendInvoice(tenantId: string, invoiceId: string): Promise<
   }
 
   result.sent = result.chat.sent || result.email.sent;
+  if (!result.sent) {
+    await notify({
+      tenantId, kind: 'delivery_failed',
+      title: `Invoice ${inv.invoice_no} was not delivered`,
+      body: `It did not reach ${inv.customer_name || 'the customer'}. Chat: ${result.chat.reason ?? 'none'} Email: ${result.email.reason ?? 'none'}`,
+      link: '/invoices',
+      refId: `invoice:${inv.id}:${new Date().toISOString().slice(0, 10)}`,
+    });
+  }
   if (result.sent) {
     await serviceClient.from('invoices').update({
       status: 'sent',

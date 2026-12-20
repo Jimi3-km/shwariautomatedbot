@@ -725,9 +725,23 @@ export async function planWeek(
       link: '/marketing',
       refId: `week:${result.week_start}`,
     });
+  } else if (settings.slots.length && (!approvedAnywhere.size || result.unfilled.length)) {
+    await remindLibrary(tenantId, result.week_start);
   }
 
   return result;
+}
+
+/** Ask the owner for more content. Once per business for each week. */
+async function remindLibrary(tenantId: string, week: string): Promise<boolean> {
+  return notify({
+    tenantId,
+    kind: 'library_low',
+    title: 'Your marketing library needs content',
+    body: 'There is nothing approved to fill the coming posting times. Add photos or videos and approve them.',
+    link: '/marketing',
+    refId: `library:${week}`,
+  });
 }
 
 /**
@@ -749,6 +763,16 @@ export async function planDueWeeks(
     return summary;
   }
   const tenants = [...new Set(((data ?? []) as Array<{ tenant_id: string }>).map((r) => r.tenant_id))];
+
+  // A business that set posting days but has nothing approved is never planned
+  // below, so it is reminded here. The week is counted from a fixed Monday.
+  const monday = new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 86_400_000).toISOString().slice(0, 10);
+  const { data: posting } = await serviceClient.from('posting_settings').select('tenant_id').limit(200);
+  for (const row of (posting ?? []) as Array<{ tenant_id: string }>) {
+    if (tenants.includes(row.tenant_id) || Date.now() > deadline) continue;
+    const settings = await getSettings(row.tenant_id);
+    if (!postingStopped(settings) && settings.slots.length) await remindLibrary(row.tenant_id, monday);
+  }
 
   for (const tenantId of tenants) {
     if (summary.planned >= limit || Date.now() > deadline) break;

@@ -9,7 +9,7 @@ import { dispatchDueFollowUps } from '../services/followUps.js';
 import { planNurture } from '../services/nurture.js';
 import { learnFromStaffReplies, learnFromOwnMistakes } from '../ai/learning.js';
 import { retryInterruptedEvents } from '../services/pipeline.js';
-import { refreshInstagramTokens, pruneWebhookEvents } from '../services/maintenance.js';
+import { announceExpiredTokens, refreshInstagramTokens, pruneWebhookEvents } from '../services/maintenance.js';
 import { chargeDueResults } from '../services/resultBilling.js';
 import { sweepCollections } from '../services/collect.js';
 import { sweepStk } from '../services/daraja.js';
@@ -269,6 +269,7 @@ internalRouter.get(
       console.error('[internal] token refresh failed:', e instanceof Error ? e.message : e);
       return null;
     });
+    await announceExpiredTokens().catch(() => 0);
     const prune = await pruneWebhookEvents().catch(() => ({ pruned: false }));
     // Turn what staff told customers into knowledge the agents can use.
     const learning = await learnFromStaffReplies({ limit: 10, budgetMs: 25_000 }).catch((e) => {

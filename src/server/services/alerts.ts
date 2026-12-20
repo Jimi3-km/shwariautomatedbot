@@ -7,13 +7,15 @@ import {
 import { lastInboundAt, windowIsOpen } from '../channels/outbound.js';
 import { getMe, sendTelegramMessage } from '../channels/telegram.js';
 import { publicApiUrl } from '../config/publicUrl.js';
+import { esc, isBrevoConfigured, sendBrevoEmail } from './brevo.js';
+import { sendPush } from './webPush.js';
 
 /**
- * Alerts to the owner's own phone.
+ * Alerts to the owner and the team.
  *
  * Every notification already appears in the dashboard bell. This sends the
- * same thing to WhatsApp numbers the owner has chosen and to Telegram, so a
- * payment waiting to be checked is seen even when nobody has the dashboard
+ * same thing to WhatsApp numbers the owner has chosen, to Telegram, by email
+ * and as a push pop-up to phones and computers, so a payment waiting to be checked is seen even when nobody has the dashboard
  * open. Each kind of alert is worded for what it is about and says what to do.
  *
  * WhatsApp rule that shapes this: a business may only write freely to a number
@@ -31,6 +33,7 @@ export const ALERT_KINDS = [
   'payment_claim', 'new_order', 'needs_human', 'payment_verified',
   'posts_to_approve', 'post_failed', 'post_published',
   'invoice_paid', 'invoice_overdue', 'new_booking',
+  'new_lead', 'library_low', 'channel_down', 'agent_failed', 'delivery_failed',
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
@@ -128,6 +131,46 @@ const REASONS: Record<AlertKind, Reason> = {
       example: 'Jane booked a haircut for Tue 3 Feb, 10:00',
     },
   },
+  new_lead: {
+    emoji: '👋', action: 'See the lead', link: '/leads',
+    template: {
+      name: 'shwari_alert_lead',
+      body: 'Someone new contacted your business: {{1}}. Open your dashboard to see them.',
+      example: 'Jane wrote to you on WhatsApp',
+    },
+  },
+  library_low: {
+    emoji: '🖼️', action: 'Add to your library', link: '/marketing',
+    template: {
+      name: 'shwari_alert_library',
+      body: 'Your marketing library needs new content: {{1}}. Open your dashboard to add photos or videos.',
+      example: 'No approved items are left to post',
+    },
+  },
+  channel_down: {
+    emoji: '🔌', action: 'Reconnect it', link: '/integrations',
+    template: {
+      name: 'shwari_alert_channel',
+      body: 'A channel stopped working at your business: {{1}}. Open your dashboard to reconnect it.',
+      example: 'Instagram authorization has expired',
+    },
+  },
+  agent_failed: {
+    emoji: '🚨', action: 'Reply in the inbox', link: '/inbox',
+    template: {
+      name: 'shwari_alert_agent',
+      body: 'An agent could not answer a customer at your business: {{1}}. Open your inbox to reply.',
+      example: 'Jane is waiting for an answer',
+    },
+  },
+  delivery_failed: {
+    emoji: '📭', action: 'Send it another way', link: '/invoices',
+    template: {
+      name: 'shwari_alert_undelivered',
+      body: 'A message to your customer was not delivered: {{1}}. Open your dashboard to send it again.',
+      example: 'Invoice INV-00017 did not reach Jane',
+    },
+  },
 };
 
 /** The general template: used for a test, and while a specific one is in review. */
@@ -149,6 +192,7 @@ const TEMPLATE_LANGUAGE = 'en';
 export interface AlertSettings {
   kinds: AlertKind[];
   telegram: boolean;
+  email: boolean;
 }
 
 export interface AlertRecipient {
@@ -168,7 +212,12 @@ export async function getAlertSettings(tenantId: string): Promise<AlertSettings>
   const kinds = Array.isArray(row?.alert_kinds)
     ? (row!.alert_kinds!.filter((k) => (ALERT_KINDS as readonly string[]).includes(k)) as AlertKind[])
     : DEFAULT_ALERT_KINDS;
-  return { kinds, telegram: row?.alert_telegram !== false };
+  // Read on its own: the column arrives with migration 0045, and asking for it
+  // above would lose the owner's other choices until then.
+  const { data: extra } = await serviceClient
+    .from('tenants').select('alert_email').eq('id', tenantId).maybeSingle();
+  const email = (extra as { alert_email?: boolean | null } | null)?.alert_email === true;
+  return { kinds, telegram: row?.alert_telegram !== false, email };
 }
 
 export async function listRecipients(tenantId: string): Promise<AlertRecipient[]> {
@@ -276,7 +325,7 @@ export interface AlertMessage {
 }
 
 export interface DeliveryResult {
-  channel: 'whatsapp' | 'telegram';
+  channel: 'whatsapp' | 'telegram' | 'email' | 'push';
   to: string;
   /** True only when the provider confirmed the alert arrived. */
   ok: boolean;
@@ -705,6 +754,56 @@ async function sendToTelegram(tenantId: string, recipients: AlertRecipient[], se
   return results;
 }
 
+// --- email and push ---------------------------------------------------------
+
+/**
+ * Which news is worth an email, on top of the bell, the phone and the chats.
+ * A test always goes.
+ *
+ * TODO(human): every kind the owner has ticked is emailed today. Decide which
+ * kinds are too frequent or too minor for an inbox and leave them out.
+ */
+export function emailWorthy(kind: string): boolean {
+  return true;
+}
+
+async function sendToEmail(tenantId: string, kind: string, m: AlertMessage): Promise<DeliveryResult[]> {
+  if (!isBrevoConfigured()) return [];
+  const { data: team } = await serviceClient.from('tenant_users')
+    .select('user_id').eq('tenant_id', tenantId).in('role', ['owner', 'manager']);
+  const users = await Promise.all((team ?? []).map((u: any) => serviceClient.auth.admin.getUserById(u.user_id)));
+  const addresses = users.map((u) => u.data?.user?.email).filter((e): e is string => Boolean(e));
+  const url = urlFor(kind, m);
+  // One message each, so nobody is shown a colleague's address.
+  return Promise.all(addresses.map(async (email): Promise<DeliveryResult> => {
+    const sent = await sendBrevoEmail({
+      to: [{ email }],
+      subject: flat(m.title),
+      htmlContent:
+        `<p><strong>${esc(flat(m.title))}</strong></p>` +
+        (m.body ? `<p>${esc(flat(m.body))}</p>` : '') +
+        `<p><a href="${esc(url)}">${esc(reasonOf(kind)?.action ?? 'Open your dashboard')}</a></p>`,
+      tags: ['alert'],
+      tenantId,
+    } as any).catch(() => ({ success: false }));
+    return sent.success
+      ? { channel: 'email', to: email, ok: true }
+      : { channel: 'email', to: email, ok: false, reason: 'The email service refused the message.' };
+  }));
+}
+
+async function sendToDevices(tenantId: string, kind: string, m: AlertMessage): Promise<DeliveryResult[]> {
+  const title = flat(m.title);
+  const body = flat(m.body ?? '');
+  const results = await sendPush(tenantId, {
+    title, body,
+    link: m.link?.startsWith('/') ? m.link : reasonOf(kind)?.link ?? '/',
+    // The same tag the open dashboard uses, so one event is one pop-up.
+    tag: `shwari:${title}:${body}`.slice(0, 120),
+  });
+  return results.map((r, i) => ({ channel: 'push' as const, to: `device ${i + 1}`, ...r }));
+}
+
 /**
  * Send one alert to everyone the owner has chosen. A real alert never throws:
  * one that cannot be delivered must not undo the thing it was about. A test
@@ -715,7 +814,7 @@ export async function deliverAlert(
   tenantId: string,
   kind: string,
   message: AlertMessage,
-  opts: { force?: boolean; confirmMs?: number } = {}
+  opts: { force?: boolean; confirmMs?: number; ownersEmailed?: boolean } = {}
 ): Promise<DeliveryResult[]> {
   const since = Date.now();
   try {
@@ -723,11 +822,22 @@ export async function deliverAlert(
     if (!opts.force && !(settings.kinds as string[]).includes(kind)) return [];
 
     const recipients = await listRecipients(tenantId);
-    const [wa, tg] = await Promise.all([
+    const email = settings.email && !opts.ownersEmailed && (opts.force || emailWorthy(kind));
+    // Settled one by one: a method that fails must not cost the others.
+    const sent = await Promise.allSettled([
       sendToWhatsApp(tenantId, recipients, kind, message),
       sendToTelegram(tenantId, recipients, settings, kind, message),
+      email ? sendToEmail(tenantId, kind, message) : Promise.resolve([]),
+      sendToDevices(tenantId, kind, message),
     ]);
-    const results = [...wa, ...tg];
+    const results: DeliveryResult[] = [];
+    for (const s of sent) {
+      if (s.status === 'fulfilled') results.push(...s.value);
+      else console.warn('[alerts] one method failed:', s.reason instanceof Error ? s.reason.message : s.reason);
+    }
+    // A test must not read "nobody to alert" when a method broke.
+    const broken = sent.find((s): s is PromiseRejectedResult => s.status === 'rejected');
+    if (opts.force && broken && !results.length) throw broken.reason;
     if (opts.confirmMs) await awaitReceipts(tenantId, results, since, opts.confirmMs);
     return results;
   } catch (e) {

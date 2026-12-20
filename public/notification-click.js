@@ -1,3 +1,19 @@
+// Pop-ups sent by the server, shown even when the app is closed. Every push must
+// show something: browsers withdraw the permission of one that stays silent.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { /* shown with the defaults */ }
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Shwari', {
+      body: data.body || '',
+      tag: data.tag,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      data: { link: data.link || '/' },
+    })
+  );
+});
+
 // A tap on a pop-up shown by the service worker opens the dashboard at its page.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
