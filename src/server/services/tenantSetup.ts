@@ -9,6 +9,8 @@ import { serviceClient } from '../supabase.js';
  * with no membership yet cannot pass RLS on tenants or tenant_users.
  */
 
+const reviewSignups = () => /^(1|on|true|yes)$/i.test(process.env.SHWARI_REVIEW_SIGNUPS ?? '');
+
 export function slugify(name: string): string {
   return (
     name
@@ -84,9 +86,12 @@ export async function createTenantForUser(input: CreateTenantInput): Promise<Cre
       order_prefix: slugify(businessName).slice(0, 3).toUpperCase() || 'ORD',
       // The wizard is not finished yet; /me uses this to route the user.
       onboarding_completed_at: null,
-      // Nobody is answered in this business's name until the platform admin
-      // has approved it.
-      status: 'pending',
+      // A new business goes live at once: waiting for a person lost people at
+      // the door. SHWARI_REVIEW_SIGNUPS=on brings the approval step back, and
+      // the platform admin can suspend a business either way.
+      ...(reviewSignups()
+        ? { status: 'pending' }
+        : { status: 'active', approved_at: new Date().toISOString() }),
     })
     .select('id, slug')
     .single();
@@ -113,7 +118,9 @@ export async function createTenantForUser(input: CreateTenantInput): Promise<Cre
   void raisePlatformAlert({
     kind: 'new_business',
     tenantId: tenant.id,
-    summary: `"${businessName}" has signed up and is waiting for approval.`,
+    summary: reviewSignups()
+      ? `"${businessName}" has signed up and is waiting for approval.`
+      : `"${businessName}" has signed up and is live.`,
   });
 
   return { tenantId: tenant.id, slug: tenant.slug, role: 'owner', created: true };

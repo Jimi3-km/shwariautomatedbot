@@ -32,11 +32,11 @@ function friendly(err: unknown): string {
   return raw || 'Something went wrong. Please try again.';
 }
 
-export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
-  const [mode, setMode] = useState<Mode>('login');
+export function AuthScreen({ onSignedIn, start = 'login' }: { onSignedIn: () => void; start?: 'login' | 'signup' }) {
+  const [mode, setMode] = useState<Mode>(start);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const [show, setShow] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,7 +80,6 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
 
   function switchMode(next: Mode) {
     setMode(next); setError(null); setNotice(null); setCode('');
-    if (next !== 'verify') setConfirm('');
   }
 
   function startVerifying(message: string) {
@@ -125,7 +124,6 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
       } else if (mode === 'signup') {
         const problem = passwordProblem(password, address);
         if (problem) throw new Error(problem);
-        if (password !== confirm) throw new Error('Those two passwords do not match.');
 
         const { data, error } = await sb.auth.signUp({
           email: address,
@@ -218,36 +216,31 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
           {(mode === 'login' || mode === 'signup') && (
             <Field label="Password">
               <Input
-                type="password" required value={password}
+                type={show ? 'text' : 'password'} required value={password}
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 onChange={(e) => setPassword(e.target.value)}
               />
+              <button
+                type="button" onClick={() => setShow(!show)} aria-pressed={show}
+                style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 4 }}
+              >
+                {show ? 'Hide password' : 'Show password'}
+              </button>
             </Field>
           )}
 
           {mode === 'signup' && (
-            <>
-              <ul style={{ listStyle: 'none', display: 'grid', gap: 4, margin: '-2px 0 2px' }}>
-                {rules.map((r) => (
-                  <li key={r.id} style={{
-                    display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5,
-                    color: r.ok ? 'var(--success)' : 'var(--text-3)',
-                  }}>
-                    {r.ok ? <Check size={13} /> : <Circle size={13} />}
-                    {r.label}
-                  </li>
-                ))}
-              </ul>
-              <Field
-                label="Confirm password"
-                error={confirm && confirm !== password ? 'These do not match yet.' : undefined}
-              >
-                <Input
-                  type="password" required value={confirm} autoComplete="new-password"
-                  onChange={(e) => setConfirm(e.target.value)}
-                />
-              </Field>
-            </>
+            <ul style={{ listStyle: 'none', display: 'grid', gap: 4, margin: '-2px 0 2px' }}>
+              {rules.map((r) => (
+                <li key={r.id} style={{
+                  display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5,
+                  color: r.ok ? 'var(--success)' : 'var(--text-3)',
+                }}>
+                  {r.ok ? <Check size={13} /> : <Circle size={13} />}
+                  {r.label}
+                </li>
+              ))}
+            </ul>
           )}
 
           {error && (

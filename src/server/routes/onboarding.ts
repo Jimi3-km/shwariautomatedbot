@@ -3,6 +3,7 @@ import { serviceClient } from '../supabase.js';
 import { currencyForCountry } from '../../shared/pricing.js';
 import { requireAuth, requireUser, requireWrite, requireAdmin, handler } from '../auth.js';
 import { createTenantForUser } from '../services/tenantSetup.js';
+import { pricedItems, SELLS_SERVICES } from '../services/priceList.js';
 import { allProviders, getProvider, ProviderError } from '../channels/providers/index.js';
 import type { ChannelProvider } from '../channels/providers/index.js';
 
@@ -245,6 +246,7 @@ onboardingRouter.post(
     const description = String(req.body?.description || '').trim();
     const tone = String(req.body?.tone || 'friendly').trim();
     const agentNameRaw = String(req.body?.agent_name || '').trim();
+    const mpesa = String(req.body?.mpesa || '').trim().slice(0, 120);
 
     if (!sells) {
       return res.status(400).json({ error: 'Please tell us what your business sells.' });
@@ -255,7 +257,7 @@ onboardingRouter.post(
 
     const { data: tenant, error: tErr } = await ctx.db
       .from('tenants')
-      .select('business_name, agent_name')
+      .select('business_name, agent_name, business_category, currency, payment_details')
       .eq('id', ctx.tenantId)
       .single();
 
@@ -268,7 +270,14 @@ onboardingRouter.post(
 
     const { error: bizErr } = await ctx.db
       .from('tenants')
-      .update({ business_description: description || null, agent_name: agentName })
+      .update({
+        business_description: description || `Sells: ${sells}`.slice(0, 2000),
+        agent_name: agentName,
+        // Only fills a blank: payment details are never overwritten from here.
+        ...(mpesa && !Object.keys(tenant.payment_details ?? {}).length
+          ? { payment_details: { 'M-Pesa': mpesa } }
+          : {}),
+      })
       .eq('id', ctx.tenantId);
     if (bizErr) {
       console.error('[onboarding] tenant update failed', bizErr);
@@ -305,9 +314,37 @@ onboardingRouter.post(
       return res.status(500).json({ error: "We couldn't save your settings. Please try again." });
     }
 
+    await fillEmptyCatalogue(ctx, sells, tenant.business_category, tenant.currency || 'KES');
+
     res.json({ agent_name: agentName, configured: true });
   })
 );
+
+/**
+ * The priced items the owner just typed become their first catalogue. Only
+ * into an empty one, and best effort: setup must not fail over it.
+ */
+async function fillEmptyCatalogue(
+  ctx: { tenantId: string; db: any }, sells: string, category: string | null, currency: string,
+) {
+  try {
+    const items = pricedItems(sells);
+    if (!items.length) return;
+    const [products, services] = await Promise.all(['products', 'services'].map((table) =>
+      ctx.db.from(table).select('id', { count: 'exact', head: true }).eq('tenant_id', ctx.tenantId)));
+    if (products.count || services.count) return;
+
+    const asServices = SELLS_SERVICES.test(category ?? '');
+    const { error } = await ctx.db.from(asServices ? 'services' : 'products').insert(items.map((i) => (
+      asServices
+        ? { tenant_id: ctx.tenantId, name: i.name, price_amount: i.price, booking_mode: 'enquiry', active: true }
+        : { tenant_id: ctx.tenantId, name: i.name, price: i.price, currency: i.currency ?? currency, in_stock: true }
+    )));
+    if (error) console.warn('[onboarding] catalogue not filled:', error.message);
+  } catch (e) {
+    console.warn('[onboarding] catalogue not filled:', e instanceof Error ? e.message : e);
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Step 4 — state and completion

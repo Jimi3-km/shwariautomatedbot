@@ -604,6 +604,7 @@ export const saveOnboardingAgent = (body: {
   description?: string;
   tone: AgentTone;
   agent_name?: string;
+  mpesa?: string;
 }) => request<{ agent_name: string; configured: boolean }>('/onboarding/agent', { method: 'POST', body });
 
 export const completeOnboarding = () =>

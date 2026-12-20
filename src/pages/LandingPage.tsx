@@ -120,12 +120,19 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
   // the auth screen in that case: it finishes the sign-in or shows the error.
   const [showAuth, setShowAuth] = React.useState(() => hasAuthCallback() || hasPendingInvite());
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [startFree, setStartFree] = React.useState(false);
   useScrollUnlock();
 
-  if (showAuth) return <AuthScreen onSignedIn={onSignedIn} />;
+  if (showAuth) return <AuthScreen onSignedIn={onSignedIn} start={startFree ? 'signup' : 'login'} />;
 
   // Someone already signed in goes to their dashboard.
-  const go = () => (signedIn ? window.location.assign('/') : setShowAuth(true));
+  const open = (free: boolean) => {
+    if (signedIn) return window.location.assign('/');
+    setStartFree(free);
+    setShowAuth(true);
+  };
+  const go = () => open(true);
+  const signIn = () => open(false);
 
   return (
     <div className="lp">
@@ -140,7 +147,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
           </div>
           <div className="lp-nav-right">
             <ThemeToggle className="lp-theme-btn" />
-            <button type="button" onClick={go} className="lp-link-btn">Sign in</button>
+            <button type="button" onClick={signIn} className="lp-link-btn">Sign in</button>
             <button type="button" onClick={go} className="lp-primary-btn lp-sm">Start Free</button>
           </div>
           <button
@@ -154,7 +161,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
           <div className="lp-dropdown">
             {NAV.map((n) => <a key={n.href} href={n.href} onClick={() => setMenuOpen(false)}>{n.label}</a>)}
             <hr />
-            <button type="button" onClick={() => { setMenuOpen(false); go(); }} className="lp-outline-btn lp-full">Sign in</button>
+            <button type="button" onClick={() => { setMenuOpen(false); signIn(); }} className="lp-outline-btn lp-full">Sign in</button>
             <button type="button" onClick={() => { setMenuOpen(false); go(); }} className="lp-primary-btn lp-full">Start Free</button>
           </div>
         )}
