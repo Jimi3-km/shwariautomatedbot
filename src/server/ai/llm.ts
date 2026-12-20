@@ -70,11 +70,19 @@ export class LlmNotConfiguredError extends Error {
 
 export class LlmError extends Error {
   readonly status: number;
-  constructor(message: string, status: number) {
+  /** The provider cannot run this model right now, whatever the status says. */
+  readonly unavailable: boolean;
+  constructor(message: string, status: number, unavailable = false) {
     super(message);
     this.name = 'LlmError';
     this.status = status;
+    this.unavailable = unavailable;
   }
+}
+
+/** The provider has withdrawn the model id for good. */
+function retired(err: unknown): boolean {
+  return err instanceof LlmError && (err.status === 404 || err.status === 410);
 }
 
 export function llmConfigured(): { configured: boolean; missing: string[] } {
@@ -193,20 +201,20 @@ export interface CompleteOptions {
 export async function complete(opts: CompleteOptions): Promise<Completion> {
   const profile = opts.profile ?? 'primary';
   const configured = (opts.model?.trim() || resolveModel(profile)).trim();
-  const model = retiredModels.get(configured) ?? configured;
+  const model = liveModel(configured);
   try {
     return await executeCompletion(opts, model);
   } catch (err) {
     // Not every hosted model accepts a forced tool call. One that refuses the
     // request is asked again the ordinary way rather than failing the turn.
-    if (opts.toolChoice === 'required' && err instanceof LlmError && (err.status === 400 || err.status === 422)) {
+    if (opts.toolChoice === 'required' && err instanceof LlmError && !err.unavailable && (err.status === 400 || err.status === 422)) {
       return complete({ ...opts, toolChoice: undefined });
     }
-    // The provider retires hosted models: the id that worked last month starts
-    // answering 404 or 410, and every turn fails until someone edits the
-    // environment. Rather than go dark, move to a model that is still served
-    // and remember the substitution for the life of this process.
-    if (err instanceof LlmError && (err.status === 404 || err.status === 410)) {
+    // A hosted model can stop answering while its id stays the same: retired
+    // for good (404/410), or broken for a while, which NVIDIA reports as HTTP
+    // 400 "DEGRADED function cannot be invoked". Rather than go dark, move to a
+    // model that does answer and remember the substitution.
+    if (err instanceof LlmError && (retired(err) || err.unavailable)) {
       const tried = new Set([model]);
       for (const candidate of substituteModels()) {
         if (tried.has(candidate)) continue;
@@ -214,26 +222,35 @@ export async function complete(opts: CompleteOptions): Promise<Completion> {
         if (opts.deadlineAt && opts.deadlineAt - Date.now() < 3_000) break;
         try {
           const result = await executeCompletion(opts, candidate);
-          retiredModels.set(configured, candidate);
+          substitutes.set(configured, {
+            model: candidate,
+            until: retired(err) ? Infinity : Date.now() + UNAVAILABLE_RETRY_MS,
+          });
           console.error(
-            `[llm] model "${configured}" is no longer served (HTTP ${err.status}); using "${candidate}" instead. ` +
-              'Update SHWARI_MODEL / SHWARI_PRIMARY_MODEL / SHWARI_FAST_MODEL.'
+            `[llm] model "${model}" is not answering (HTTP ${err.status}); using "${candidate}" instead.` +
+              (retired(err) ? ' Update SHWARI_MODEL / SHWARI_PRIMARY_MODEL / SHWARI_FAST_MODEL.' : '')
           );
           return result;
         } catch (e) {
-          if (!(e instanceof LlmError && (e.status === 404 || e.status === 410))) throw e;
+          // A substitute that is itself down or hanging is passed over. Anything
+          // else, such as a rejected key, would fail every model alike.
+          const skip = e instanceof LlmError && (retired(e) || e.unavailable || e.status >= 500 || e.status === 429);
+          if (!skip) throw e;
         }
       }
       throw new LlmError(
-        `The configured model "${configured}" is no longer served by the provider, and no substitute answered`,
-        err.status
+        retired(err)
+          ? `The configured model "${configured}" is no longer served by the provider, and no substitute answered`
+          : `The model "${configured}" is unavailable at the provider, and no substitute answered`,
+        err.status,
+        err.unavailable
       );
     }
 
     const retryable = err instanceof LlmError && (err.status >= 500 || err.status === 429);
     if (!retryable || profile === 'fallback') throw err;
 
-    const fallback = resolveModel('fallback');
+    const fallback = liveModel(resolveModel('fallback'));
     const rateLimited = (err as LlmError).status === 429;
     const timedOut = (err as LlmError).status === 504;
 
@@ -249,8 +266,16 @@ export async function complete(opts: CompleteOptions): Promise<Completion> {
   }
 }
 
-/** Configured model id → the substitute that answered after it was retired. */
-const retiredModels = new Map<string, string>();
+/** How long a temporary outage is remembered before the pinned model is tried again. */
+const UNAVAILABLE_RETRY_MS = 5 * 60_000;
+
+/** Configured model id → the substitute that answered while it could not. */
+const substitutes = new Map<string, { model: string; until: number }>();
+
+function liveModel(configured: string): string {
+  const substitute = substitutes.get(configured);
+  return substitute && Date.now() < substitute.until ? substitute.model : configured;
+}
 
 /**
  * Models to try, in order, when the configured one has been retired: the
@@ -262,7 +287,7 @@ function substituteModels(): string[] {
     // are built and tested against, not on whatever else happens to answer.
     DEFAULT_MODEL,
     modelOverrideAllowed() ? process.env.SHWARI_FALLBACK_MODEL : '',
-    'moonshotai/kimi-k3.1-pro',
+    'nvidia/nemotron-3.5-super-vl-120b-a12b',
     'nvidia/nemotron-3.5-lightning-30b-a3b',
   ]
     .map((m) => (m ?? '').trim())
@@ -456,7 +481,8 @@ async function executeCompletion(opts: CompleteOptions, model: string): Promise<
     // gateways, so only the status and a short reason are ever logged.
     const detail = await res.text().catch(() => '');
     console.error(`[llm] HTTP ${res.status}: ${detail.slice(0, 300)}`);
-    throw new LlmError(`The model rejected the request (HTTP ${res.status})`, res.status);
+    const unavailable = /DEGRADED function cannot be invoked/i.test(detail);
+    throw new LlmError(`The model rejected the request (HTTP ${res.status})`, res.status, unavailable);
   }
 
   const json: any = await res.json().catch(() => null);
