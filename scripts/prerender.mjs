@@ -6,6 +6,17 @@ const ORIGIN = 'https://ai.tryavora.space';
 const DIST = path.resolve(process.cwd(), 'dist');
 const PUBLIC = path.resolve(process.cwd(), 'public');
 
+// Who runs the service. Tryavora Technologies is not an incorporated company,
+// so it is named as a trading name, without "Ltd".
+const LEGAL_OPERATOR = 'Tryavora Technologies, a trading name of James Koikai';
+const LEGAL_ADDRESS = 'Nairobi, Kenya';
+const LEGAL_EMAIL = 'kimiinvestske@gmail.com';
+const LEGAL_PHONE = '+254783235082';
+const GOVERNING_LAW = 'the laws of Kenya';
+
+const EMAIL_LINK = `<a href="mailto:${LEGAL_EMAIL}">${LEGAL_EMAIL}</a>`;
+const PHONE_LINK = `<a href="tel:${LEGAL_PHONE}">${LEGAL_PHONE}</a>`;
+
 const ORG_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -72,9 +83,9 @@ const PAGES = [
   {
     route: '/about',
     title: 'About — Shwari Agents',
-    desc: 'About [COMPANY_LEGAL_NAME_PLACEHOLDER].',
+    desc: `About Shwari Agents, operated by ${LEGAL_OPERATOR}.`,
     h1: 'About Shwari Agents',
-    body: '<p>Operated by [COMPANY_LEGAL_NAME_PLACEHOLDER], [COMPANY_ADDRESS_PLACEHOLDER].</p>',
+    body: `<p>Operated by ${LEGAL_OPERATOR}, ${LEGAL_ADDRESS}.</p>`,
     ld: [ORG_LD],
   },
   {
@@ -82,7 +93,7 @@ const PAGES = [
     title: 'Contact — Shwari Agents',
     desc: 'Contact Shwari Agents support and privacy team.',
     h1: 'Contact Us',
-    body: '<p>Support: [SUPPORT_EMAIL_PLACEHOLDER]. Privacy / DPO: [PRIVACY_EMAIL_PLACEHOLDER].</p>',
+    body: `<p>Support and privacy requests: ${EMAIL_LINK} or ${PHONE_LINK}.</p>`,
     ld: [ORG_LD],
   },
   {
@@ -90,7 +101,7 @@ const PAGES = [
     title: 'Privacy Policy (DRAFT) — Shwari Agents',
     desc: 'Privacy Policy — DRAFT for lawyer review.',
     h1: 'Privacy Policy (DRAFT for lawyer review)',
-    body: '<p>Controller: [COMPANY_LEGAL_NAME_PLACEHOLDER]. AI-provider disclosure: messages sent to AI agents are processed by configured LLM inference providers (e.g. NVIDIA NIM) solely to generate responses and are not sold. CCPA: California residents may opt out via our <a href="/cookies">Cookie &amp; Privacy choices</a>.</p>',
+    body: `<p>Controller: ${LEGAL_OPERATOR}, ${LEGAL_ADDRESS}. Contact: ${EMAIL_LINK}. AI-provider disclosure: messages sent to AI agents are processed by configured LLM inference providers (e.g. NVIDIA NIM) solely to generate responses and are not sold. CCPA: California residents may opt out via our <a href="/cookies">Cookie &amp; Privacy choices</a>.</p>`,
     ld: [ORG_LD],
   },
   {
@@ -98,7 +109,7 @@ const PAGES = [
     title: 'Terms of Service (DRAFT) — Shwari Agents',
     desc: 'Terms of Service — DRAFT for lawyer review.',
     h1: 'Terms of Service (DRAFT for lawyer review)',
-    body: '<p>DRAFT for lawyer review. Governed by [GOVERNING_LAW_PLACEHOLDER].</p>',
+    body: `<p>DRAFT for lawyer review. Governed by ${GOVERNING_LAW}.</p>`,
     ld: [ORG_LD],
   },
   {
@@ -114,7 +125,7 @@ const PAGES = [
     title: 'Data Processing Addendum (DRAFT) — Shwari Agents',
     desc: 'DPA — DRAFT for lawyer review.',
     h1: 'Data Processing Addendum (DRAFT for lawyer review)',
-    body: '<p>DRAFT for lawyer review. Covers GDPR Art. 28 processor obligations for [COMPANY_LEGAL_NAME_PLACEHOLDER].</p>',
+    body: `<p>DRAFT for lawyer review. Covers GDPR Art. 28 processor obligations for ${LEGAL_OPERATOR}.</p>`,
     ld: [ORG_LD],
   },
   {
