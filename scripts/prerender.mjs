@@ -6,9 +6,8 @@ const ORIGIN = 'https://ai.tryavora.space';
 const DIST = path.resolve(process.cwd(), 'dist');
 const PUBLIC = path.resolve(process.cwd(), 'public');
 
-// Who runs the service. Tryavora Technologies is not an incorporated company,
-// so it is named as a trading name, without "Ltd".
-const LEGAL_OPERATOR = 'Tryavora Technologies, a trading name of James Koikai';
+// Who runs the service: a registered business name, not a limited company.
+const LEGAL_OPERATOR = 'Koikashua Ventures';
 const LEGAL_ADDRESS = 'Nairobi, Kenya';
 const LEGAL_EMAIL = 'kimiinvestske@gmail.com';
 const LEGAL_PHONE = '+254783235082';
