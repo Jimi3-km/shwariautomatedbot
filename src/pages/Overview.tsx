@@ -8,6 +8,7 @@ import {
   Avatar, Button, Card, EmptyState, ErrorState, LoadingState, PageHeader, Pill, StatTile,
 } from '../components/ui';
 import { OnboardingChecklist } from '../components/OnboardingChecklist';
+import { TryAssistant } from '../components/TryAssistant';
 import { desktopAlertsState, enableDesktopAlerts, needsHomeScreen } from '../lib/desktopAlerts';
 import type { Conversation, Lead } from '../types';
 import { formatMoney, humanize, relativeTime } from '../lib/format';
@@ -50,6 +51,8 @@ export function Overview() {
           {onboarding.data && !onboarding.data.dismissed && (
             <OnboardingChecklist data={onboarding.data} />
           )}
+
+          <TryAssistant />
 
           <PopupPrompt />
 

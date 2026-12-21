@@ -11,6 +11,7 @@ import {
   getChannelProviders, startChannelConnect,
 } from '../lib/api';
 import { EmbedSnippetBlock } from '../components/EmbedSnippetBlock';
+import { TryAssistant } from '../components/TryAssistant';
 import { ConnectChannelDialog } from '../components/ConnectChannelDialog';
 import { FacebookPagePicker } from '../components/FacebookPagePicker';
 import type { Channel, ChannelProviderInfo, EmbedSnippet, ProviderId } from '../types';
@@ -240,6 +241,7 @@ export function Integrations() {
 
           {/* The snippet is the whole of the setup, so it sits with the card. */}
           {liveEmbed && <EmbedSnippetBlock embed={liveEmbed} />}
+          {liveEmbed && <TryAssistant />}
         </div>
       </div>
 
