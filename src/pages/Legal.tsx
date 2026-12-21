@@ -173,7 +173,7 @@ function Privacy({ info }: { info: LegalInfo }) {
       </p>
       {FREE_BETA ? (
         <p>
-          <strong>Test preview.</strong> Shwari is free and for testing only. The AI provider, NVIDIA,
+          <strong>Beta.</strong> Shwari is free and for testing only. The AI provider, NVIDIA,
           may record messages sent to its trial service and use them to improve its products and AI
           models. Use made-up names, numbers and orders, and do not enter real personal information.
         </p>
@@ -300,9 +300,10 @@ function Terms({ info }: { info: LegalInfo }) {
 
       {FREE_BETA && (
         <>
-          <h2>Test preview</h2>
+          <h2>Beta</h2>
           <p>
-            Shwari is currently a free preview for testing and feedback. Do not use it to serve real
+            Accounts created during the beta get their first month free when paid plans open.
+            Shwari is currently a free beta for testing and feedback. Do not use it to serve real
             customers, and do not enter real personal, payment card or health information.
           </p>
         </>

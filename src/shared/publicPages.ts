@@ -16,7 +16,7 @@ export const FREE_BETA: boolean = true;
 export const BOOK_CALL_URL = 'https://shwari.tryavora.space';
 
 export const TEST_DATA_NOTICE =
-  'Free test preview. Use made-up names, numbers and orders only: the AI provider may record messages and use them to improve its models.';
+  'Free beta. Use made-up names, numbers and orders only: the AI provider may record messages and use them to improve its models.';
 
 /** One public page. */
 export interface PublicPage {
@@ -34,10 +34,10 @@ const ALL_PAGES: PublicPage[] = [
     path: '/',
     nav: 'Home',
     title: 'Shwari Agents: AI team for bookings, orders and customer chats',
-    desc: 'AI agents answer your customers on WhatsApp, Instagram, Messenger, Telegram and web chat, take bookings and orders, and send invoices. ' + (FREE_BETA ? 'Free test preview.' : 'Pay per booking.'),
+    desc: 'AI agents answer your customers on WhatsApp, Instagram, Messenger, Telegram and web chat, take bookings and orders, and send invoices. ' + (FREE_BETA ? 'Free beta.' : 'Pay per booking.'),
     h1: 'An AI team that answers your customers, takes the order and gets you paid.',
     intro: 'Shwari Agents is six AI agents working from your own catalogue. They answer on WhatsApp, Instagram, Messenger, Telegram and web chat, record orders and bookings, and send invoices and receipts.',
-    points: ['Answers from your own price list and services', 'Takes bookings and orders', FREE_BETA ? 'Free while in test preview' : 'You pay per booking or order, with a monthly cap'],
+    points: ['Answers from your own price list and services', 'Takes bookings and orders', FREE_BETA ? 'Free beta, first month free when paid plans open' : 'You pay per booking or order, with a monthly cap'],
   },
   {
     path: '/how-it-works',

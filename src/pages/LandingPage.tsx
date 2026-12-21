@@ -173,13 +173,19 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
         <section className="lp-hero">
           <div className="lp-w lp-hero-grid">
             <div className="lp-hero-copy">
-              <p className="lp-kicker">For businesses that sell in chats</p>
+              <p className="lp-kicker">{FREE_BETA ? 'Free beta for businesses that sell in chats' : 'For businesses that sell in chats'}</p>
               <h1 className="lp-h1">An AI team that <span className="lp-hl">answers</span> your customers, takes the order and gets you paid.</h1>
               <p className="lp-sub">
                 Shwari Agents is six AI agents working from your own catalogue. They answer on WhatsApp,
                 Instagram, Messenger, Telegram and web chat, record orders and bookings, and send
                 invoices and receipts. Customers pay you directly.
               </p>
+              {FREE_BETA && (
+                <p className="lp-sub">
+                  Invent a business and run it for 90 days. Free during the beta, and your first month is
+                  free when paid plans open. Made-up details only.
+                </p>
+              )}
               <div className="lp-hero-actions">
                 <button type="button" onClick={go} className="lp-primary-btn lp-lg">Start Free <ArrowRight size={16} aria-hidden="true" /></button>
                 <a href="/how-it-works" className="lp-outline-btn lp-lg">See how a sale happens</a>
