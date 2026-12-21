@@ -3,6 +3,7 @@ import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import { handler } from '../auth.js';
+import { serviceClient } from '../supabase.js';
 import { MarketingError, isUuid } from '../services/marketing.js';
 import { addDailyReel, recentDailyReels } from '../services/dailyReel.js';
 
@@ -13,8 +14,9 @@ import { addDailyReel, recentDailyReels } from '../services/dailyReel.js';
  *   x-daily-reel-secret: $DAILY_REEL_SECRET
  *
  * The secret is its own, not INTERNAL_API_SECRET, so it can be rotated alone,
- * and it can only reach one workspace: DAILY_REEL_TENANT_ID. With either unset
- * every call is refused. Everything it adds is a proposal the owner approves.
+ * and it can only reach one workspace: DAILY_REEL_TENANT, given as that
+ * workspace's id or its booking page name (shwari for ai.tryavora.space/b/shwari).
+ * With either unset every call is refused. Everything it adds is a proposal the owner approves.
  */
 export const dailyReelRouter = Router();
 
@@ -22,10 +24,18 @@ export const dailyReelRouter = Router();
 const MAX_BYTES = 4 * 1024 * 1024;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_BYTES, files: 1, fields: 6 } });
 
-function configured(): { secret: string; tenantId: string } | null {
+function configured(): { secret: string; tenant: string } | null {
   const secret = (process.env.DAILY_REEL_SECRET || '').trim();
-  const tenantId = (process.env.DAILY_REEL_TENANT_ID || '').trim();
-  return secret.length >= 32 && isUuid(tenantId) ? { secret, tenantId } : null;
+  const tenant = (process.env.DAILY_REEL_TENANT || '').trim().toLowerCase();
+  return secret.length >= 32 && /^[a-z0-9-]{2,64}$/.test(tenant) ? { secret, tenant } : null;
+}
+
+/** The one workspace the job may reach, by id or by booking page name. */
+async function tenantId(): Promise<string | null> {
+  const { tenant } = configured()!;
+  const { data } = await serviceClient
+    .from('tenants').select('id').eq(isUuid(tenant) ? 'id' : 'booking_slug', tenant).limit(1);
+  return Array.isArray(data) && data[0] ? String(data[0].id) : null;
 }
 
 function same(a: string, b: string): boolean {
@@ -49,7 +59,9 @@ dailyReelRouter.get(
   '/internal/daily-reel/history',
   requireDailyReelSecret,
   handler(async (_req, res) => {
-    res.json({ reels: await recentDailyReels(configured()!.tenantId) });
+    const id = await tenantId();
+    if (!id) return res.status(404).json({ error: 'DAILY_REEL_TENANT matches no workspace' });
+    res.json({ reels: await recentDailyReels(id) });
   })
 );
 
@@ -65,9 +77,11 @@ dailyReelRouter.post(
     const file = (req as Request & { file?: Express.Multer.File }).file;
     if (!file) return res.status(400).json({ error: 'file is required' });
     const body = (req.body ?? {}) as Record<string, unknown>;
+    const id = await tenantId();
+    if (!id) return res.status(404).json({ error: 'DAILY_REEL_TENANT matches no workspace' });
     try {
       const result = await addDailyReel({
-        tenantId: configured()!.tenantId,
+        tenantId: id,
         video: file.buffer,
         caption: String(body.caption ?? ''),
         about: String(body.about ?? ''),

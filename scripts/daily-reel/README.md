@@ -35,8 +35,8 @@ Do these from a clean device (this PC had credential-stealing malware).
    example with a password manager.
 3. **Vercel** (project settings, Environment Variables, Production):
    - `DAILY_REEL_SECRET`: the shared secret
-   - `DAILY_REEL_TENANT_ID`: Shwari's own workspace id (the tenant that owns
-     Instagram @shwari.agents)
+   - `DAILY_REEL_TENANT`: `shwari` (the booking page name in
+     ai.tryavora.space/b/shwari; the workspace id also works)
 
    Then redeploy.
 4. **GitHub** (repo Settings, Secrets and variables, Actions):
