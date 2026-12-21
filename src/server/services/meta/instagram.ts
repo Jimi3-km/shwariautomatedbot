@@ -474,6 +474,30 @@ export async function sendInstagramMessage(
 }
 
 /**
+ * One private message to someone who commented. Meta allows one per comment,
+ * within 7 days. Returns the id their answer will arrive from.
+ */
+export async function sendInstagramPrivateReply(
+  accessToken: string,
+  igUserId: string,
+  commentId: string,
+  text: string
+): Promise<string | null> {
+  const res = await fetch(`${INSTAGRAM_GRAPH_URL}/${igUserId}/messages`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ recipient: { comment_id: commentId }, message: { text } }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) await readMetaError(res, 'Instagram rejected the private reply');
+  const body = (await res.json().catch(() => null)) as { recipient_id?: string | number } | null;
+  return body?.recipient_id != null ? String(body.recipient_id) : null;
+}
+
+/**
  * Subscribe the connected professional account to this app's webhooks.
  *
  * With Instagram Login, authorizing the app is not enough: until the account

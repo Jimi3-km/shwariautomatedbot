@@ -96,7 +96,7 @@ async function handleEvents(body: unknown): Promise<void> {
 
   for (const comment of parseMetaComments(body)) {
     const channel = await resolveChannel(comment.platform, comment.accountId);
-    if (channel?.status === 'active') await handleComment(channel.tenantId, comment);
+    if (channel?.status === 'active') await handleComment(channel.tenantId, channel.id, comment);
   }
 
   if (!events.length) {

@@ -13,6 +13,7 @@ import {
   type ContentItem, type PostPatch, type Platform,
 } from '../services/marketing.js';
 import { sendReply } from '../services/comments.js';
+import { dmSettings } from '../services/commentDm.js';
 
 export const marketingRouter = Router();
 
@@ -73,22 +74,36 @@ function looksLike(buffer: Buffer, mime: string): boolean {
 function registerCommentRoutes() {
   marketingRouter.get('/comments', requireAuth, route(async (req, res) => {
     const ctx = req.ctx!;
+    const settings = await dmSettings(ctx.tenantId);
+    const columns = 'id, platform, author_name, body, reply, status, error, created_at, replied_at';
     const [{ data, error }, { data: tenant }] = await Promise.all([
       ctx.db.from('post_comments')
-        .select('id, platform, author_name, body, reply, status, error, created_at, replied_at')
+        // Before migration 0046 the private-message columns do not exist.
+        .select(settings ? `${columns}, dm_status, dm_text, dm_error` : columns)
         .eq('tenant_id', ctx.tenantId).order('created_at', { ascending: false }).limit(100),
       serviceClient.from('tenants').select('comment_auto_reply').eq('id', ctx.tenantId).maybeSingle(),
     ]);
     // Before migration 0043 there is nothing to list, which is not a fault.
-    res.json({ comments: error ? [] : data ?? [], available: !error, auto_reply: tenant?.comment_auto_reply === true });
+    res.json({
+      comments: error ? [] : data ?? [],
+      available: !error,
+      auto_reply: tenant?.comment_auto_reply === true,
+      dm: settings,
+    });
   }));
 
   marketingRouter.put('/comments/settings', requireAuth, requireAdmin, route(async (req, res) => {
-    const auto = req.body?.auto_reply === true;
-    const { error } = await serviceClient.from('tenants')
-      .update({ comment_auto_reply: auto }).eq('id', req.ctx!.tenantId);
+    const patch: Record<string, unknown> = {};
+    const { auto_reply, dm, keywords } = req.body ?? {};
+    if (typeof auto_reply === 'boolean') patch.comment_auto_reply = auto_reply;
+    if (typeof dm === 'boolean') patch.comment_dm = dm;
+    if (Array.isArray(keywords)) {
+      patch.comment_keywords = [...new Set(keywords.map((k) => text(k, 40).toLowerCase()).filter(Boolean))].slice(0, 30);
+    }
+    if (!Object.keys(patch).length) throw new MarketingError('There is nothing to save.', 400);
+    const { error } = await serviceClient.from('tenants').update(patch).eq('id', req.ctx!.tenantId);
     if (error) throw new MarketingError('Comment replies are not set up yet (a database update is pending).', 503);
-    res.json({ auto_reply: auto });
+    res.json({ saved: true });
   }));
 
   // What goes out is public, so only an owner or admin sends it.

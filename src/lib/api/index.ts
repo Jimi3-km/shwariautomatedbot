@@ -873,15 +873,19 @@ export interface PostComment {
   status: 'waiting' | 'sending' | 'replied' | 'ignored';
   error: string | null;
   created_at: string;
+  dm_status?: 'sending' | 'sent' | 'failed' | 'skipped' | null;
+  dm_text?: string | null;
+  dm_error?: string | null;
 }
+export interface CommentDmSettings { enabled: boolean; keywords: string[] }
 export const getComments = () =>
-  request<{ comments: PostComment[]; available: boolean; auto_reply: boolean }>('/comments');
+  request<{ comments: PostComment[]; available: boolean; auto_reply: boolean; dm?: CommentDmSettings | null }>('/comments');
 export const sendCommentReply = (id: string, message: string) =>
   request<{ sent: boolean }>(`/comments/${id}/reply`, { method: 'POST', body: { message } });
 export const ignoreComment = (id: string) =>
   request<{ ignored: boolean }>(`/comments/${id}/ignore`, { method: 'POST', body: {} });
-export const setCommentAutoReply = (auto_reply: boolean) =>
-  request<{ auto_reply: boolean }>('/comments/settings', { method: 'PUT', body: { auto_reply } });
+export const saveCommentSettings = (body: { auto_reply?: boolean; dm?: boolean; keywords?: string[] }) =>
+  request<{ saved: boolean }>('/comments/settings', { method: 'PUT', body });
 
 export const savePostingSettings = (body: Partial<PostingSettings>) =>
   request<{ settings: PostingSettings }>('/posting-settings', { method: 'PUT', body });

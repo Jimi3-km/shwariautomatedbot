@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MessageSquare } from 'lucide-react';
-import { getComments, ignoreComment, sendCommentReply, setCommentAutoReply, type PostComment } from '../lib/api';
+import { getComments, ignoreComment, saveCommentSettings, sendCommentReply, type CommentDmSettings, type PostComment } from '../lib/api';
 import { useAsync, useMutation, useVisiblePolling } from '../hooks';
 import { relativeTime } from '../lib/format';
 import { Button, Card, EmptyState, ErrorState, InlineError, LoadingState, Pill, Textarea, useToast } from './ui';
@@ -10,7 +10,7 @@ export function CommentsTab({ isAdmin }: { isAdmin: boolean }) {
   const state = useAsync(() => getComments(), []);
   useVisiblePolling(state.reload, 45_000);
   const auto = useMutation(async (on: boolean) => {
-    await setCommentAutoReply(on);
+    await saveCommentSettings({ auto_reply: on });
     state.reload();
   });
 
@@ -39,6 +39,7 @@ export function CommentsTab({ isAdmin }: { isAdmin: boolean }) {
         </label>
       )}
       <InlineError message={auto.error} />
+      {isAdmin && state.data.dm && <DmSettingsCard settings={state.data.dm} onSaved={state.reload} />}
 
       {state.data.available && !state.data.comments.length && (
         <EmptyState
@@ -52,6 +53,49 @@ export function CommentsTab({ isAdmin }: { isAdmin: boolean }) {
         <CommentRow key={c.id} comment={c} isAdmin={isAdmin} onDone={state.reload} />
       ))}
     </div>
+  );
+}
+
+function DmSettingsCard({ settings, onSaved }: { settings: CommentDmSettings; onSaved: () => void }) {
+  const toast = useToast();
+  const [edited, setEdited] = useState<string | null>(null);
+  const words = edited ?? settings.keywords.join(', ');
+  const toggle = useMutation(async (on: boolean) => {
+    await saveCommentSettings({ dm: on });
+    onSaved();
+  });
+  const save = useMutation(async () => {
+    await saveCommentSettings({ keywords: words.split(',').map((w) => w.trim()).filter(Boolean) });
+    toast.push('success', 'Keywords saved.');
+    setEdited(null);
+    onSaved();
+  });
+
+  return (
+    <Card>
+      <div style={{ display: 'grid', gap: 8, fontSize: 13 }}>
+        <label style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
+          <input type="checkbox" checked={settings.enabled} disabled={toggle.busy}
+            onChange={(e) => toggle.run(e.target.checked)} style={{ marginTop: 3 }} />
+          <span>
+            Send a private message to anyone whose comment uses a keyword or asks about a product or service.
+            It is sent without waiting for you; a complaint gets an apology and is left to you.
+          </span>
+        </label>
+        <Textarea rows={2} value={words} onChange={(e) => setEdited(e.target.value)}
+          placeholder="Keywords, separated by commas, e.g. price, info, menu" aria-label="Keywords" />
+        <p style={{ fontSize: 12, color: 'var(--text-3)' }}>
+          Instagram and Facebook allow one private message per comment, within 7 days, and no more until the person
+          replies. People who do not follow you find it in message requests.
+        </p>
+        <InlineError message={toggle.error || save.error} />
+        <div>
+          <Button size="sm" variant="subtle" loading={save.busy} disabled={edited === null} onClick={() => save.run()}>
+            Save keywords
+          </Button>
+        </div>
+      </div>
+    </Card>
   );
 }
 
@@ -85,6 +129,14 @@ function CommentRow({ comment, isAdmin, onDone }: { comment: PostComment; isAdmi
 
         {comment.status === 'replied' && comment.reply && (
           <p style={{ fontSize: 13, color: 'var(--text-2)', wordBreak: 'break-word' }}>You: {comment.reply}</p>
+        )}
+        {comment.dm_status && (
+          <div style={{ fontSize: 13, color: 'var(--text-2)', wordBreak: 'break-word' }}>
+            {comment.dm_status === 'sent' && <>Private message sent: {comment.dm_text}</>}
+            {comment.dm_status === 'sending' && <>Private message not confirmed: {comment.dm_text}</>}
+            {comment.dm_status === 'failed' && <InlineError message={`Private message not sent: ${comment.dm_error}`} />}
+            {comment.dm_status === 'skipped' && <>Private message: {comment.dm_error}</>}
+          </div>
         )}
         {comment.status === 'waiting' && isAdmin && (
           <>

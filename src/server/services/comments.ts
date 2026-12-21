@@ -4,6 +4,7 @@ import { INSTAGRAM_GRAPH_URL, META_GRAPH_URL } from '../config/meta.js';
 import { loadToken } from './meta/tokens.js';
 import { withAppSecretProof } from './meta/whatsapp.js';
 import { marketingAgentOff, MarketingError } from './marketing.js';
+import { privateReply } from './commentDm.js';
 import type { ParsedComment } from '../channels/meta/comments.js';
 
 /**
@@ -97,7 +98,7 @@ export async function sendReply(tenantId: string, id: string, message: string): 
 }
 
 /** A comment arrived: keep it, draft an answer, and send it if the owner asked for that. */
-export async function handleComment(tenantId: string, comment: ParsedComment): Promise<void> {
+export async function handleComment(tenantId: string, channelId: string, comment: ParsedComment): Promise<void> {
   const { data: tenant } = await serviceClient
     .from('tenants').select('status, agents_paused, comment_auto_reply').eq('id', tenantId).maybeSingle();
   if (!tenant || tenant.status !== 'active') return;
@@ -118,6 +119,9 @@ export async function handleComment(tenantId: string, comment: ParsedComment): P
     if (error && error.code !== '23505') console.warn('[comments] could not store a comment:', error.message);
     return;
   }
+
+  // The private message does not wait for, or depend on, the public reply.
+  await privateReply({ tenantId, channelId, rowId: row.id, comment, paused: tenant.agents_paused === true });
 
   if (tenant.agents_paused || await marketingAgentOff(tenantId)) return;
   const reply = await draftReply(tenantId, comment.text);

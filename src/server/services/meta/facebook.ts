@@ -217,6 +217,24 @@ export async function sendMessengerMessage(
   });
 }
 
+/**
+ * One private message to someone who commented on the Page's post. Meta allows
+ * one per comment, within 7 days. Returns the id their answer will arrive from.
+ */
+export async function sendPagePrivateReply(
+  pageToken: string,
+  pageId: string,
+  commentId: string,
+  text: string
+): Promise<string | null> {
+  const json = await graph<{ recipient_id?: string | number }>(`/${encodeURIComponent(pageId)}/messages`, {
+    token: pageToken,
+    method: 'POST',
+    json: { recipient: { comment_id: commentId }, message: { text } },
+  });
+  return json.recipient_id != null ? String(json.recipient_id) : null;
+}
+
 /** One photo, by address: Messenger fetches it itself. */
 export async function sendMessengerImage(
   pageToken: string,
