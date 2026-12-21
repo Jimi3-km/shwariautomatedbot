@@ -5,6 +5,7 @@ import {
   completeOnboarding, startChannelConnect,
 } from '../lib/api';
 import { useMutation } from '../hooks';
+import { BOOK_CALL_URL, FREE_BETA, TEST_DATA_NOTICE } from '../shared/publicPages';
 import { Button, Card, Field, Input, Textarea, Select, InlineError, LoadingState } from '../components/ui';
 
 /**
@@ -31,6 +32,7 @@ export function Onboarding({ onFinished, onSignOut }: {
   const [category, setCategory] = useState('');
   const [sells, setSells] = useState('');
   const [mpesa, setMpesa] = useState('');
+  const [agreed, setAgreed] = useState(!FREE_BETA);
   const [timezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
 
   // Someone who left part way comes back with what they already gave.
@@ -101,9 +103,18 @@ export function Onboarding({ onFinished, onSignOut }: {
                 <Input value={mpesa} placeholder="e.g. Till 123456" onChange={(e) => setMpesa(e.target.value)} />
               </Field>
 
+              {FREE_BETA && (
+                <label style={{ display: 'flex', gap: 8, fontSize: 13, color: 'var(--text-2)' }}>
+                  <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+                  <span>
+                    {TEST_DATA_NOTICE} I agree. <a href={BOOK_CALL_URL} target="_blank" rel="noreferrer">Book a free setup call</a>.
+                  </span>
+                </label>
+              )}
+
               <Button
                 type="submit" variant="solid" size="lg" style={{ width: '100%' }} icon={<ArrowRight size={14} />}
-                loading={launch.busy} disabled={!name.trim() || !sells.trim()}
+                loading={launch.busy} disabled={!name.trim() || !sells.trim() || !agreed}
               >
                 Start my assistant
               </Button>

@@ -8,6 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { serviceClient } from '../supabase.js';
+import { FREE_BETA } from '../../shared/publicPages.js';
 import { FREE_UNDER, MONTHLY_CAP, rateFor, type Money } from '../../shared/pricing.js';
 import { billingCurrency } from './paystack.js';
 
@@ -73,6 +74,15 @@ const describe = (kind: ResultKind, record: any) => ({
 
 /** Charge everything that is due. Safe to run as often as anything likes. */
 export async function chargeDueResults(db: SupabaseClient = serviceClient, now = new Date()): Promise<number> {
+  // Settled as free, so they still count in analysis and are never charged later.
+  if (FREE_BETA) {
+    const { error } = await db.from('billing_results')
+      .update({ status: 'free', reason: 'Free test preview', settled_at: now.toISOString() })
+      .eq('status', 'pending');
+    if (error) throw new Error(error.message);
+    return 0;
+  }
+
   const { data: pending, error } = await db.from('billing_results')
     .select('id, tenant_id, kind, record_id, created_at').eq('status', 'pending')
     .order('created_at', { ascending: true }).limit(500);

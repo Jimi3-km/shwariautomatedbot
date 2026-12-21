@@ -5,7 +5,6 @@
 ## Public Pages
 - [Home](https://ai.tryavora.space/): Platform overview and live product tour.
 - [Features](https://ai.tryavora.space/features): Omnichannel AI agents, booking websites, product catalogues, invoices, and payments.
-- [Pricing](https://ai.tryavora.space/pricing): Plans and usage tiers.
 - [FAQ](https://ai.tryavora.space/faq): Frequently asked questions.
 - [About](https://ai.tryavora.space/about): Company information.
 - [Contact](https://ai.tryavora.space/contact): Support and privacy contact.

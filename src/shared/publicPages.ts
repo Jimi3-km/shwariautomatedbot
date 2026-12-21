@@ -3,6 +3,22 @@
  * heading. Read by the app and by scripts/prerender.mjs, so search engines see
  * the same words as people.
  */
+/**
+ * The free test preview.
+ *
+ * NVIDIA's trial terms, which the AI model runs under, allow testing and
+ * evaluation only and no personal data. While FREE_BETA is true nothing is
+ * charged, pricing is hidden and people are told to use made-up details.
+ * Set it to false once the model is on a paid plan, and pricing comes back.
+ */
+export const FREE_BETA: boolean = true;
+
+export const BOOK_CALL_URL = 'https://shwari.tryavora.space';
+
+export const TEST_DATA_NOTICE =
+  'Free test preview. Use made-up names, numbers and orders only: the AI provider may record messages and use them to improve its models.';
+
+/** One public page. */
 export interface PublicPage {
   path: string;
   nav: string;
@@ -13,15 +29,15 @@ export interface PublicPage {
   points: string[];
 }
 
-export const PUBLIC_PAGES: PublicPage[] = [
+const ALL_PAGES: PublicPage[] = [
   {
     path: '/',
     nav: 'Home',
     title: 'Shwari Agents: AI team for bookings, orders and customer chats',
-    desc: 'AI agents answer your customers on WhatsApp, Instagram, Messenger, Telegram and web chat, take bookings and orders, and send invoices. Pay per booking.',
+    desc: 'AI agents answer your customers on WhatsApp, Instagram, Messenger, Telegram and web chat, take bookings and orders, and send invoices. ' + (FREE_BETA ? 'Free test preview.' : 'Pay per booking.'),
     h1: 'An AI team that answers your customers, takes the order and gets you paid.',
     intro: 'Shwari Agents is six AI agents working from your own catalogue. They answer on WhatsApp, Instagram, Messenger, Telegram and web chat, record orders and bookings, and send invoices and receipts.',
-    points: ['Answers from your own price list and services', 'Takes bookings and orders', 'You pay per booking or order, with a monthly cap'],
+    points: ['Answers from your own price list and services', 'Takes bookings and orders', FREE_BETA ? 'Free while in test preview' : 'You pay per booking or order, with a monthly cap'],
   },
   {
     path: '/how-it-works',
@@ -78,6 +94,9 @@ export const PUBLIC_PAGES: PublicPage[] = [
     points: ['Salons, spas and shops: KES 150 each', 'Never more than KES 15,000 in fees a month', 'Bookings your staff type in are free'],
   },
 ];
+
+/** Pricing is kept, and hidden while everything is free. */
+export const PUBLIC_PAGES: PublicPage[] = ALL_PAGES.filter((p) => !(FREE_BETA && p.path === '/pricing'));
 
 export const publicPage = (pathname: string): PublicPage | null =>
   PUBLIC_PAGES.find((p) => p.path === (pathname.replace(/\/+$/, '') || '/')) ?? null;

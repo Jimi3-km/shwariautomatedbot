@@ -1,3 +1,4 @@
+import { BOOK_CALL_URL, FREE_BETA } from '../shared/publicPages';
 import { detectInAppBrowser, type InAppBrowser } from '../lib/inAppBrowser';
 import { OpenInBrowserDialog } from '../components/ConnectHelp';
 import { getFacebookPages } from '../lib/api';
@@ -141,6 +142,13 @@ export function Integrations() {
         title="Integrations"
         subtitle="Connect the places your customers already message you."
       />
+
+      {FREE_BETA && (
+        <p style={{ fontSize: 13, color: 'var(--text-2)', padding: '0 20px 10px' }}>
+          Instagram, Facebook and WhatsApp only work after we add your account as a tester with Meta.{' '}
+          <a href={BOOK_CALL_URL} target="_blank" rel="noreferrer">Book a call</a> first. Telegram and web chat need no approval.
+        </p>
+      )}
 
       <InlineError message={disconnect.error ?? beginOAuth.error ?? connectWebchat.error} />
 

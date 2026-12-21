@@ -3,6 +3,7 @@ import { Save, LogOut, Plus, X } from 'lucide-react';
 import { getBusiness, updateBusiness, getSupabase } from '../lib/api';
 import { TeamPanel } from '../components/TeamPanel';
 import { BillingPanel } from '../components/BillingPanel';
+import { FREE_BETA } from '../shared/publicPages';
 import { AlertsPanel } from '../components/AlertsPanel';
 import { ReceiptDesignPanel } from '../components/ReceiptDesignPanel';
 import type { Tenant } from '../types';
@@ -45,12 +46,12 @@ const TABS = [
   { id: 'billing', label: 'Billing' },
   { id: 'account', label: 'Account' },
   { id: 'booking', label: 'Booking' },
-];
+].filter((t) => !(FREE_BETA && t.id === 'billing'));
 
 export function Settings() {
   const { isAdmin } = useSession();
   // Checkout returns here with ?tab=billing.
-  const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get('tab') === 'billing' ? 'billing' : 'business'));
+  const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get('tab') === 'billing' && !FREE_BETA ? 'billing' : 'business'));
   const state = useAsync(() => getBusiness(), []);
 
   if (state.loading && !state.data) {

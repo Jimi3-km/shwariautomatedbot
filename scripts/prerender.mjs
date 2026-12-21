@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { PUBLIC_PAGES } from '../src/shared/publicPages.ts';
+import { PUBLIC_PAGES, FREE_BETA, TEST_DATA_NOTICE } from '../src/shared/publicPages.ts';
 
 const ORIGIN = 'https://ai.tryavora.space';
 const DIST = path.resolve(process.cwd(), 'dist');
@@ -100,7 +100,7 @@ const PAGES = [
     title: 'Privacy Policy (DRAFT) — Shwari Agents',
     desc: 'Privacy Policy — DRAFT for lawyer review.',
     h1: 'Privacy Policy (DRAFT for lawyer review)',
-    body: `<p>Controller: ${LEGAL_OPERATOR}, ${LEGAL_ADDRESS}. Contact: ${EMAIL_LINK}. AI-provider disclosure: messages sent to AI agents are processed by configured LLM inference providers (e.g. NVIDIA NIM) solely to generate responses and are not sold. CCPA: California residents may opt out via our <a href="/cookies">Cookie &amp; Privacy choices</a>.</p>`,
+    body: `<p>Controller: ${LEGAL_OPERATOR}, ${LEGAL_ADDRESS}. Contact: ${EMAIL_LINK}. AI-provider disclosure: messages sent to AI agents are processed by configured LLM inference providers (e.g. NVIDIA NIM) to generate responses and are not sold.${FREE_BETA ? ` ${TEST_DATA_NOTICE}` : ''} CCPA: California residents may opt out via our <a href="/cookies">Cookie &amp; Privacy choices</a>.</p>`,
     ld: [ORG_LD],
   },
   {

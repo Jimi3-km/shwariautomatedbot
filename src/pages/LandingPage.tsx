@@ -13,7 +13,7 @@ import { AlertsExplainer, MarketingExplainer } from '../components/landing/Expla
 import { Flow, ScreenTour } from '../components/landing/Visuals';
 import { HeroArt, HomeFloats, ChannelStrip } from '../components/landing/HeroArt';
 import { PricingTable } from '../components/landing/Pricing';
-import { PUBLIC_PAGES, publicPage, type PublicPage } from '../shared/publicPages';
+import { PUBLIC_PAGES, publicPage, BOOK_CALL_URL, FREE_BETA, TEST_DATA_NOTICE, type PublicPage } from '../shared/publicPages';
 
 /**
  * The public landing page.
@@ -209,7 +209,9 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                 <Ticks items={page.points} />
                 <div className="lp-hero-actions">
                   <button type="button" onClick={go} className="lp-primary-btn lp-lg">Start Free <ArrowRight size={16} aria-hidden="true" /></button>
-                  {page.path !== '/pricing' && <a href="/pricing" className="lp-outline-btn lp-lg">See pricing</a>}
+                  {FREE_BETA
+                    ? <a href={BOOK_CALL_URL} className="lp-outline-btn lp-lg">Book a free setup call</a>
+                    : page.path !== '/pricing' && <a href="/pricing" className="lp-outline-btn lp-lg">See pricing</a>}
                 </div>
               </div>
               <HeroArt path={page.path} />
@@ -574,9 +576,12 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                 <h2>Start with your own catalogue.</h2>
                 <p>
                   Create an account, tell Shwari about your business and connect a channel.
-                  New businesses are reviewed before their agents start answering customers.
+                  {FREE_BETA ? TEST_DATA_NOTICE : ''}
                 </p>
                 <button type="button" onClick={go} className="lp-primary-btn lp-lg">Start Free <ArrowRight size={16} aria-hidden="true" /></button>
+                {FREE_BETA && (
+                  <p><a href={BOOK_CALL_URL}>Book a free setup call</a> and we will set you up.</p>
+                )}
               </div>
             </Reveal>
           </div>

@@ -1,3 +1,5 @@
+import { FREE_BETA } from '../../../shared/publicPages.js';
+
 /**
  * The embeddable web chat widget.
  *
@@ -50,7 +52,7 @@ export const WIDGET_SOURCE = String.raw`(function () {
   var accent = attr('data-accent', '#4f46e5');
   var title = attr('data-title', '');
   var subtitle = attr('data-subtitle', 'We typically reply in a few minutes');
-  var greeting = attr('data-greeting', 'Hi! How can we help?');
+  var greeting = attr('data-greeting', 'Hi! How can we help?${FREE_BETA ? ' This is a test preview, so please do not share real personal details.' : ''}');
   var launchLabel = attr('data-label', '');
   var side = attr('data-position', 'right') === 'left' ? 'left' : 'right';
 

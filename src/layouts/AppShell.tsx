@@ -7,6 +7,7 @@ import {
   BarChart3, Bot, Plug, Settings as SettingsIcon, LogOut, Menu, Search, Bell, ChevronDown, Check,
   Sparkles, CalendarDays, LifeBuoy, Wrench, ShieldCheck, SlidersHorizontal, Megaphone, Building2, FileText,
 } from 'lucide-react';
+import { BOOK_CALL_URL, FREE_BETA, TEST_DATA_NOTICE } from '../shared/publicPages';
 import { setActiveTenant, type ActivityCounts } from '../lib/api';
 import type { SeenPage } from '../app/SessionContext';
 
@@ -240,7 +241,7 @@ function StatusBanners() {
           ? 'Your agents have been paused by support and are not answering customers. Messages still arrive in your inbox.'
           : null;
 
-  if (!supportMode && !notice) return null;
+  if (!supportMode && !notice && !FREE_BETA) return null;
   return (
     <div role="status">
       {supportMode && (
@@ -252,6 +253,11 @@ function StatusBanners() {
         </div>
       )}
       {notice && <div className="shell-banner shell-banner-notice">{notice}</div>}
+      {FREE_BETA && (
+        <div className="shell-banner shell-banner-notice">
+          <span>{TEST_DATA_NOTICE} <a href={BOOK_CALL_URL} target="_blank" rel="noreferrer">Book a setup call</a></span>
+        </div>
+      )}
     </div>
   );
 }

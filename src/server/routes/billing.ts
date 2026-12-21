@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { serviceClient } from '../supabase.js';
 import { requireAuth, requireAdmin, requireOwner, handler } from '../auth.js';
 import { MONTHLY_CAP, rateFor, type Money } from '../../shared/pricing.js';
+import { FREE_BETA } from '../../shared/publicPages.js';
 import { requestOrigin, safeReturnOrigin } from '../config/origins.js';
 import { OFFICIAL_APP_URL } from '../services/authEmail.js';
 import {
@@ -13,6 +14,8 @@ import {
  * it; owners and managers add to it.
  */
 export const billingRouter = Router();
+
+const FREE_NOW = 'Shwari is free during the test preview. There is nothing to pay.';
 
 async function currencyOf(tenantId: string): Promise<string> {
   const { data } = await serviceClient.from('tenants').select('currency').eq('id', tenantId).maybeSingle();
@@ -52,6 +55,7 @@ billingRouter.post(
   requireAuth,
   requireOwner,
   handler(async (req, res) => {
+    if (FREE_BETA) return res.status(409).json({ error: FREE_NOW });
     const ctx = req.ctx!;
     const { error } = await serviceClient.from('billing_accounts')
       .upsert({ tenant_id: ctx.tenantId, accepted_by: ctx.userId }, { onConflict: 'tenant_id', ignoreDuplicates: true });
@@ -65,6 +69,7 @@ billingRouter.post(
   requireAuth,
   requireAdmin,
   handler(async (req, res) => {
+    if (FREE_BETA) return res.status(409).json({ error: FREE_NOW });
     const ctx = req.ctx!;
     if (!paystackConfigured()) return res.status(503).json({ error: 'Online top-up is not set up yet.' });
     if (!ctx.email) return res.status(400).json({ error: 'Your account needs an email address to pay.' });

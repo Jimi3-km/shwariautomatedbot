@@ -15,6 +15,7 @@ export { legalRoute } from './legalRoute';
 export type { LegalKind } from './legalRoute';
 import { BrandMark } from '../components/BrandMark';
 import type { LegalKind } from './legalRoute';
+import { FREE_BETA } from '../shared/publicPages';
 
 interface LegalInfo { operator: string; contact_email: string | null; contact_phone: string | null }
 
@@ -170,10 +171,18 @@ function Privacy({ info }: { info: LegalInfo }) {
         at the business can take over any conversation. An agent never confirms that a payment has
         been received: a person at the business checks and confirms each one.
       </p>
-      <p>
-        Messages are not used to train AI models for anyone else. Within a business's own account,
-        corrections its staff make are used to improve that business's own agents.
-      </p>
+      {FREE_BETA ? (
+        <p>
+          <strong>Test preview.</strong> Shwari is free and for testing only. The AI provider, NVIDIA,
+          may record messages sent to its trial service and use them to improve its products and AI
+          models. Use made-up names, numbers and orders, and do not enter real personal information.
+        </p>
+      ) : (
+        <p>
+          Messages are not used to train AI models for anyone else. Within a business's own account,
+          corrections its staff make are used to improve that business's own agents.
+        </p>
+      )}
 
       <h2>Who it is shared with</h2>
       <p>Only the companies needed to run the service, each acting on our instructions:</p>
@@ -288,6 +297,16 @@ function Terms({ info }: { info: LegalInfo }) {
         providers and the AI model provider. They may change, limit or withdraw access, and messages
         may be delayed or refused by them. We are not responsible for their decisions or outages.
       </p>
+
+      {FREE_BETA && (
+        <>
+          <h2>Test preview</h2>
+          <p>
+            Shwari is currently a free preview for testing and feedback. Do not use it to serve real
+            customers, and do not enter real personal, payment card or health information.
+          </p>
+        </>
+      )}
 
       <h2>Fees</h2>
       <p>If fees apply to your plan they will be shown to you before you are charged. Charges already incurred are not refunded unless the law requires or we agree otherwise.</p>
