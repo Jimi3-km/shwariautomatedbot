@@ -1,0 +1,59 @@
+# Daily reel
+
+One new reel a day for Shwari's own Instagram and Facebook, made with Gemini
+and run by GitHub Actions (`.github/workflows/daily-reel.yml`), so it works
+with every computer switched off.
+
+Each day at 06:30 Nairobi:
+
+1. It asks Shwari which daily reels already exist, so the new one is different.
+2. Gemini writes a 4 to 6 scene script, using only the claims in `facts.md`.
+3. It checks the script twice: local rules (banned words, numbers, "an agent
+   confirms a payment"), then a second Gemini review against `facts.md`. If
+   either finds a problem, Gemini rewrites it, up to 4 tries. If no draft passes,
+   the run fails and nothing is sent.
+4. Gemini TTS voices each scene. If Gemini TTS fails, it uses the approved
+   edge-tts voice (`en-US-AvaMultilingualNeural`, +4%) instead.
+5. `render.py` draws the reel (1080x1920, the same look as the 19 Dec reels,
+   with the "AI-generated visuals and voice" label), mixed at -14 LUFS and kept
+   under 4 MB.
+6. It sends the reel to Shwari (`POST /api/internal/daily-reel`). Shwari adds it
+   to the Library and puts it on tomorrow's 18:00 slot on every connected
+   platform as **Needs approval**. If that slot holds an older reel, the older
+   one is taken off; a photo keeps its slot and the reel goes to the next free
+   time instead (13:00, 15:00 or 20:00).
+
+Nothing is published until you approve it on the Marketing calendar. Each run
+also keeps the video and script as a downloadable artifact for 14 days.
+
+## One-time setup
+
+Do these from a clean device (this PC had credential-stealing malware).
+
+1. **Gemini key.** In Google AI Studio (aistudio.google.com), create an API key.
+2. **Shared secret.** Make a random string of at least 32 characters, for
+   example with a password manager.
+3. **Vercel** (project settings, Environment Variables, Production):
+   - `DAILY_REEL_SECRET`: the shared secret
+   - `DAILY_REEL_TENANT_ID`: Shwari's own workspace id (the tenant that owns
+     Instagram @shwari.agents)
+
+   Then redeploy.
+4. **GitHub** (repo Settings, Secrets and variables, Actions):
+   - Secrets: `GEMINI_API_KEY` and `DAILY_REEL_SECRET`
+   - Optional variables: `SHWARI_URL` (default `https://ai.tryavora.space`),
+     `GEMINI_TEXT_MODEL`, `GEMINI_TTS_MODEL`, `GEMINI_VOICE`
+5. **Test it.** Actions tab, "Daily reel", Run workflow, untick "Send it to
+   Shwari", and download the artifact. Then run it again with the box ticked.
+
+GitHub only runs scheduled workflows from the default branch, and pauses them
+after 60 days with no activity in the repository. If that happens, GitHub
+emails you and one click turns it back on.
+
+## Run it here
+
+```
+pip install -r requirements.txt
+python make_reel.py --sample --no-upload   # no Gemini, no upload
+python make_reel.py --no-upload            # needs GEMINI_API_KEY
+```

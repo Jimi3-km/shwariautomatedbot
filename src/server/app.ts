@@ -20,6 +20,7 @@ import { shwariRouter } from './routes/shwari.js';
 import { guideRouter } from './routes/guide.js';
 import { operationsRouter } from './routes/operations.js';
 import { internalRouter } from './routes/internal.js';
+import { dailyReelRouter } from './routes/dailyReel.js';
 import { webchatRouter } from './routes/webchat.js';
 import { instagramAuthRouter } from './routes/auth/instagram.js';
 import { adminRouter } from './routes/admin.js';
@@ -165,6 +166,7 @@ export function createApp() {
   app.use('/api', paystackWebhookRouter);
   app.use('/api', publicPayRouter);
   app.use('/api', internalRouter);
+  app.use('/api', dailyReelRouter);
 
   /**
    * Web chat is called by anonymous visitors on our customers' websites, so it

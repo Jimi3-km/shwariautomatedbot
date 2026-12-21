@@ -1,0 +1,73 @@
+name: Daily reel
+
+# One new Shwari reel a day, made with Gemini and handed to Shwari as a
+# proposal for tomorrow 18:00 (Nairobi). Nothing is posted until the owner
+# approves it on the Marketing calendar. See scripts/daily-reel/README.md.
+on:
+  schedule:
+    - cron: "30 3 * * *" # 06:30 Nairobi, every day
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Post date YYYY-MM-DD (empty = tomorrow)"
+        required: false
+      upload:
+        description: "Send it to Shwari"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-reel
+  cancel-in-progress: false
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Install Python packages
+        run: pip install -r scripts/daily-reel/requirements.txt
+
+      - name: Make the reel
+        working-directory: scripts/daily-reel
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DAILY_REEL_SECRET: ${{ secrets.DAILY_REEL_SECRET }}
+          SHWARI_URL: ${{ vars.SHWARI_URL || 'https://ai.tryavora.space' }}
+          GEMINI_TEXT_MODEL: ${{ vars.GEMINI_TEXT_MODEL }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+          GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
+          REEL_DATE: ${{ inputs.date }}
+          NO_UPLOAD: ${{ inputs.upload == false && '1' || '' }}
+        run: |
+          # Unset repository variables arrive as empty strings; let the script use its defaults.
+          for v in GEMINI_TEXT_MODEL GEMINI_TTS_MODEL GEMINI_VOICE; do [ -z "${!v}" ] && unset $v; done
+          args=(--out out)
+          [ -n "$REEL_DATE" ] && args+=(--date "$REEL_DATE")
+          [ -n "$NO_UPLOAD" ] && args+=(--no-upload)
+          python make_reel.py "${args[@]}"
+
+      - name: Keep the reel for 14 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ github.run_id }}
+          path: |
+            scripts/daily-reel/out/reel.mp4
+            scripts/daily-reel/out/script.json
+          retention-days: 14
+          if-no-files-found: ignore
