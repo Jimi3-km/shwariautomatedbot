@@ -8,7 +8,7 @@ import assert from 'node:assert';
 process.env.SUPABASE_URL ||= 'http://127.0.0.1:1';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 const { judge, noteResult } = await import('../resultBilling.ts');
-const { rateFor, currencyForCountry } = await import('../../../shared/pricing.ts');
+const { rateFor, currencyForCountry, freeForBetaAccount } = await import('../../../shared/pricing.ts');
 
 let pass = 0;
 let fail = 0;
@@ -74,6 +74,14 @@ await t('nothing is noted until the owner has agreed, and a failure never throws
   await noteResult(input, db({ tenant_id: 't1' }));
   assert.equal(inserted[0][0], 'billing_results');
   await noteResult(input, { from: () => { throw new Error('no table'); } });
+});
+
+await t('a beta account gets the first month of paid plans free, a later one does not', () => {
+  const paid = '2027-04-01';
+  assert.equal(freeForBetaAccount('2027-01-10', '2027-04-30T23:00:00Z', paid), true);
+  assert.equal(freeForBetaAccount('2027-01-10', '2027-05-01T00:00:00Z', paid), false);
+  assert.equal(freeForBetaAccount('2027-04-02', '2027-04-03T00:00:00Z', paid), false);
+  assert.equal(freeForBetaAccount('2027-01-10', '2027-06-01T00:00:00Z', null), true);
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

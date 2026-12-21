@@ -9,7 +9,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { serviceClient } from '../supabase.js';
 import { FREE_BETA } from '../../shared/publicPages.js';
-import { FREE_UNDER, MONTHLY_CAP, rateFor, type Money } from '../../shared/pricing.js';
+import { FREE_UNDER, MONTHLY_CAP, freeForBetaAccount, rateFor, type Money } from '../../shared/pricing.js';
 import { billingCurrency } from './paystack.js';
 
 export type ResultKind = 'booking' | 'order';
@@ -95,8 +95,13 @@ export async function chargeDueResults(db: SupabaseClient = serviceClient, now =
       .select('*').eq('tenant_id', row.tenant_id).eq('id', row.record_id).maybeSingle();
     if (readError) continue; // try again next time; a failed read is not a removed record
     const { data: tenant } = await db.from('tenants')
-      .select('currency, business_category').eq('id', row.tenant_id).maybeSingle();
+      .select('currency, business_category, created_at').eq('id', row.tenant_id).maybeSingle();
     if (!tenant) continue;
+    if (freeForBetaAccount(tenant.created_at, row.created_at)) {
+      await db.from('billing_results')
+        .update({ status: 'free', reason: 'Beta free period', settled_at: now.toISOString() }).eq('id', row.id);
+      continue;
+    }
     const currency = billingCurrency(tenant.currency) as Money;
     const what = record ? describe(row.kind, record) : { customer: '', item: '', day: '' };
 

@@ -45,3 +45,19 @@ export const price = (currency: Money, n: number) => `${currency} ${n.toLocaleSt
 
 export const currencyForCountry = (country: string | null | undefined): Money =>
   country === 'KE' ? 'KES' : country === 'GB' ? 'GBP' : 'USD';
+
+/**
+ * The day paid plans open, as '2027-04-01'. Set it in the same change that turns
+ * FREE_BETA off. While it is null, nothing is charged.
+ */
+export const PAID_PLANS_FROM: string | null = null;
+
+/** An account made during the beta pays nothing for the first month of paid plans. */
+export function freeForBetaAccount(accountCreated: string, resultCreated: string, paidFrom = PAID_PLANS_FROM): boolean {
+  if (!paidFrom) return true;
+  const opens = new Date(paidFrom);
+  if (new Date(accountCreated) >= opens) return false;
+  const monthLater = new Date(opens);
+  monthLater.setUTCMonth(monthLater.getUTCMonth() + 1);
+  return new Date(resultCreated) < monthLater;
+}
