@@ -16,7 +16,7 @@ import { addDailyReel, recentDailyReels } from '../services/dailyReel.js';
  * The secret is its own, not INTERNAL_API_SECRET, so it can be rotated alone,
  * and it can only reach one workspace: DAILY_REEL_TENANT, given as that
  * workspace's id or its booking page name (shwari for ai.tryavora.space/b/shwari).
- * With either unset every call is refused. Everything it adds is a proposal the owner approves.
+ * With either unset every call is refused. It adds proposals, or approved posts when the job asks.
  */
 export const dailyReelRouter = Router();
 
@@ -86,6 +86,7 @@ dailyReelRouter.post(
         caption: String(body.caption ?? ''),
         about: String(body.about ?? ''),
         date: String(body.date ?? ''),
+        approve: body.approve === 'true' || body.approve === '1',
       });
       res.status(201).json(result);
     } catch (e) {

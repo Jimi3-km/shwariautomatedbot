@@ -33,6 +33,7 @@ import wave
 
 import requests
 
+import compose
 import render
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -394,7 +395,7 @@ def build(script, cta, workdir):
             voice_used = "edge-tts"
         lines.append(path)
         durs.append(duration(path))
-    frames, starts, t = [], [], 0.0
+    secs, starts, t = [], [], 0.0
     for i, d in enumerate(durs):
         lead = LEAD if i == 0 else 0.15
         bubbles = len(scenes[i].get("bubbles") or scenes[i].get("points") or [])
@@ -402,16 +403,28 @@ def build(script, cta, workdir):
         if i == len(durs) - 1:
             tail = 1.5
         starts.append(t + lead)
-        n = round((lead + d + tail) * render.FPS)
-        frames.append(n)
-        t += n / render.FPS
+        n = round((lead + d + tail) * compose.FPS) / compose.FPS  # whole HyperFrames frames
+        secs.append(n)
+        t += n
     silent = os.path.join(workdir, "silent.mp4")
-    render.render_silent(scenes, frames, silent)
+    renderer = "hyperframes"
+    try:
+        gsap = os.environ.get("GSAP_JS") or ""
+        if not os.path.exists(gsap):
+            raise RuntimeError("GSAP_JS is not set, so HyperFrames cannot run")
+        compose.write(scenes, secs, os.path.join(workdir, "hyperframes"), gsap)
+        compose.render(os.path.join(workdir, "hyperframes"), silent, log=log)
+    except Exception as e:  # noqa: BLE001 - a reel from the simpler renderer beats no reel
+        if os.environ.get("REQUIRE_HYPERFRAMES") == "1":
+            raise
+        log(f"HyperFrames failed ({e}); drawing the reel with Pillow instead")
+        renderer = "pillow"
+        render.render_silent(scenes, [round(x * render.FPS) for x in secs], silent)
     audio = os.path.join(workdir, "voice.wav")
     mix(lines, starts, t, audio)
     final = os.path.join(workdir, "reel.mp4")
     encode(silent, audio, t, final)
-    return final, t, voice_used
+    return final, t, voice_used, renderer
 
 
 CTAS_SAY = {
@@ -424,7 +437,8 @@ def upload(base, secret, path, script, cta_text, date):
     caption = f"{script['caption'].strip()} {cta_text} {HASHTAGS}"
     with open(path, "rb") as f:
         r = requests.post(f"{base}/api/internal/daily-reel", headers={"x-daily-reel-secret": secret},
-                          data={"caption": caption, "about": script["about"], "date": date},
+                          data={"caption": caption, "about": script["about"], "date": date,
+                                "approve": "1" if os.environ.get("DAILY_REEL_APPROVAL", "auto") == "auto" else "0"},
                           files={"file": ("reel.mp4", f, "video/mp4")}, timeout=120)
     if not r.ok:
         raise RuntimeError(f"Shwari refused the reel: {r.status_code} {r.text[:300]}")
@@ -437,6 +451,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "out"))
     ap.add_argument("--no-upload", action="store_true")
     ap.add_argument("--sample", action="store_true", help="render the built-in script; no Gemini text call")
+    ap.add_argument("--script", help="render this script.json instead of asking Gemini (it is still checked)")
     a = ap.parse_args()
 
     date = a.date or (dt.datetime.now(TZ).date() + dt.timedelta(days=1)).isoformat()
@@ -447,16 +462,26 @@ def main():
     if upload_on and not (base and secret):
         sys.exit("SHWARI_URL and DAILY_REEL_SECRET are required to upload (or pass --no-upload).")
 
-    past = [] if a.sample else history(base, secret)
+    given = None
+    if a.script:
+        with open(a.script, encoding="utf-8") as f:
+            given = json.load(f)
+        problems = local_problems(given)
+        if problems:
+            sys.exit("The script breaks the rules: " + "; ".join(problems))
+    past = [] if (a.sample or not upload_on) else history(base, secret)
     cta = CTAS[len(past) % len(CTAS)]
-    script = SAMPLE if a.sample else write_script(past, cta[0])
+    if given and given.get("cta") in dict(CTAS):
+        cta = next(c for c in CTAS if c[0] == given["cta"])
+    script = given or (SAMPLE if a.sample else write_script(past, cta[0]))
     log("idea:", script["about"])
     with open(os.path.join(a.out, "script.json"), "w", encoding="utf-8") as f:
         json.dump(script, f, ensure_ascii=False, indent=1)
 
-    path, seconds, voice = build(script, cta, a.out)
+    path, seconds, voice, renderer = build(script, cta, a.out)
     size = os.path.getsize(path)
-    log(f"rendered {path}: {seconds:.1f}s, {size / 1048576:.2f} MB, voice {voice}, loudness {lufs(path):.1f} LUFS")
+    log(f"rendered {path} with {renderer}: {seconds:.1f}s, {size / 1048576:.2f} MB, voice {voice}, "
+        f"loudness {lufs(path):.1f} LUFS")
     if size > 4 * 1024 * 1024:
         sys.exit("The video is over 4 MB; Shwari would refuse it.")
     if upload_on:

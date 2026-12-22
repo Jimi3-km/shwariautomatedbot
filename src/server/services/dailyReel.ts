@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { serviceClient } from '../supabase.js';
 import { parseInTimezone, safeTimezone } from '../ai/time.js';
 import {
-  MarketingError, NOT_SET_UP, missingTable, postingPlatforms, schedulePost, updatePost,
+  MarketingError, NOT_SET_UP, approvePosts, missingTable, postingPlatforms, schedulePost, updatePost,
   type ContentItem, type Platform, type ScheduledPost,
 } from './marketing.js';
 
@@ -10,9 +10,10 @@ import {
  * The daily reel: one new video a day for Shwari's own accounts, made by an
  * outside job (scripts/daily-reel, run by GitHub Actions) and handed in here.
  *
- * It only ever proposes. The new reel lands in the library as an approved
- * item with a reuse limit of one, and on the calendar as a proposal on every
- * connected platform, so the owner approves it before anything is published.
+ * The new reel lands in the library as an approved item with a reuse limit of
+ * one, and on the calendar on every connected platform. With `approve` (the
+ * owner's choice, set on the job) it is approved at once and posts by itself;
+ * without it, it waits as a proposal for the owner.
  *
  * The reel takes the day's reel slot. A pending post already at that time that
  * is a video (a repeat of an older reel) is cancelled to make room; a photo is
@@ -31,12 +32,16 @@ export interface DailyReelInput {
   about: string;
   /** Local date the reel should go out, YYYY-MM-DD. */
   date: string;
+  /** Approve the posts at once, so they publish without waiting for the owner. */
+  approve?: boolean;
   now?: Date;
 }
 
 export interface DailyReelResult {
   content_item_id: string;
-  posts: Array<{ platform: Platform; post_id: string; scheduled_for: string; replaced_post_id: string | null }>;
+  posts: Array<{
+    platform: Platform; post_id: string; scheduled_for: string; status: string; replaced_post_id: string | null;
+  }>;
   skipped: Array<{ platform: Platform; reason: string }>;
 }
 
@@ -113,7 +118,9 @@ export async function addDailyReel(input: DailyReelInput): Promise<DailyReelResu
       }
       try {
         const post = await schedulePost(input.tenantId, { contentItemId: item.id, scheduledFor: at, platform, now });
-        result.posts.push({ platform, post_id: post.id, scheduled_for: post.scheduled_for, replaced_post_id: replaced });
+        result.posts.push({
+          platform, post_id: post.id, scheduled_for: post.scheduled_for, status: post.status, replaced_post_id: replaced,
+        });
         done = true;
         break;
       } catch (e) {
@@ -121,6 +128,11 @@ export async function addDailyReel(input: DailyReelInput): Promise<DailyReelResu
       }
     }
     if (!done) result.skipped.push({ platform, reason: 'No free time that day.' });
+  }
+  const waiting = result.posts.filter((p) => p.status === 'proposed').map((p) => p.post_id);
+  if (input.approve && waiting.length) {
+    const { approved } = await approvePosts(input.tenantId, { ids: waiting, by: null, now });
+    for (const p of result.posts) if (approved.some((a) => a.id === p.post_id)) p.status = 'approved';
   }
   return result;
 }
