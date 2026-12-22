@@ -25,9 +25,12 @@ body { margin: 0; background: #0e1020; }
 #root { position: relative; width: 1080px; height: 1920px; overflow: hidden;
   font-family: Inter, "DejaVu Sans", "Segoe UI", sans-serif; color: #fff;
   background: linear-gradient(180deg, #0e1020 0%, #1b2257 62%, #2a2f8f 100%); }
-.orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .75; }
-#orb1 { width: 720px; height: 720px; right: -260px; top: -240px; background: #4f46e5; }
-#orb2 { width: 620px; height: 620px; left: -280px; bottom: 120px; background: #312e81; opacity: .6; }
+/* Soft glows drawn as gradients: a CSS blur filter costs far more to render. */
+.orb { position: absolute; border-radius: 50%; }
+#orb1 { width: 1000px; height: 1000px; right: -420px; top: -400px;
+  background: radial-gradient(circle, rgba(79,70,229,.85) 0%, rgba(79,70,229,.35) 40%, rgba(79,70,229,0) 70%); }
+#orb2 { width: 900px; height: 900px; left: -420px; bottom: 0;
+  background: radial-gradient(circle, rgba(49,46,129,.7) 0%, rgba(49,46,129,.25) 40%, rgba(49,46,129,0) 70%); }
 #grid { position: absolute; inset: 0; opacity: .07;
   background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
   background-size: 90px 90px; }

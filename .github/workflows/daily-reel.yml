@@ -72,6 +72,7 @@ jobs:
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
           GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
           EVENT: ${{ github.event_name }}
+          HYPERFRAMES_RENDER_DETACHED: "1"
           REEL_DATE: ${{ inputs.date }}
           NO_UPLOAD: ${{ inputs.upload == false && '1' || '' }}
         run: |
