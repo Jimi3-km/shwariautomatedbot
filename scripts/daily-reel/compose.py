@@ -17,6 +17,11 @@ import subprocess
 W, H, FPS = 1080, 1920, 30
 AI_LABEL = "AI-generated visuals and voice"
 CTA_URL = "ai.tryavora.space/b/shwari"
+
+
+def _cta_line(label):
+    """The line under the button: the booking link, or what commenting gets you."""
+    return "Free 15-second sample ad" if "SAMPLE" in (label or "") else CTA_URL
 WHO = {"customer": "Customer", "agent": "Shwari agent", "owner": "You"}
 
 CSS = """
@@ -110,7 +115,7 @@ def _visual(i, sc):
         return f'<div class="points" id="s{i}v">{rows}</div>'
     if mode == "cta":
         return (f'<div class="cta" id="s{i}v"><div class="btn" id="s{i}btn">{_e(sc.get("label"))}</div>'
-                f'<div class="url">{CTA_URL}</div></div>')
+                f'<div class="url">{_cta_line(sc.get("label"))}</div></div>')
     return (f'<div class="badge" id="s{i}v"><div class="tick" id="s{i}tick">{TICK_SVG}</div>'
             f'<div class="pill" id="s{i}pill">{_e(sc.get("label") or sc.get("caption"))}</div></div>')
 
