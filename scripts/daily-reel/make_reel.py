@@ -446,7 +446,7 @@ def upload(base, secret, path, script, cta_text, date):
 
 
 def pick_handmade(date, past):
-    """The hand-written script for this date, else the first one not yet posted.
+    """The hand-written script for this date, else the first later or undated one not yet posted.
 
     Scripts live in handmade/ as YYYY-MM-DD-topic.json. Each is written and checked by hand,
     so the daily run needs no AI key. "past" is the list of earlier reels' "about" lines.
@@ -456,6 +456,7 @@ def pick_handmade(date, past):
     dated = [n for n in names if n.startswith(date)]
     if dated:
         return os.path.join(folder, dated[0])
+    names = [n for n in names if not re.match(r"\d{4}-\d{2}-\d{2}", n) or n[:10] > date]
     done = {str(x.get("about", "") if isinstance(x, dict) else x).strip().lower() for x in past}
     for n in names:
         with open(os.path.join(folder, n), encoding="utf-8") as f:
