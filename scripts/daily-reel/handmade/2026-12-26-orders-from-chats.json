@@ -1,0 +1,49 @@
+{
+ "about": "orders that live in chats get recorded",
+ "caption": "Orders lost in your chats? Shwari's Orders agent records each order from the conversation, so you can see who ordered what.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "Orders arrive in your chats, and you lose track of who ordered what.",
+   "caption": "Who ordered what?",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "I want two of the blue ones please"
+    }
+   ]
+  },
+  {
+   "say": "Shwari's Orders agent records the order from the chat.",
+   "caption": "The order is recorded",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "I want two of the blue ones please"
+    },
+    {
+     "who": "agent",
+     "text": "Thank you. I have recorded your order."
+    }
+   ]
+  },
+  {
+   "say": "Every order is saved on your dashboard.",
+   "caption": "Saved on your dashboard",
+   "mode": "badge",
+   "label": "Order recorded"
+  },
+  {
+   "say": "No more scrolling back through messages to find an order.",
+   "caption": "All orders in one list",
+   "mode": "points",
+   "points": [
+    "Orders recorded from chats",
+    "One list for your team",
+    "Works in a phone browser"
+   ]
+  }
+ ]
+}

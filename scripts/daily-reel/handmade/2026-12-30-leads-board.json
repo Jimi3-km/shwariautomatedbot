@@ -1,0 +1,44 @@
+{
+ "about": "a leads board from New to Won",
+ "caption": "Interested customers slip away in your chats. Shwari keeps a leads board from New to Won, so you can see who to follow up.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "Someone asks about your service, then the chat goes quiet.",
+   "caption": "Then the chat goes quiet",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Do you deliver to my area?"
+    }
+   ]
+  },
+  {
+   "say": "Shwari keeps every interested customer on a leads board.",
+   "caption": "A leads board",
+   "mode": "points",
+   "points": [
+    "Every interested customer",
+    "From New to Won",
+    "See who to follow up"
+   ]
+  },
+  {
+   "say": "You can see who to follow up with.",
+   "caption": "Know who to follow up",
+   "mode": "badge",
+   "label": "Every lead tracked"
+  },
+  {
+   "say": "Leads from every channel, in one place.",
+   "caption": "Every lead in one place",
+   "mode": "points",
+   "points": [
+    "Leads from your chats",
+    "Moved from New to Won",
+    "Shared with your team"
+   ]
+  }
+ ]
+}

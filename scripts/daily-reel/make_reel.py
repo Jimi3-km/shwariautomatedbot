@@ -445,13 +445,33 @@ def upload(base, secret, path, script, cta_text, date):
     return r.json()
 
 
+def pick_handmade(date, past):
+    """The hand-written script for this date, else the first one not yet posted.
+
+    Scripts live in handmade/ as YYYY-MM-DD-topic.json. Each is written and checked by hand,
+    so the daily run needs no AI key. "past" is the list of earlier reels' "about" lines.
+    """
+    folder = os.path.join(HERE, "handmade")
+    names = sorted(n for n in os.listdir(folder) if n.endswith(".json"))
+    dated = [n for n in names if n.startswith(date)]
+    if dated:
+        return os.path.join(folder, dated[0])
+    done = {str(x.get("about", "") if isinstance(x, dict) else x).strip().lower() for x in past}
+    for n in names:
+        with open(os.path.join(folder, n), encoding="utf-8") as f:
+            if json.load(f)["about"].strip().lower() not in done:
+                return os.path.join(folder, n)
+    sys.exit("Every script in handmade/ has been posted. Add new ones (see README).")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", help="local date to post, YYYY-MM-DD (default: tomorrow in Nairobi)")
     ap.add_argument("--out", default=os.path.join(HERE, "out"))
     ap.add_argument("--no-upload", action="store_true")
     ap.add_argument("--sample", action="store_true", help="render the built-in script; no Gemini text call")
-    ap.add_argument("--script", help="render this script.json instead of asking Gemini (it is still checked)")
+    ap.add_argument("--script", help="render this script.json (it is still checked)")
+    ap.add_argument("--gemini", action="store_true", help="ask Gemini to write the script instead of using handmade/")
     a = ap.parse_args()
 
     date = a.date or (dt.datetime.now(TZ).date() + dt.timedelta(days=1)).isoformat()
@@ -463,7 +483,10 @@ def main():
         sys.exit("SHWARI_URL and DAILY_REEL_SECRET are required to upload (or pass --no-upload).")
 
     given = None
+    if not (a.script or a.sample or a.gemini):
+        a.script = pick_handmade(date, [] if not upload_on else history(base, secret))
     if a.script:
+        log("script:", os.path.relpath(a.script, HERE))
         with open(a.script, encoding="utf-8") as f:
             given = json.load(f)
         problems = local_problems(given)

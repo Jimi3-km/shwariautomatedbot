@@ -1,0 +1,48 @@
+{
+ "about": "six agents, each with one job",
+ "caption": "Shwari is six AI agents, each with a fixed job and rules it always follows: Sales, Support, Bookings, Orders and Payments, Marketing, and Shwari the manager.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "Shwari is not one bot. It is six agents.",
+   "caption": "Six agents",
+   "mode": "points",
+   "points": [
+    "Shwari, the manager",
+    "Sales and Support",
+    "Bookings, Orders and Payments"
+   ]
+  },
+  {
+   "say": "Each agent has a fixed job and rules it always follows.",
+   "caption": "A fixed job each",
+   "mode": "badge",
+   "label": "Rules it always follows"
+  },
+  {
+   "say": "And each one takes your instructions.",
+   "caption": "They take your instructions",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "owner",
+     "text": "Tell customers we close early today"
+    },
+    {
+     "who": "agent",
+     "text": "Understood. I will tell customers we close early today."
+    }
+   ]
+  },
+  {
+   "say": "You stay in charge of every agent.",
+   "caption": "You stay in charge",
+   "mode": "points",
+   "points": [
+    "Your instructions",
+    "Your catalogue",
+    "You can take over any chat"
+   ]
+  }
+ ]
+}
