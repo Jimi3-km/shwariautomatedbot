@@ -1,0 +1,49 @@
+{
+ "about": "the Support agent helps customers with questions",
+ "caption": "After the sale come the questions. Shwari's Support agent answers from your own information, and passes anything else to you.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "After the sale, the questions keep coming.",
+   "caption": "Questions after the sale",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "How do I care for this fabric?"
+    }
+   ]
+  },
+  {
+   "say": "Shwari's Support agent answers from your own information.",
+   "caption": "Answered from your information",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "How do I care for this fabric?"
+    },
+    {
+     "who": "agent",
+     "text": "Here is the care guide for this item."
+    }
+   ]
+  },
+  {
+   "say": "If it does not know, it does not make it up.",
+   "caption": "Nothing made up",
+   "mode": "badge",
+   "label": "Passed to you"
+  },
+  {
+   "say": "Your customers get help. You stay in control.",
+   "caption": "You stay in control",
+   "mode": "points",
+   "points": [
+    "Support agent",
+    "Your own information",
+    "You can take over any chat"
+   ]
+  }
+ ]
+}

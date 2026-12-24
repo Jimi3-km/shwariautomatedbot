@@ -1,0 +1,44 @@
+{
+ "about": "your own photos posted on a calendar you approve",
+ "caption": "Never get round to posting? Upload your own photos and videos. Shwari's Marketing agent plans them on a calendar you approve, for Instagram and a Facebook Page.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "You mean to post, but the day gets away from you.",
+   "caption": "No time to post",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "owner",
+     "text": "I will post something later."
+    }
+   ]
+  },
+  {
+   "say": "Upload your own photos and videos.",
+   "caption": "Your own media",
+   "mode": "points",
+   "points": [
+    "Photos",
+    "Videos",
+    "Your captions"
+   ]
+  },
+  {
+   "say": "The Marketing agent plans them on a calendar.",
+   "caption": "Planned ahead",
+   "mode": "badge",
+   "label": "A calendar you approve"
+  },
+  {
+   "say": "They go to Instagram and your Facebook Page.",
+   "caption": "Instagram and Facebook",
+   "mode": "points",
+   "points": [
+    "Your own media",
+    "On your calendar",
+    "You approve it"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "about": "answers while your hands are full",
+ "caption": "Busy with a customer in front of you? Shwari's agents answer the chats from your catalogue while you work.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "You are serving someone and the messages pile up.",
+   "caption": "Hands full",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Do you have this in a larger size?"
+    },
+    {
+     "who": "customer",
+     "text": "Hello?"
+    }
+   ]
+  },
+  {
+   "say": "The Sales agent answers from your catalogue.",
+   "caption": "Answered for you",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Do you have this in a larger size?"
+    },
+    {
+     "who": "agent",
+     "text": "Yes, that size is in our catalogue. Shall I record an order?"
+    }
+   ]
+  },
+  {
+   "say": "You see every chat in one inbox later.",
+   "caption": "All in one inbox",
+   "mode": "badge",
+   "label": "Every chat saved"
+  },
+  {
+   "say": "Serve the person in front of you.",
+   "caption": "Focus on your customer",
+   "mode": "points",
+   "points": [
+    "Answers from your catalogue",
+    "Orders recorded",
+    "You can take over any chat"
+   ]
+  }
+ ]
+}
