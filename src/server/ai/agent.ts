@@ -651,9 +651,9 @@ export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnResu
     turn: { done: new Map(), handoffUsed: Boolean(input.handover) },
   };
 
-  // Whoever may take an order may also ask for its M-Pesa payment, once the
+  // Whoever may take an order or a booking may also ask for its M-Pesa payment, once the
   // business has connected M-Pesa.
-  if (ctx.allowedTools.includes('record_order') && await canPrompt(input.tenantId)) {
+  if (ctx.allowedTools.some((t) => t === 'record_order' || t === 'book_appointment') && await canPrompt(input.tenantId)) {
     ctx.allowedTools = [...ctx.allowedTools, 'request_mpesa_payment'];
   }
 

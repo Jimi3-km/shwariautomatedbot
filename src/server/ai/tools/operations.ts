@@ -2,6 +2,7 @@ import { createInvoice, findInvoiceForClaim, invoiceSettingsOf, loadBusiness as 
 import { noteResult } from '../../services/resultBilling.js';
 import { payLink } from '../../services/collect.js';
 import { takesOnline } from '../../services/takesOnline.js';
+import { chatPayment } from './chatPrompt.js';
 import { notify, notifyBooking } from '../../services/notify.js';
 import { findInCatalogue } from './bulk.js';
 import { serviceClient } from '../../supabase.js';
@@ -362,9 +363,12 @@ export const bookAppointment: Tool = {
       }).catch((e) => console.error('[brevo] booking email error:', e));
     }
 
+    const payment = await chatPayment(ctx, 'booking', String(data.id), false);
+
     return {
       booked: true,
       appointment: data,
+      ...(payment ? { payment } : {}),
       ...(invoiced ? { invoice_sent: invoiced, invoice_note: `Invoice ${invoiced} has just been sent to the customer in this chat as a PDF. Tell them so; do not restate the amount unless asked.` } : {}),
       local_time: toLocalIso(new Date(startsAt), ctx.timezone),
       ...(hours ? { warning: hours } : {}),
@@ -723,6 +727,11 @@ export const recordOrder: Tool = {
         tenantId: ctx.tenantId,
       }).catch((e) => console.error('[brevo] order receipt email error:', e));
     }
+
+    // With M-Pesa connected a WhatsApp customer is prompted now, and anyone
+    // else is asked for their number.
+    const payment = await chatPayment(ctx, 'order', String(data.id), true);
+    if (payment) return { order: data, note: `Recorded as unpaid. ${payment}` };
 
     // A business with its own Paystack account can be paid online at once.
     if (Number(data.total) > 0 && await takesOnline(ctx.tenantId)) {
