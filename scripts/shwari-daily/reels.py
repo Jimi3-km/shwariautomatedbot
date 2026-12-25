@@ -7,3 +7,9 @@ REELS = {}
 for i, (title, cap, sc) in enumerate(ALL):
     k = (datetime.date(2026, 12, 26) + datetime.timedelta(i)).isoformat() + "-reel"
     REELS[k] = {"title": title, "caption": cap, "g": "ld"[i % 2], "ms": (i * 7) % 28, "scenes": [(t, v, {n.rstrip("_"): x for n, x in p.items()}) for t, v, p in sc]}
+# 2 Jun - 30 Sep 2027: going-viral scripts, one file a month: (title, goal, caption, scenes)
+for f, d0 in (("reels_e.py", (2027, 6, 2)), ("reels_f.py", (2027, 7, 1)), ("reels_g.py", (2027, 8, 1)), ("reels_h.py", (2027, 9, 1))):
+    if not (D / f).exists(): continue
+    for i, (title, goal, cap, sc) in enumerate(runpy.run_path(str(D / f))["V"]):
+        k = (datetime.date(*d0) + datetime.timedelta(i)).isoformat() + "-reel"; assert k not in REELS, k
+        REELS[k] = {"title": title, "goal": goal, "caption": cap, "viral": 1, "g": "ld"[i % 2], "ms": (i * 7) % 28, "scenes": [(t, v, {n.rstrip("_"): x for n, x in p.items()}) for t, v, p in sc]}
