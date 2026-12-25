@@ -1,0 +1,2 @@
+# sheets.sh <suffix> <per image> <files...> : stack contact sheets into review images
+suf=$1; n=$2; shift 2; i=0; set -- "$@"; while [ $# -gt 0 ]; do a=(); f=""; k=0; while [ $# -gt 0 ] && [ $k -lt $n ]; do a+=(-i "$1"); f="$f[$k]pad=${W:-1296}:ih:0:0:gray[p$k];"; k=$((k+1)); shift; done; l=""; for j in $(seq 0 $((k-1))); do l="$l[p$j]"; done; if [ $k -gt 1 ]; then f="$f$l vstack=inputs=$k"; else f="${f%\[p0\];}"; fi; ffmpeg -v error -y "${a[@]}" -filter_complex "$f" -q:v 3 review/$suf-$i.jpg & i=$((i+1)); done; wait; ls review/$suf-*

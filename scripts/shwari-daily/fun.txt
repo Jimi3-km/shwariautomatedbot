@@ -1,0 +1,494 @@
+@The day after Christmas, as told by your inbox|Boxing Day. The chats have opinions.
+c Your inbox on *Boxing Day*|A short play in four acts.
+t Act one|The Early Bird|Are you open today?;;~It is 6:04 am|Reply when you wake up. They will survive.
+t Act two|The Swap|Hi, she already has this dress;;In the same colour;;From you|Smile. Swap it. Say nothing.
+t Act three|The Leftovers|Do you have any sale?;;Even a small one?;;Even for a friend?|One clear answer. Yes, this item. Or no, not today.
+t Act four|The Legend|It fit perfectly. Thank you|Screenshot it. Read it again in January.
+e Which one did you get?|Curtain.|Tell us the act
+@If your products could review you|One star. Kept in a box since May.
+c If your products *reviewed you*|Read at your own risk.|1 star
+b "One star. In a box since *May*"|The green scarf
+b "Photographed next to a *bucket*"|The good handbag. Two stars.
+b "She called me *new stock 2 final*"|The red wrap skirt. It has a name now.
+b "Steamed, folded, thanked. *Five stars*"|The blue dress. Always the blue dress.
+l How to get five stars|Take it out of the box;;Move the bucket;;Give it a name
+e What would yours say?|Be honest. They can hear you.|Write a review
+@Seller translations, part one|What we say, and what we mean.
+c What sellers *say*|And what we mean.
+m "It is on the way"|NOT YET|It is on the table. The tape is also on the table. Things are close to each other.
+m "Last piece"|OF THIS BOX|There is another box.
+m "Let me check"|UNDER THE BED|The store is under the bed.
+m "Hi dear"|WHO IS THIS|We have forgotten your name and it is too late to ask.
+b Or just say the *true thing*|"It leaves tomorrow at ten." Works every time.
+e Which one do you use?|No judging. Some judging.|Confess below
+@Types of last price|There are five. You have met all of them.
+c 5 kinds of *last price*|You have met them all.|Last price?
+t No. 1|The Opener|Last price?;;~They have not asked the first price|Tell them the first price. It is a good place to start.
+t No. 2|The Mathematician|If I take two?;;And if I take two but one is for my sister?|One price for two. The sister counts as a person.
+t No. 3|The Relative|You know we are family;;>Which family?;;The big one|Family pays quickly. That is how we know.
+t No. 4|The Weather|It is raining, reduce something|Enjoy it. You cannot buy this kind of comedy.
+e Number five is you|At the market. Yesterday.|Admit it
+@Your phone battery, by time of day|A love story in percentages.
+c A seller's day in *battery*|
+g 100|7 am|Hope. Tea. No messages from anyone called Last Price.
+g 64|11 am|"How much?" times nineteen.
+g 31|3 pm|Someone sent an album. Forty photos. "Do you have something like these?"
+g 9|7 pm|"Hello, are you there?" You are. Barely.
+g 1|9 pm|"I have paid." Of course. Now.
+e Plug in, both of you|Tomorrow it all starts at 100 again.|Tag a tired seller
+@Things you may leave in 2026|A gentle list for the last night of the year.
+c Leave these in *2026*|They will not be missed.
+b "DM for *price*"|Thank you for your service. Goodbye.
+b The photo with your *thumb* in it|We loved that thumb. It is time.
+b Replying "*ok*" to a person who paid|They needed more from you. A receipt, for example.
+b "Will get back to you"|2026 knows how many you owe.
+e What are you leaving behind?|Write it below and do not look back.|Happy new year
+@New year, new you, same customer|1 January. They are already typing.
+c 1 January. *They are typing*|
+t 00:03|The First|Happy new year. Are you open?|Happy new year. No.
+t 07:40|The Resolution|This year I am buying local. What is the last price?|A resolution lasts longer with a fair price.
+t 11:15|The Return|Is this still there?;;~A photo from March 2025|Admire the memory. Offer what you have now.
+t 16:00|The Good One|Happy new year to you and your team|You are the team. Say thank you from both of you.
+e May your chats be kind|And your prices be read the first time.|Tag your team
+@Emoji, translated for shop owners|A dictionary you did not ask for.
+c Customer *emoji*|A short dictionary.
+b One thumbs up|Could be yes. Could be goodbye. Ask.
+b Praying hands|They want delivery today.
+b Eyes|They saw the price. They are telling a friend.
+b Crying and laughing|They also saw the price.
+b A single red heart|Sold. Or they pressed it by mistake while sitting down.
+e Which one confuses you most?|Reply using only that emoji.|Go on
+@Shop owner bingo|Four in a row and you may lie down.
+c Shop owner *bingo*|How many this week?
+l Square one to four|Someone asked if you are the owner;;You answered in your sleep;;You found stock you forgot;;You posted and forgot the price
+l Square five to eight|A rider called you boss;;You said last piece twice;;Your lunch was tea;;You packed at midnight
+g 8|possible squares|Three is a normal week. Six is December.
+b Nine?|There is no ninth square. You made it up. You are very tired.
+e How many did you get?|Then lie down.|Write your score
+@The five stages of a price question|From how much to let me think about it.
+c The 5 stages of *"how much?"*|A journey we take together.
+n 1|Curiosity|"How much?"
+n 2|Shock|"Eh."
+n 3|Research|"My friend got it for 500." The friend has never been photographed.
+n 4|Bargaining|"What if I pay now now?"
+n 5|Acceptance|"Send the number." Beautiful. Breathe out.
+e Which stage are you in?|As a buyer. We know about your cart.|Tell us
+@If shops were football teams|Pick your position.
+c Your shop is a *football team*|Who plays where?
+b Goalkeeper|The one who checks if the money really arrived. Nothing gets past.
+b Defender|"We do not do discounts." Calm. Tall. Respected.
+b Midfielder|Answers chats, packs, and finds the tape. Runs all day. No applause.
+b Striker|Posts once, sells three. Will mention it at dinner.
+b Coach|Your mother. On the sideline. Loud.
+e Which one are you?|If you play all five, sit down.|Pick a position
+@Horoscopes for sellers|The stars have seen your inbox.
+c Seller *horoscopes*|The stars have seen your inbox.
+b If you post at *dawn*|A stranger will ask your location. You will send it. They will ask again.
+b If you post at *lunch*|Expect the word "location" and a chicken emoji. Nobody knows why.
+b If you post at *night*|Someone will want it by morning. The stars advise sleep.
+b If you did *not* post|The stars are disappointed, but not surprised.
+b Lucky number|The price. Put it in the caption.
+e When do you post?|We will read your future.|Comment your time
+@Messages that ruin a Sunday|Rated by how fast you sat up.
+c Messages that *end* a Sunday|Rated by how fast you sat up.
+t Speed: slow|The Browser|Just looking at your page. So nice|Say thank you. Lie back down.
+t Speed: medium|The Planner|Can we talk about Monday?|You can. On Monday.
+t Speed: fast|The Worry|The parcel says delivered but I have nothing|Sit up. Call the rider. Then tell them what you know.
+t Speed: airborne|The Bride|The wedding is today|You are already wearing shoes.
+e What got you out of bed?|We are listening, from the sofa.|Tell the story
+@A museum of old captions|Please do not touch the exhibits.
+c The museum of *old captions*|Please do not touch.
+b "New week, *new blessings*"|Exhibit A, 2019. Nobody knows what was for sale.
+b "*Inbox* for more info"|Exhibit B. Visitors inboxed. No info was found.
+b "Grab *yours* now now now"|Exhibit C. Loud, even in writing.
+b "Blue print dress. KSh 2,800. S to XL"|The modern wing. Look at the light in here.
+e What is in your museum?|Scroll down your page. We will wait.|Share your exhibit
+@Your customer's friend|The friend who always got it cheaper.
+c In search of *the friend*|Who got it cheaper.|My friend got it for 500
+b What we know|Always one friend. Never named. Never photographed.
+b Last seen|In a shop. Which shop? "That side."
+b What they paid|Exactly half of whatever you just said.
+s What to say|My friend got it for 500|Then buy from your friend|That is a good price. Ours is lined, and you can swap the size. It is KSh 2,800.|Stay kind. The friend may be real.
+e Are you the friend?|Come forward. No questions.|Tag the friend
+@Would you rather, inbox edition|There are no good answers.
+c Would you *rather?*|Inbox edition.
+q Pick one|100 people asking the price;;1 person asking for the owner|1|You have a price. You do not have the energy.
+q Pick one|A customer who writes only "Hi";;A customer who sends 11 voice notes|1|Hi can be saved. Eleven cannot.
+q Pick one|Lose the tape;;Lose the pen|2|There is always another pen. The tape was the last tape.
+e We will not be argued with|All right, argue.|Fight below
+@Job titles of a one-person shop|Congratulations on your eleven promotions.
+c You run a shop *alone*|Here are your job titles.
+b Head of *Finance*|Checks the account. Checks it again. Sighs.
+b Director of *Photography*|Stands on a chair near the window.
+b Chief of *Tape*|The tape is lost. You are the investigation.
+b Customer *Happiness*|"Hi, sorry for the delay." With feeling.
+b Night *Security*|Looks at the phone at 2 am. Goes back to sleep.
+e Same person. Same tea|You deserve a raise.|Tag the whole team
+@Lies we tell our own shop|Small ones. Mostly about tomorrow.
+c Lies I tell *my own shop*|Mostly about tomorrow.
+m "I will take the photos tomorrow"|SAID IN MAY|The light was good in May too.
+m "I will remember this order"|YOU WILL NOT|You could not remember lunch.
+m "This box is organised"|IT IS A BOX|With things in it.
+m "Just five minutes on the phone"|IT IS DARK|It was morning when you said that.
+e Pick one to make true|Just one. Today.|Which one?
+@Kinds of parcels|Judge a shop by its tape.
+c What your parcel says *about you*|Judge a shop by its tape.
+b One neat strip|Calm. Drinks water. Has a list.
+b So much tape|You care deeply. They will need a knife.
+b No tape, just hope|A poet.
+b Your old exam papers as filling|Resourceful. They now know your maths grade.
+b A handwritten note|Will be kept in a drawer for years.
+e Which parcel are you?|Be honest about the tape.|Tell us
+@Dear January|An open letter from every shop.
+c Dear *January*|An open letter.
+b You have been here since *last year*|We checked. It is still you.
+b Our customers love us|They say so. They also say "end month" with a look in their eyes.
+b We have sold one belt|And we are proud of that belt.
+b Please pass gently|February is outside with flowers.
+e Yours, every shop|Sign below.|Sign the letter
+@How to spot a shop owner in public|Field notes.
+c How to spot a *shop owner*|In the wild. Field notes.
+b In a queue|Looks at your shoes. Wonders what you paid.
+b At a wedding|"Who made the dress?" Not romance. Research.
+b In a taxi|Has told the driver what they sell. The driver now follows the page.
+b At dinner|Phone face down. One eye open.
+b Asleep|Whispers "which size?"
+e Seen one lately?|Do not run. They have a new collection.|Tag one
+@Name that customer|Read the chat, guess the type.
+c Name that *customer*|Read the chat. Guess the type.
+q "Hi. Hi. Hello. Hi."|The Echo;;The Singer;;The Doorbell|3|The Doorbell. Will keep ringing until someone opens.
+q "I will take it. Wait. Actually. Wait."|The Traffic Light;;The Judge;;The Poet|1|The Traffic Light. Give them until Friday.
+q "Send me everything you have."|The Auditor;;The King;;The Tourist|1|The Auditor. Send three things.
+e Got one we have not named?|Describe them. We will name them.|Try us
+@A rider's diary|Fiction. Mostly.
+c A rider's *diary*|Fiction. Mostly.
+b 9:10|"Next to the big tree." There are eleven big trees.
+b 10:25|Called the customer. She said "I can see you." I could not see her.
+b 12:40|A dog. We have met before.
+b 14:05|The parcel says fragile. So am I.
+b 16:30|She opened it at the gate and danced. This job is all right.
+e Be kind to your rider|Send the pin. Name the gate.|Tag a good rider
+@Things in every shop owner's bag|A search was carried out.
+c What is in a *shop owner's* bag|A search was carried out.
+b Tape|Three rolls. All finished.
+b A tape measure|Has measured chests, tables and one cat.
+b Pens|Seven. One works. Not that one.
+b A charger|Belongs to a cousin. The cousin has been told.
+b A sample|"I just happen to have it here." She did not just happen.
+e What is in yours?|Tip it out. We will wait.|List it below
+@If your inbox was a wedding|Everyone has arrived. Nobody knows you.
+c Your inbox is a *wedding*|Look who came.
+b The auntie|"Is this the best price you have for family?"
+b The groom|Ordered on time. Paid on time. Does not know what he ordered.
+b The photographer|Sent 48 photos. "Something like this."
+b The late one|"Am I still in time?" The cake is gone.
+b The quiet one at the back|Bought four. Never said a word. Our favourite.
+e Which guest are you?|There is food.|Tell us
+@Overthinking a reply|A short film inside your head.
+c They typed *"ok."*|With a full stop.|Ok.
+b Are they angry?|There was a full stop. People who are happy do not use full stops.
+b Was it the price?|It was the price. It was the photo. It was me.
+b Should I send a flower?|No. Yes. No. Which flower?
+t Meanwhile|The Customer|Ok.;;~Is parking the car|They come back in ten minutes and buy two.
+e Breathe|It was just ok.|Tag an overthinker
+@Unwritten rules of the group chat sale|Everybody knows them. Nobody says them.
+c Rules of selling in a *group*|Nobody says them. Everybody knows.
+n 1|One post a day|After that you are weather.
+n 2|Price in the post|Or 40 people will watch one person ask.
+n 3|Take it to a private chat|Nobody needs to see your address discussion.
+n 4|Buy something from Mama Brian|You know why.
+n 5|Never post at 5 am|We have children. And feelings.
+e Did we miss a rule?|Add it. Quietly.|Add rule 6
+@Excuses, ranked|From rookie to professional.
+c Late order *excuses,* ranked|From rookie to professional.
+n 5|"Network"|Rookie. Everyone has network.
+n 4|"The rider"|A classic. The rider has heard about you too.
+n 3|"There was a small issue"|Nice. Mysterious. How small?
+n 2|"It was finished, then I redid it"|Professional. It might even be true.
+n 1|"I am late. I am sorry. Thursday"|Champion. No notes.
+e Which is your favourite?|We only accept number one.|Vote below
+@A shop owner's love language|There are five. All of them are practical.
+c Shop owner *love languages*|There are five.
+b Words|"I already paid." Say it again. Slowly.
+b Time|"No rush, whenever you are ready." We might cry.
+b Gifts|A photo of it being worn. In good light.
+b Acts of service|Sending the location pin without being asked.
+b Touch|Please do not touch the white ones.
+e What is yours?|Ours is number one.|Tell us
+@Signs you need a break|Written by someone who also needs one.
+c Signs you need a *break*|From a friend.
+b You said "hi dear"|To your bank. On the phone.
+b You put a price on *lunch*|KSh 350, or two for 600.
+b You asked your child what *size* they would like|It was juice.
+b You labelled the cat|Fragile.
+e Close the shop for one hour|The chats will still be there. That is the problem, and the good news.|Tag someone
+@The seven faces of "is this available?"|Same words. Seven meanings.
+c "Is this *available?*"|Same words, many meanings.
+b Said at 6 am|I dreamed about it.
+b Said twice|I am ready to buy and my friend is watching.
+b Said on a sold post|I live for danger.
+b Said, then silence|I just wanted to know that it was possible.
+b Said with the size|Marry us.
+e Answer them all the same way|Yes, in these sizes. Which one is yours?|Save this
+@Your page as a flat|Come in. Mind the boxes.
+c If your page was a *flat*|Come in. Mind the boxes.
+b The door|Your bio. Does it say who lives here?
+b The living room|Your pinned posts. Guests see this. Move the laundry.
+b The kitchen|Your comments. Things are cooking. Something is burning.
+b The spare room|Posts from 2020. We do not open that door.
+b The bell|Your inbox. Someone is outside.
+e Tidy one room today|We suggest the living room.|Which room?
+@Overheard in the stock room|The products are talking again.
+c Overheard in the *stock room*|They think you cannot hear.
+t 11 pm|The Boxes|Has anyone seen the lids?;;They left with the tape;;Together?|Love is love. Buy more tape.
+t 11:20 pm|The Sizes|Nobody ever asks for me;;~XXS, quietly|Post the XXS. Someone out there is looking.
+t 11:40 pm|The Bestseller|I am exhausted;;Tomorrow I go to Ruaka again|Restock before it speaks to a lawyer.
+b Midnight|The light goes on. Silence. Everyone looks at the scarf.
+e What is yours saying?|Put your ear to the box.|Tell us
+@Grades for your week|Report cards are out.
+c Your weekly *report card*|Please sign at the bottom.
+b Packing: *A*|Neat. Only one item sent to the wrong Mary.
+b Replies: *B*|Good, but "k" is not a word.
+b Photos: *C*|The bucket is back.
+b Rest: *F*|See me after class. Bring a pillow.
+b Teacher's note|Works hard. Talks to parcels. A pleasure to have in the market.
+e Grade yourself|One letter. Be fair.|Comment your grade
+@Spot the difference|Two replies. One sale.
+c Spot the *difference*|Two replies. One sale.
+t Reply one|The Wall|Do you have it in black?;;>No|Look closely. Something is missing.
+t Reply two|The Door|Do you have it in black?;;>Not in black. In navy, yes. Shall I send a photo?|Same stock. Same shop.
+q How many differences did you find?|One;;Five;;The whole sale|3|Everything after "not in black" is the difference.
+e Send this to a Wall|With love.|Share it
+@The customer is always...|Finish the sentence.
+c The customer is *always*...|Finish the sentence.
+b ...right|Old, but it has a point.
+b ...outside|"I am outside." Outside where?
+b ...typing|Three dots. Ten minutes. Then "ok".
+b ...worth a proper answer|Even the one who only says hi. Especially that one.
+e Your turn|The customer is always ______.|Finish it below
+@Small wins worth a dance|Do not wait for the big ones.
+c Small wins that *deserve a dance*|Do not wait for the big ones.
+b They ordered *without asking the price*|It was in the caption. You did that.
+b The parcel fit in *one box*|First try.
+b A stranger tagged a *friend*|You now have two strangers.
+b You found the *end of the tape*|In under a minute. Witnesses?
+b Somebody came *back*|The best one. Dance properly.
+e What made you dance this week?|Small counts.|Tell us
+@Chat crimes|The court of customer care is in session.
+c Chat *crimes*|The court is in session.
+m Replying "check bio" to a yes or no question|GUILTY|Sentence: answer 20 questions by hand.
+m Sending the price as a voice note|GUILTY|Sentence: listen to it yourself. Twice.
+m Leaving someone on seen because you were cooking|PARDONED|The court understands onions.
+m Typing "hello dear customer" to your own sister|GUILTY|She has told everyone.
+e Report a crime|You may name yourself.|Approach the bench
+@A very short quiz about tape|You will not pass.
+c A short quiz about *tape*|You will not pass.
+q Where is the tape?|Where you left it;;Where you last looked;;Nobody knows|3|Correct. Nobody has ever known.
+q Where is the end of the tape?|At the start;;In your dreams;;Stuck to the roll, invisible|3|Fold the end over next time. Life-changing.
+q How much tape is left?|Plenty;;Exactly not enough|2|It ends on the last parcel. It always does.
+e Buy two|One is for losing.|Tag your tape
+@Weather report for your shop|With a chance of voice notes.
+c Your shop *weather*|A five day forecast.
+b Monday|Heavy messages, clearing by noon.
+b Tuesday|Quiet. Suspiciously quiet. Take photos.
+b Wednesday|Scattered "last price" in the afternoon.
+b Thursday|A warm front of early weekend orders.
+b Friday|Storm. Find the tape before 3 pm.
+e How is it where you are?|Carry an umbrella and a charger.|Report in
+@Two truths and a lie: shop edition|Swipe and guess.
+c Two truths and a *lie*|Shop edition.
+q Find the lie|A screenshot can be edited;;People read the whole caption;;Daylight is free|2|They read two lines. Put the price in line one.
+q Find the lie|A receipt builds trust;;Silence calms people down;;Regulars like being thanked by name|2|Silence makes them type "hello?" four times.
+q Find the lie|I will find the tape;;Prices go stale;;Parcels need labels|1|We are sorry.
+e How many did you catch?|Out of three.|Your score
+@Voices in a seller's head|Everyone is talking at once.
+c The *voices* in a seller's head|All at once.
+b The Accountant|"We need to talk about the free delivery."
+b The Artist|"One more photo. The light is speaking."
+b The Mother|"Have you eaten?"
+b The Shopkeeper|"There are eleven unread chats and I love you."
+b The Toddler|"Close it all. Lie on the floor."
+e Who won today?|For us, the Toddler.|Tell us
+@How to say it's finished, in five moods|Choose your fighter.
+c "It is *finished*"|In five moods.
+b Poetic|It has gone where good things go. To Ruaka.
+b Legal|The item is no longer in our possession, custody or control.
+b Romantic|It found someone. I am happy for them both.
+b Tired|Finished.
+b Useful|Finished, but I have olive in the same cut. Want to see it?
+e Use the last one|Dream about the first one.|Pick your mood
+@Your customers as films|Coming soon to an inbox near you.
+c Your inbox, as *films*|Coming soon.
+b "Typing..."|A thriller. Two hours. Nothing happens. You cannot look away.
+b "The Return"|She said she would think about it. Eight months later, she thought.
+b "Seen"|Silent film. One star.
+b "Same As Last Time Please"|Romance. We cried.
+b "Is This The Owner?"|The sequel nobody asked for.
+e Name your film|Title only.|Pitch it below
+@Tiny shop awards|The envelopes, please.
+c The tiny shop *awards*|The envelopes, please.
+b Best supporting role|The neighbour who receives parcels when nobody is home.
+b Best special effects|A white cloth, a window and an A4 paper.
+b Best sound|"You have received..." We never tire of it.
+b Lifetime achievement|The pen that still works.
+b Best actress|You, saying "no problem at all".
+e Who would you thank?|You have ten seconds. The music is starting.|Give a speech
+@Texts from your future self|She is well rested. Listen to her.
+c Texts from *future you*|She is well rested.
+t From next week|Future You|Thank you for writing the size down;;I did not call anyone at 9 pm|Write it down.
+t From next month|Future You|Thank you for fixing the prices;;Nobody argued today|Fix one price now.
+t From next year|Future You|Thank you for resting on Sunday;;We are still in business|Close the app.
+b She also says|Buy tape.
+e What would yours say?|Listen carefully.|Tell us
+@Products with main character energy|Every shelf has one of each.
+c Products with *main character* energy|Every shelf has one of each.
+b The Star|Sold out by Tuesday. Never says thank you.
+b The Understudy|Same dress, other colour. Waiting. Ready. Ironed.
+b The Villain|White trousers. Everyone is afraid of them.
+b The Comeback|Ignored since March. Then one good photo in the sun.
+b The Extra|The free hair tie. People ask for it by name.
+e Who is your star?|And who needs a better photo?|Name them
+@Autocorrect ran the shop for a day|We apologise to everyone affected.
+c Autocorrect ran the *shop*|For one day. We apologise.
+t 9:15|The Size|Do you have it in medium?;;>Yes, we have it in museum|Reread before you send.
+t 12:30|The Delivery|Where is the rider?;;>The spider is at your gate|She did not open the gate.
+t 16:45|The Thank You|Received, thank you;;>Thank you for your busy mess|She said it was fair.
+b What we learned|Read it once. Then press send.
+e Your worst one?|Clean versions, please.|Tell us
+@How shop owners watch a film|Paused eleven times.
+c Shop owners watching a *film*|Paused eleven times.
+b Minute 4|"That coat is lined. Look at the lining."
+b Minute 19|A message. Pause. "KSh 2,800, yes, in M."
+b Minute 43|The hero leaves a parcel on a bench. With no label. Unwatchable.
+b Minute 71|The big kiss. "Who does their curtains?"
+b The end|Asleep. Phone in hand. Someone wrote "hi".
+e What do you notice first?|The coat. It is always the coat.|Tell us
+@The day before the big day|A gentle panic, in slides.
+c The day before the *14th*|A gentle panic.
+t 9:00|The Calm|Hi, no rush at all, just something small|They will be back.
+t 13:00|The Shift|Ok maybe a bit bigger than small|There it is.
+t 17:00|The Truth|I forgot. Please. Anything. Red|You are a professional. Three options. Breathe.
+b 21:00|You, tape in hair, writing "To my everything" on a stranger's card.
+e You are the real romance|Drink some water.|Tag a hero
+@Valentine's messages that need no flowers|Say these to a shop owner today.
+c Romantic things to say to a *shop owner*|No flowers needed.
+b "I already sent the *location pin*"|Oh.
+b "*Same price* is fine"|Say it again.
+b "I read the *caption*"|Stop. People are looking.
+b "Take *your time* with the order"|We do.
+b "I told *three friends* about you"|This is the one.
+e Say one to someone today|Watch their face.|Send this to them
+@The morning after|15 February, a documentary.
+c 15 *February*|A documentary.
+b Here we see the shop owner|Resting. It has ribbon on it. It does not know.
+b A message arrives|"Is there a discount on yesterday's things?" It opens one eye.
+b Nearby, a rider|Also resting. They nod to each other.
+b And then, a photo|A stranger, very happy, holding a slightly squashed box.
+e This is why they do it|Goodnight.|Tag a survivor
+@Phrases that should be a sport|Olympic level selling.
+c Selling *Olympics*|The events.
+b 100 metre reply|From "how much?" to the price. Your record is eleven seconds.
+b Long jump|From "I like it" to "I have paid". Some land in between.
+b Weightlifting|Eleven parcels, one arm, a phone in the other.
+b Marathon|A voice note. You can do it. There is water at minute three.
+b Gymnastics|Wrapping a round thing.
+e Your best event?|Medals after lunch.|Enter below
+@If your week was a menu|Chef recommends the quiet Tuesday.
+c Your week, as a *menu*|Chef recommends the quiet Tuesday.
+b Starter|"Hi." Served cold.
+b Soup|All your orders, together, in one chat.
+b Main|One big order, well done, with a deposit on the side.
+b Side dish|"Can you add a small something?"
+b Dessert|A photo of a happy customer. You will want seconds.
+e What are you having?|The soup is off.|Order below
+@Instructions for being a customer|A loving guide.
+c How to be a *wonderful customer*|A loving guide from sellers.
+n 1|Read the caption|The price is in there. We put it there for you.
+n 2|Ask your real question|Skip the four hellos. One is lovely.
+n 3|Say the size|Your size. Not "normal".
+n 4|Send the pin|The big tree has moved on.
+n 5|Send a photo when it fits|We will talk about it for a week.
+e Share this with a friend|Gently. As a joke. But share it.|Share it
+@Characters in every market|You have met them. You may be one.
+c Characters in *every market*|You may be one of them.
+b The Whisperer|Tells you the real price quietly, like a state secret.
+b The Philosopher|"Is it expensive, or are we poor?"
+b The Helper|Does not work here. Has sold you three things.
+b The Rival|Next stall. Same stock. Best friends.
+b The Regular|Just came to sit. Knows everything.
+e Who did we forget?|There is always one more.|Add yours
+@Your saved replies, honestly|If they said what you meant.
+c Saved replies, but *honest*|If they said what you meant.
+b "Thank you for your patience"|You had none and we respect that.
+b "Kindly share your location"|The real one.
+b "We will get back to you shortly"|A word we have never defined.
+b "Noted"|It was not noted.
+b Better|"I will reply by 3 pm." Then do it. Suddenly you are a legend.
+e Which one is yours?|We noted it. Really.|Tell us
+@Rate my excuse for not posting|Judges are ready.
+c Excuses for *not posting*|Judges, your scores.
+g 2|"No new stock"|Post the old stock. It has feelings.
+g 4|"The light was bad"|There will be another sun. It is scheduled.
+g 6|"I was busy selling"|Strong. Smug. We allow it.
+g 9|"I was asleep"|Beautiful. Honest. Post tomorrow.
+e What is yours?|We will score it.|Get your score
+@Awkward moments in selling|Hold our hand.
+c Awkward moments in *selling*|Hold our hand.
+b Waving back|They were waving at the shop behind you.
+b "Congratulations" on the baby|It was a cushion order.
+b Sending the price list|To your landlord.
+b Saying "love you, bye"|To the wholesaler. He said it back.
+b Selling a dress to your ex's new friend|She looked wonderful. It was KSh 2,800.
+e Yours must be worse|Please.|Make us feel better
+@Your inbox needs a bouncer|Name on the list?
+c Your inbox needs a *bouncer*|Is your name on the list?
+t At the door|The Regular|Same as last time please|Straight in. No queue.
+t At the door|The Crypto Friend|Hello dear, I have an opportunity|Not tonight. Not any night.
+t At the door|The Hi|Hi|Hi. Are you after a dress or shoes? Then they may enter.
+t At the door|The "I have paid"|I have paid|Welcome. Wait here while we check your account.
+e Who would you turn away?|No names. Initials are fine.|Tell us
+@What your reply time says about you|Science, but not really.
+c What your *reply time* says|Not science.
+b Under a minute|You were already holding the phone. You are always holding the phone.
+b Ten minutes|Balanced. Had a snack.
+b Three hours|Lives in the moment. The moment was a nap.
+b Next day|Mysterious. Customers write poems. Then buy elsewhere.
+b "Sorry, just seeing this"|You saw it. We both know.
+e Which one is you?|Reply within a minute to prove it.|Quick
+@Pets of small shops|Unpaid staff. Fully in charge.
+c Shop *pets*|Unpaid staff. Fully in charge.
+b The cat|Quality control. Sits on every fabric. Approves the black one.
+b The dog|Security. Loves thieves. Hates parcels.
+b The chicken|Not ours. Comes for the meetings.
+b The gecko|Night shift. Has seen the accounts.
+e Who works at your shop?|Photos, please.|Introduce them
+@Compliments for tired sellers|Take one. Take two.
+c Take one, *tired seller*|Swipe for a compliment.
+b Your folding is *crisp*|We noticed the corners.
+b You kept your word on *Tuesday*|They told someone about it.
+b You said no *kindly*|That is harder than selling.
+b You started *anyway*|With one product and a borrowed charger.
+b The caption had the *price* in it|We are so proud.
+e Pass it on|Somebody you know packed until midnight.|Send this to them
+@Museum tour of your drafts folder|What nearly got posted.
+c Inside your *drafts* folder|What nearly got posted.
+b "Good morning"|Written at 11:58. Abandoned at 12:01.
+b Fourteen photos of one shoe|All the same shoe. All the same photo.
+b A video of the floor|1 minute 12. You were putting the phone away.
+b The perfect caption|Finished. Beautiful. Saved in June.
+b Post it|Today. As it is. Add the price.
+e What is in your drafts?|The floor? Again?|Confess
+@February goodbye party|Short month. Long list.
+c Goodbye, *February*|Short month. Long list.
+b What went well|You sold the ugly one. Someone found it beautiful. They were right.
+b What went missing|The tape. Two pens. One Tuesday.
+b What we learned|"Tomorrow" is not a delivery date.
+b What we are taking with us|The regulars. The good box. The nap idea.
+e What are you taking to March?|Pack light.|Tell us
+@March, but make it honest|New month resolutions we can keep.
+c Honest goals for *March*|Ones we can really keep.
+b Answer the price question|With the price. Revolutionary.
+b Buy tape before the tape ends|We know. We know.
+b Find out who Mary is|There are three. All of them are waiting.
+b Sit down to eat|Once. In a chair. As a test.
+e Add one we can hold you to|We will check in April.|Your goal
