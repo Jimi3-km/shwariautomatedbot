@@ -1,7 +1,7 @@
 """All dated reels: REELS[key] = {scenes, title, caption}; key = the day it goes out."""
 import datetime, pathlib, runpy
 D = pathlib.Path(__file__).parent; ALL = []
-for f in ("reels_a.py", "reels_b.py"):
+for f in ("reels_a.py", "reels_b.py", "reels_c.py", "reels_d.py"):
     if (D / f).exists(): ALL += runpy.run_path(str(D / f))["A"]
 REELS = {}
 for i, (title, cap, sc) in enumerate(ALL):

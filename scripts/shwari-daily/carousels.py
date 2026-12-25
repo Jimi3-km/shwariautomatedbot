@@ -8,11 +8,11 @@ H = R.HERE / "car"
 def esc(t): return re.sub(r"\*(.+?)\*", r'<span class="ac">\1</span>', html.escape(t.strip(), quote=False)).replace("/ ", "<br>")
 CTA = ["Comment SAMPLE for a free 15-second sample ad for your shop.", "Want help with your chats? Book a free 20-minute setup call: ai.tryavora.space/b/shwari", "Shwari is a team of AI agents for shops that sell in chats. Start at ai.tryavora.space"]
 def parse(*files):
-    """Each file is one daily slot (am, pm); its n-th carousel goes out on 26 December + n days."""
+    """Each file is one daily slot (am, pm); its n-th carousel goes out on 26 December + n days (edu2/fun2 carry on from 2 March)."""
     out = {}
     for tag, p in zip(("am", "pm"), files):
         i = -1
-        for ln in pathlib.Path(p).read_text(encoding="utf-8").splitlines():
+        for ln in "\n".join(pathlib.Path(q).read_text(encoding="utf-8") for q in (p, str(p).replace(".txt", "2.txt")) if pathlib.Path(q).exists()).splitlines():
             if not ln.strip(): continue
             f = [x.strip() for x in ln[1:].split("|")]
             if ln[0] == "@":
@@ -35,7 +35,7 @@ def slide(k, f, cls, last):
         b = f'<h1 style="font-size:{z}px">{esc(f[0])}</h1>' + (f'<p style="font-size:46px;max-width:820px">{esc(f[1])}</p>' if f[1] else "")
         if f[2]: b += '<div class="row" style="margin-top:50px;flex-wrap:wrap">' + "".join(f'<div class="b" style="background:{"#14151F" if cls=="lime" else "#C8F169"};color:{"#F6F5F1" if cls=="lime" else "#14151F"};font-size:52px;font-weight:700;border-bottom-left-radius:10px;transform:rotate({(-3,3,-2)[i%3]}deg)">{esc(x)}</div>' for i, x in enumerate(f[2].split(";;"))) + "</div>"
     elif k == "s":
-        b = f'<h2>{esc(f[0])}</h2><div class="b them">{esc(f[1])}</div><div><div class="lab r" style="opacity:.6;margin-bottom:14px">Instead of</div><div class="b me bad" style="text-decoration:line-through;text-decoration-thickness:4px">{esc(f[2])}</div></div><div><div class="lab r ac" style="margin-bottom:14px">Try</div><div class="b me" style="background:{"#C8F169" if cls in ("dark","indigo") else "#4B3BDB"};color:{"#14151F" if cls in ("dark","indigo") else "#fff"}">{esc(f[3])}</div></div><p class="sub" style="font-size:36px">{esc(f[4])}</p>'; ex = "Example chat"
+        b = f'<h2>{esc(f[0])}</h2>{'' if f[1] in ('~', '') else '<div class="b them">' + esc(f[1]) + '</div>'}<div><div class="lab r" style="opacity:.6;margin-bottom:14px">Instead of</div><div class="b me bad" style="text-decoration:line-through;text-decoration-thickness:4px">{esc(f[2])}</div></div><div><div class="lab r ac" style="margin-bottom:14px">Try</div><div class="b me" style="background:{"#C8F169" if cls in ("dark","indigo") else "#4B3BDB"};color:{"#14151F" if cls in ("dark","indigo") else "#fff"}">{esc(f[3])}</div></div><p class="sub" style="font-size:36px">{esc(f[4])}</p>'; ex = "Example chat"
     elif k == "t": b = f'<div><div class="lab ac" style="font-size:36px;margin-bottom:12px">{esc(f[0])}</div><h1 style="font-size:{112 if len(f[1])<17 else 88}px">{esc(f[1])}</h1></div>{msgs(f[2], cls)}<div><div class="lab ac" style="margin-bottom:12px">What to do</div><p style="font-size:46px">{esc(f[3])}</p></div>'; ex = "Example chat"
     elif k == "b": n = len(f[0]); b = f'<h1 style="font-size:{150 if n<30 else 122 if n<60 else 98}px">{esc(f[0])}</h1>' + (f'<p style="font-size:54px">{esc(f[1])}</p>' if f[1] else "")
     elif k == "l":

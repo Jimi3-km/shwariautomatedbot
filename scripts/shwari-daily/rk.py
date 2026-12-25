@@ -1,0 +1,22 @@
+"""Short names for reel scenes. Chat lines: '<' customer, '>' shop, '~' note. Rows: 'icon|title|sub'."""
+def _m(m): return [[{"<": "t", ">": "m", "~": "n"}[x[0]], x[1:]] for x in m]
+def _r(m): return [x.split("|") for x in m]
+def chat(t, *m): return (t, "chat", {"m": _m(m)})
+def phone(t, *m): return (t, "phone", {"m": _m(m)})
+def words(t, *m): return (t, "words", {"m": list(m)})
+def icon(t, x, *m): return (t, "icon", {"x": x, "m": list(m)})
+def check(t, h, *m): return (t, "check", {"h": h, "m": list(m)})
+def vs(t, a, b, c, d): return (t, "vs", {"x": [a, b, c, d]})
+def stamp(t, a, b): return (t, "stamp", {"x": [a, b]})
+def steps(t, *m): return (t, "steps", {"m": _r(m)})
+def lst(t, h, *m): return (t, "list", {"h": h, "m": _r(m)})
+def big(t, x, at=None): return (t, "big", {"x": x, **({} if at is None else {"at": at})})
+def quiz(t, ok, *m): return (t, "quiz", {"m": list(m), "ok": ok})
+def clock(t, s, turns=3, start=300): return (t, "clock", {"s": s, "turns": turns, "from": start})
+def count(t, x, s, p="", fr=0): return (t, "count", {"x": x, "s": s, "p": p, "from": fr})
+def receipt(t, h, st, *m): return (t, "receipt", {"h": h, "st": st, "m": _r(m)})
+def claim(t, x, ok=1): return (t, "claim", {"x": x, "ok": ok})
+def take(t, a, b): return (t, "take", {"x": [a, b]})
+def team(t, x): return (t, "team", {"x": x})
+def cal(t): return (t, "cal", {})
+def end(t, x="Save this"): return (t, "end", {"x": x})
