@@ -1,5 +1,5 @@
 """Put Shwari's colours into one reel's copy of the engine: indigo on light, lime on dark (never the other way round)."""
-import pathlib, sys
+import json, pathlib, sys
 
 f = pathlib.Path(sys.argv[1]) / "src" / "film.src.html"
 s = f.read_text()
@@ -18,3 +18,9 @@ for old, new in EDITS:
         sys.exit(f"brand.py: the engine changed, could not find: {old}")
     s = s.replace(old, new)
 f.write_text(s.replace("rgba(242,107,29,", "rgba(75,59,219,"))
+
+# Leave room to breathe after each sentence; the engine's default trims almost every pause.
+p = pathlib.Path(sys.argv[1]) / "project.json"
+cfg = json.loads(p.read_text())
+cfg["pace"] = {"keep": 0.2, "keep_long": 0.45, "min_stop": 0.45, "min_comma": 0.2}
+p.write_text(json.dumps(cfg, indent=2))

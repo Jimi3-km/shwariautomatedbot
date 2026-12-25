@@ -13,6 +13,6 @@
     txt(m, 26, 108, t, "font:700 34px Inter;letter-spacing:-0.02em"); sub(m, 26, 154, sb, "font-size:24px");
     fly(m, at[i] - 0.12, { dx: left ? -280 : 280, dy: (row - 1) * 160, rot: left ? -10 : 10, z: 260, s: 0.8, d: 0.55, sfx: i % 2 ? false : "swish" });
     const ex = left ? 380 : 700, hx = left ? 415 : 665, hy = 1100 + (row - 1) * 60, mx = left ? 398 : 682;
-    link(g, [[hx, hy], [mx, hy], [mx, cy], [ex, cy]], at[i] - 0.05, { d: 0.3, r: 14 }); });
+    link(g, row === 1 ? [[hx, cy], [ex, cy]] : [[hx, hy], [mx, hy], [mx, cy], [ex, cy]], at[i] - 0.05, { d: 0.3, r: 14 }); });
   cam(W[17] - 0.1, { ry: 5, x: 20 }, 1.0); cam(W[21] - 0.1, { ry: -5, x: -20 }, 1.0); cam(W[25], { ry: 0, x: 0, z: 60 }, 0.8);
 }
