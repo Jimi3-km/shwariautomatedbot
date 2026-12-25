@@ -20,6 +20,7 @@ import {
 } from '../components/ui';
 import type { PillTone } from '../components/ui';
 import { CommentsTab } from '../components/CommentsTab';
+import { PostPreview } from '../components/PostPreview';
 
 /**
  * Marketing: what the business posts, and when.
@@ -280,6 +281,7 @@ function CalendarTab({ tz, mode, isAdmin }: { tz?: string; mode: ApprovalMode; i
   const toast = useToast();
   const [offset, setOffset] = useState(0);
   const [editing, setEditing] = useState<ScheduledPost | null>(null);
+  const [previewing, setPreviewing] = useState<ScheduledPost | null>(null);
   const [plan, setPlan] = useState<WeekPlan | null>(null);
 
   const today = ymdIn(new Date(), tz);
@@ -393,7 +395,13 @@ function CalendarTab({ tz, mode, isAdmin }: { tz?: string; mode: ApprovalMode; i
                     return (
                       <article key={p.id} className="board-card">
                         <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start', minWidth: 0 }}>
-                          <Thumb url={p.media_url} type={p.media_type} more={p.extra_media?.length} size={56} />
+                          <button
+                            type="button" className="preview-open" onClick={() => setPreviewing(p)}
+                            aria-label={`Preview the ${hmIn(new Date(p.scheduled_for), tz)} post on ${platformLabel(p.platform)}`}
+                          >
+                            <Thumb url={p.media_url} type={p.media_type} more={p.extra_media?.length} size={56} />
+                            {p.media_type === 'video' && <span className="preview-open-play" aria-hidden="true"><Play size={14} fill="currentColor" /></span>}
+                          </button>
                           <div style={{ minWidth: 0, flex: 1 }}>
                             <div className="board-card-meta">
                               <span style={{ fontSize: 12.5, fontWeight: 600 }}>{hmIn(new Date(p.scheduled_for), tz)}</span>
@@ -467,6 +475,25 @@ function CalendarTab({ tz, mode, isAdmin }: { tz?: string; mode: ApprovalMode; i
           icon={<Megaphone size={22} />}
           title="Nothing laid out for these days"
           body="Approve some items in the library, then plan the week. Posts are proposed for you to approve; nothing goes out on its own."
+        />
+      )}
+
+      {previewing && (
+        <PostPreview
+          key={previewing.id}
+          post={previewing} zone={tz}
+          when={`${dayLabel(ymdIn(new Date(previewing.scheduled_for), tz))}, ${hmIn(new Date(previewing.scheduled_for), tz)}`}
+          // The same item at the same time on another platform is one post to
+          // the owner, so both show, each with its own status.
+          channels={posts
+            .filter((p) => p.id === previewing.id || (
+              p.content_item_id !== null && p.content_item_id === previewing.content_item_id
+              && p.scheduled_for === previewing.scheduled_for))
+            .map((p) => ({
+              id: p.id, label: platformLabel(p.platform), status: STATUS_LABEL[p.status],
+              tone: STATUS_TONE[p.status], permalink: p.external_permalink,
+            }))}
+          onClose={() => setPreviewing(null)}
         />
       )}
 

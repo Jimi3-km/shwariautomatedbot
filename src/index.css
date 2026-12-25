@@ -2386,3 +2386,22 @@ select.field.board-move {
 @keyframes lp-pop { from { opacity: .35; transform: translateY(8px); } }
 @keyframes lp-dash { to { stroke-dashoffset: -40; } }
 @media (prefers-reduced-motion: reduce) { .lp-float, .lp-bubble, .lp-orbit > svg { animation: none; } }
+
+/* ── Post preview ──────────────────────── */
+.preview-open { position: relative; flex-shrink: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius); }
+.preview-open-play {
+  position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; border-radius: 99px;
+  display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(0, 0, 0, .55);
+}
+.post-preview { display: flex; gap: 20px; align-items: flex-start; }
+.post-preview-media { flex: 0 0 315px; min-width: 0; }
+.post-preview-stage {
+  height: min(560px, calc(100vh - 190px)); background: #000; overflow: hidden;
+  border-radius: var(--radius); display: flex; align-items: center; justify-content: center;
+}
+.post-preview-stage > img, .post-preview-stage > video { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 640px) {
+  .post-preview { flex-direction: column; align-items: stretch; gap: 14px; }
+  .post-preview-media { flex: none; }
+  .post-preview-stage { height: min(560px, 62vh); }
+}
