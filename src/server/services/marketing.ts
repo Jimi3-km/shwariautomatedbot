@@ -58,6 +58,10 @@ export interface MediaPart {
 /** The most photos or videos one post may hold, the first included. */
 export const MAX_SLIDES = 10;
 
+/** How far ahead a post may be put on the calendar. */
+const MAX_DAYS_AHEAD = 200;
+const TOO_FAR = `That is too far ahead. Choose a time within the next ${MAX_DAYS_AHEAD} days.`;
+
 /**
  * The slides after the first, or none. A row from before migration 0047 has no
  * such column, which reads the same as a single photo.
@@ -1030,7 +1034,7 @@ export async function updatePost(
     if (patch.scheduledFor) {
       if (Number.isNaN(patch.scheduledFor.getTime())) throw new MarketingError('That is not a date and time.');
       if (patch.scheduledFor.getTime() <= now.getTime()) throw new MarketingError('Choose a time in the future.');
-      if (patch.scheduledFor.getTime() - now.getTime() > 90 * 86_400_000) throw new MarketingError('That is too far ahead. Choose a time within the next three months.');
+      if (patch.scheduledFor.getTime() - now.getTime() > MAX_DAYS_AHEAD * 86_400_000) throw new MarketingError(TOO_FAR);
       change.scheduled_for = patch.scheduledFor.toISOString();
     }
 
@@ -1078,8 +1082,8 @@ export async function schedulePost(
   if (Number.isNaN(input.scheduledFor.getTime()) || input.scheduledFor.getTime() <= now.getTime()) {
     throw new MarketingError('Choose a time in the future.');
   }
-  if (input.scheduledFor.getTime() - now.getTime() > 90 * 86_400_000) {
-    throw new MarketingError('That is too far ahead. Choose a time within the next three months.');
+  if (input.scheduledFor.getTime() - now.getTime() > MAX_DAYS_AHEAD * 86_400_000) {
+    throw new MarketingError(TOO_FAR);
   }
 
   const { data, error: readErr } = await serviceClient
