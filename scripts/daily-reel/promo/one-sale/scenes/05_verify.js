@@ -21,7 +21,7 @@
   const s = scene("takeover", W[72] - 0.06, null), g = grp(s);
   say([[72, 73, [74, "k"], [75, "k"]], [76, 77]]);
   const c = card(g, CX, 1080, 880, 700);                       /* left 100, top 730 */
-  avatar(c, 84, 84, 76, "A"); txt(c, 144, 62, "New customer", "font:700 36px Inter;letter-spacing:-0.02em");
+  avatar(c, 84, 84, 76, "A"); txt(c, 144, 62, "New customer", "font:700 36px Inter;letter-spacing:-0.02em"); tag(c, 776, 640, "Example", null, { fs: 22 });
   const b = button(c, 580, 42, 260, 84, "Take over", { col: TH().ink, ink: "#fff" });
   mk(c, "abs", `left:40px;right:40px;top:156px;height:2px;background:${TH().line}`);
   const q = mk(c, "abs", `left:44px;top:200px;padding:22px 30px;border-radius:28px;border-bottom-left-radius:8px;background:#f1eefc;color:${TH().ink};font:600 34px Inter;white-space:nowrap`, "Can I speak to the owner?"); rise(q, W[72], { y: 16, sfx: "pop", gain: -8 });

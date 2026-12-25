@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Needs the reels-edit skills installed, and "av<17" in their venv (newer PyAV breaks faster-whisper).
 # Build one promo reel with the product-launch-promo skill. Usage: make.sh <slug> [voice|build|finish]
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; SLUG="$1"; STEP="${2:-finish}"
@@ -15,7 +16,10 @@ if [ ! -f "$RUN/assets/audio/vo.wav" ] || [ "$STEP" = voice ]; then
 fi
 python3 reel.py build --run "$SLUG"
 if [ "$STEP" = finish ]; then
-  python3 reel.py finish --local --run "$SLUG"
+  # The same steps as `reel.py finish`, but at the 30 fps that gets posted (half the render time of 60).
+  python3 reel.py music --run "$SLUG"; python3 reel.py sfx --run "$SLUG"
+  python3 reel.py render --fps 30 --run "$SLUG"
+  python3 reel.py review --run "$SLUG"; python3 reel.py deliver --local --run "$SLUG"
   # Shwari's upload limit is about 4.5 MB on Vercel, so make a smaller two-pass copy for the library.
   SRC="$RUN/final/$SLUG.mp4"; D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$SRC")
   VB=$(python3 -c "print(int(4.0*8*1024*1024/$D/1000-128))")

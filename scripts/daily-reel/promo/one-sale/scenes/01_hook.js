@@ -2,7 +2,7 @@
 mark("shwari.svg", "Shwari");
 {
   const s = scene("ping", 0, null, { g: "light" }), g = grp(s);
-  say([[0, 1, 2, 3, 4], [5, [6, "H"], 7, 8]], { home: WE[8] - 0.05 });
+  say([[0, 1, 2, 3, 4], [[5, "k"], [6, "k"], [7, "k"], [8, "k"]]]);
   const c = card(g, CX, 1080, 860, 700);                       /* left 110, top 730 */
   const av = avatar(c, 84, 84, 76, "A"); pop(av, 0.12, { sfx: false });
   txt(c, 144, 46, "New customer", "font:700 36px Inter;letter-spacing:-0.02em"); sub(c, 146, 94, "Web chat", "font-size:26px");
