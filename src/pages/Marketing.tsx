@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, ExternalLink,
@@ -120,15 +120,28 @@ function dayLabel(ymd: string): string {
 
 // --- shared bits -----------------------------------------------------------
 
-function Thumb({ url, type, size }: { url: string; type: 'image' | 'video'; size?: number }) {
+const MAX_SLIDES = 10;
+
+function Thumb({ url, type, size, more = 0 }: {
+  url: string; type: 'image' | 'video'; size?: number;
+  /** Slides after this one, for a carousel. */
+  more?: number;
+}) {
   const style: React.CSSProperties = {
     width: size ?? '100%', height: size ?? undefined, aspectRatio: size ? undefined : '1 / 1',
     objectFit: 'cover', borderRadius: 'var(--radius)', background: 'var(--surface-2)',
     display: 'block', flexShrink: 0,
   };
-  return type === 'video'
+  const media = type === 'video'
     ? <video src={url} style={style} muted playsInline preload="metadata" />
     : <img src={url} alt="" loading="lazy" style={style} />;
+  if (!more) return media;
+  return (
+    <div style={{ position: 'relative', flexShrink: 0, width: size ?? '100%' }}>
+      {media}
+      <span style={{ position: 'absolute', top: 4, right: 4 }}><Pill tone="accent">+{more}</Pill></span>
+    </div>
+  );
 }
 
 function Notice({ tone, children }: { tone: 'warning' | 'danger' | 'info'; children: React.ReactNode }) {
@@ -380,7 +393,7 @@ function CalendarTab({ tz, mode, isAdmin }: { tz?: string; mode: ApprovalMode; i
                     return (
                       <article key={p.id} className="board-card">
                         <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start', minWidth: 0 }}>
-                          <Thumb url={p.media_url} type={p.media_type} size={56} />
+                          <Thumb url={p.media_url} type={p.media_type} more={p.extra_media?.length} size={56} />
                           <div style={{ minWidth: 0, flex: 1 }}>
                             <div className="board-card-meta">
                               <span style={{ fontSize: 12.5, fontWeight: 600 }}>{hmIn(new Date(p.scheduled_for), tz)}</span>
@@ -518,7 +531,7 @@ function PostEditor({ post, tz, onClose, onDone }: {
         <div style={{ display: 'grid', gap: 13 }}>
           <InlineError message={save.error || publish.error} />
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <Thumb url={post.media_url} type={post.media_type} size={96} />
+            <Thumb url={post.media_url} type={post.media_type} more={post.extra_media?.length} size={96} />
             <div style={{ minWidth: 0, fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.55 }}>
               <Pill tone={STATUS_TONE[post.status]} dot>{STATUS_LABEL[post.status]}</Pill>
               {post.about && <div style={{ marginTop: 6 }}>About: {post.about}</div>}
@@ -631,12 +644,14 @@ function LibraryTab({ canWrite, isAdmin, connected }: {
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
         {items.map((item) => (
           <Card key={item.id} style={{ display: 'grid', gap: 9, alignContent: 'start' }}>
-            <Thumb url={item.media_url} type={item.media_type} />
+            <Thumb url={item.media_url} type={item.media_type} more={item.extra_media?.length} />
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', alignItems: 'center' }}>
               <Pill tone={item.status === 'approved' ? 'success' : item.status === 'draft' ? 'warning' : 'neutral'} dot>
                 {item.status === 'approved' ? 'Approved' : item.status === 'draft' ? 'Draft' : 'Archived'}
               </Pill>
-              {item.media_type === 'video' && <Pill tone="neutral">Video</Pill>}
+              {item.extra_media?.length
+                ? <Pill tone="neutral">Carousel of {item.extra_media.length + 1}</Pill>
+                : item.media_type === 'video' && <Pill tone="neutral">Video</Pill>}
               {itemPlatforms(item).map((p) => <Pill key={p} tone="neutral">{PLATFORM_LABEL[p]}</Pill>)}
               <span style={{ fontSize: 11.5, color: 'var(--text-3)' }}>
                 Posted {item.times_used}{item.max_uses != null ? ` of ${item.max_uses}` : ''}
@@ -714,8 +729,10 @@ function ContentEditor({ item, isAdmin, connected, onClose, onSaved }: {
   item: ContentItem | null; isAdmin: boolean; connected: PostPlatform[];
   onClose: () => void; onSaved: (saved: ContentItem) => void;
 }) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
+  // In posting order: the first is the cover.
+  const [files, setFiles] = useState<File[]>([]);
+  const moveEarlier = (i: number) =>
+    setFiles((cur) => cur.map((f, n) => (n === i - 1 ? cur[i] : n === i ? cur[i - 1] : f)));
   const [caption, setCaption] = useState(item?.caption ?? '');
   const [link, setLink] = useState(
     item?.product_id ? `product:${item.product_id}` : item?.service_id ? `service:${item.service_id}` : ''
@@ -758,26 +775,29 @@ function ContentEditor({ item, isAdmin, connected, onClose, onSaved }: {
       return;
     }
 
-    if (!file) throw new Error('Choose a photo or video to upload.');
-    const form = new FormData();
-    form.append('file', file);
-    form.append('caption', caption);
-    if (kind === 'product') form.append('product_id', id);
-    if (kind === 'service') form.append('service_id', id);
-    if (!kind && about.trim()) form.append('about', about.trim());
-    if (uses !== null) form.append('max_uses', String(uses));
-    form.append('platforms', platforms.join(','));
-    if (approve) form.append('status', 'approved');
-    onSaved(await uploadContent(form));
+    if (!files.length) throw new Error('Choose a photo or video to upload.');
+    if (files.length > MAX_SLIDES) throw new Error(`A post can hold up to ${MAX_SLIDES} photos or videos.`);
+    if (files.length > 1 && platforms.includes('facebook') && files.some((f) => f.type === 'video/mp4')) {
+      throw new Error('A post with several items can only include a video on Instagram. Untick Facebook Page, or use photos only.');
+    }
+    onSaved(await uploadContent(files, {
+      caption,
+      product_id: kind === 'product' ? id : undefined,
+      service_id: kind === 'service' ? id : undefined,
+      about: kind ? undefined : about.trim() || undefined,
+      max_uses: uses ?? undefined,
+      platforms,
+      status: approve ? 'approved' : undefined,
+    }));
   });
 
   return (
     <Modal
-      open onClose={onClose} title={item ? 'Edit library item' : 'Upload a photo or video'} width={540}
+      open onClose={onClose} title={item ? 'Edit library item' : 'Upload photos or videos'} width={540}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="accent" loading={save.busy} disabled={!item && !file} onClick={() => save.run()}>
+          <Button variant="accent" loading={save.busy} disabled={!item && !files.length} onClick={() => save.run()}>
             {item ? 'Save' : 'Upload'}
           </Button>
         </>
@@ -787,18 +807,35 @@ function ContentEditor({ item, isAdmin, connected, onClose, onSaved }: {
         <InlineError message={save.error} />
 
         {item ? (
-          <div style={{ maxWidth: 160 }}><Thumb url={item.media_url} type={item.media_type} /></div>
+          <div style={{ maxWidth: 160 }}><Thumb url={item.media_url} type={item.media_type} more={item.extra_media?.length} /></div>
         ) : (
           <Field
-            label="Photo or video" required
-            hint="Your own JPEG photo (up to 8 MB) or MP4 video. Instagram needs a JPEG for photos."
+            label="Photos or videos" required
+            hint={files.length > 1
+              ? 'These go out as one carousel, in this order. Instagram crops every slide to the shape of the first.'
+              : `Your own JPEG photos (up to 8 MB each) or MP4 videos. Pick up to ${MAX_SLIDES} to make a carousel.`}
           >
             <input
-              ref={fileRef} type="file" className="field" accept="image/jpeg,image/png,video/mp4"
+              type="file" multiple className="field" accept="image/jpeg,image/png,video/mp4"
               style={{ height: 'auto', padding: 8 }}
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
             />
           </Field>
+        )}
+
+        {!item && files.length > 1 && (
+          <ol style={{ display: 'grid', gap: 4, fontSize: 12.5 }}>
+            {files.map((f, i) => (
+              <li key={`${f.name}-${f.size}-${i}`} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{i + 1}. {f.name}</span>
+                {i > 0 && <Button size="sm" variant="subtle" onClick={() => moveEarlier(i)}>Move up</Button>}
+                <Button
+                  size="sm" variant="subtle" icon={<X size={12} />} aria-label={`Remove ${f.name}`}
+                  onClick={() => setFiles((cur) => cur.filter((_, n) => n !== i))}
+                />
+              </li>
+            ))}
+          </ol>
         )}
 
         <Field label="Caption" hint="Write it yourself, or ask Shwari for a draft. A price or offer is checked against your catalogue.">

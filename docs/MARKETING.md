@@ -58,6 +58,19 @@ rules as the dashboard.
 - **Daily ceiling.** At most 20 posts per business in any 24 hours, well under
   Instagram's own limit.
 
+## Carousels
+
+One library item can hold up to 10 photos or videos, posted together and
+counted as one post. The first is the cover, and Instagram crops the rest to
+its shape. A Facebook Page takes several photos but no video among them, so a
+carousel with a video is Instagram only. Needs migration 0047.
+
+Music is not supported: Meta's publishing API has no way to add library music,
+and a photo carousel cannot carry sound.
+
+The browser uploads files straight to storage on a one-time address
+(`POST /api/content/upload-urls`), because a function request stops at 4.5 MB.
+
 ## Approval modes
 
 Set under Schedule, or by asking Shwari. New businesses start on *approve the

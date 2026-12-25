@@ -661,6 +661,8 @@ export interface ContentItem {
   id: string;
   media_url: string;
   media_type: 'image' | 'video';
+  /** The slides after the first. Any at all makes it a carousel. */
+  extra_media?: Array<{ url: string; type: 'image' | 'video' }>;
   caption: string;
   product_id: string | null;
   service_id: string | null;
@@ -683,6 +685,7 @@ export interface ScheduledPost {
   caption: string;
   media_url: string;
   media_type: 'image' | 'video';
+  extra_media?: Array<{ url: string; type: 'image' | 'video' }>;
   about: string | null;
   scheduled_for: string;
   status: PostStatus;

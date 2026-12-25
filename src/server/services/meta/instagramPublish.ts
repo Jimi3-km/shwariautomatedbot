@@ -45,6 +45,8 @@ export interface PublishInput {
   igUserId: string | null;
   mediaUrl: string;
   mediaType: 'image' | 'video';
+  /** The slides after the first. Any at all makes the post a carousel. */
+  extra?: Array<{ url: string; type: 'image' | 'video' }>;
   caption: string;
   /** A container made on an earlier run, to resume instead of uploading again. */
   containerId?: string | null;
@@ -155,9 +157,25 @@ export async function createMediaContainer(input: PublishInput): Promise<string>
   } catch (e) {
     throw unreachable(e, false);
   }
+  return containerIdOf(out);
+}
+
+function containerIdOf(out: Record<string, unknown>): string {
   const id = out.id != null ? String(out.id) : '';
   if (!id) throw new InstagramPublishError('rejected', 'Instagram did not accept the photo or video.');
   return id;
+}
+
+/** Marks a stored container id that is really the slides of a carousel not yet put together. */
+const SLIDES = 'slides:';
+
+async function createContainer(input: PublishInput, params: Record<string, string>): Promise<string> {
+  try {
+    return containerIdOf(await call(`${input.igUserId || 'me'}/media`, input.accessToken,
+      { method: 'POST', params }, 'Instagram rejected the post.'));
+  } catch (e) {
+    throw unreachable(e, false);
+  }
 }
 
 export type ContainerStatus = 'FINISHED' | 'IN_PROGRESS' | 'ERROR' | 'EXPIRED' | 'PUBLISHED' | 'UNKNOWN';
@@ -179,6 +197,58 @@ export async function containerStatus(accessToken: string, containerId: string):
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Wait for one container. False when the time ran out and it is still processing. */
+async function waitUntilReady(input: PublishInput, id: string, deadline: number, pollMs: number): Promise<boolean> {
+  for (;;) {
+    const { status, detail } = await containerStatus(input.accessToken, id);
+    if (status === 'FINISHED') return true;
+    if (status === 'PUBLISHED') {
+      // Published on an earlier run that never heard back. Do not publish again.
+      throw new InstagramPublishError('rejected',
+        'Instagram reports this was already published. Check the account; it was not posted a second time.', { uncertain: true });
+    }
+    if (status === 'ERROR' || status === 'EXPIRED') {
+      throw new InstagramPublishError('media',
+        status === 'EXPIRED'
+          ? 'Instagram stopped waiting for this media. Nothing was posted.'
+          : `Instagram could not process this photo or video${detail ? `: ${detail}` : '.'}`);
+    }
+    if (Date.now() + pollMs > deadline) return false;
+    await sleep(pollMs);
+  }
+}
+
+/**
+ * The container a carousel is published from. Meta wants a container for each
+ * slide first, all of them processed, and then one that lists them. When a
+ * video slide is not ready in time the slide ids are handed back, marked, so
+ * the next run carries on from them instead of uploading again.
+ */
+async function carouselContainer(
+  input: PublishInput, deadline: number, pollMs: number
+): Promise<{ ready: boolean; containerId: string }> {
+  const slides = input.containerId?.startsWith(SLIDES)
+    ? input.containerId.slice(SLIDES.length).split(',')
+    // In parallel to fit the run; Promise.all keeps them in the owner's order.
+    : await Promise.all(
+        [{ url: input.mediaUrl, type: input.mediaType }, ...(input.extra ?? [])].map((s) =>
+          createContainer(input, {
+            is_carousel_item: 'true',
+            ...(s.type === 'video' ? { media_type: 'VIDEO', video_url: s.url } : { image_url: s.url }),
+          }))
+      );
+
+  for (const id of slides) {
+    if (!(await waitUntilReady(input, id, deadline, pollMs))) {
+      return { ready: false, containerId: SLIDES + slides.join(',') };
+    }
+  }
+
+  const params: Record<string, string> = { media_type: 'CAROUSEL', children: slides.join(',') };
+  if (input.caption.trim()) params.caption = input.caption.slice(0, 2200);
+  return { ready: true, containerId: await createContainer(input, params) };
+}
+
 /**
  * Publish one photo or video.
  *
@@ -193,28 +263,19 @@ export async function publishToInstagram(input: PublishInput): Promise<PublishRe
     throw new InstagramPublishError('media', 'The photo or video has no public address Instagram can fetch.');
   }
 
-  const containerId = input.containerId || (await createMediaContainer(input));
   const account = input.igUserId || 'me';
   const deadline = Date.now() + Math.max(0, input.waitMs ?? (input.mediaType === 'video' ? 45_000 : 12_000));
   const pollMs = Math.max(1, input.pollMs ?? 3_000);
 
-  for (;;) {
-    const { status, detail } = await containerStatus(input.accessToken, containerId);
-    if (status === 'FINISHED') break;
-    if (status === 'PUBLISHED') {
-      // Published on an earlier run that never heard back. Do not publish again.
-      throw new InstagramPublishError('rejected',
-        'Instagram reports this was already published. Check the account; it was not posted a second time.', { uncertain: true });
-    }
-    if (status === 'ERROR' || status === 'EXPIRED') {
-      throw new InstagramPublishError('media',
-        status === 'EXPIRED'
-          ? 'Instagram stopped waiting for this media. Nothing was posted.'
-          : `Instagram could not process this photo or video${detail ? `: ${detail}` : '.'}`);
-    }
-    if (Date.now() + pollMs > deadline) return { state: 'processing', containerId };
-    await sleep(pollMs);
+  let containerId = input.containerId ?? '';
+  if (input.extra?.length && (!containerId || containerId.startsWith(SLIDES))) {
+    const carousel = await carouselContainer(input, deadline, pollMs);
+    if (!carousel.ready) return { state: 'processing', containerId: carousel.containerId };
+    containerId = carousel.containerId;
   }
+  containerId ||= await createMediaContainer(input);
+
+  if (!(await waitUntilReady(input, containerId, deadline, pollMs))) return { state: 'processing', containerId };
 
   // From here a failure to hear back is not a failure to post.
   let published: Record<string, unknown>;

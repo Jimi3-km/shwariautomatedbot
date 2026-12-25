@@ -48,12 +48,37 @@ export interface PostingSettings {
   last_planned_at: string | null;
 }
 
+/** One more photo or video in a carousel, after the first. */
+export interface MediaPart {
+  url: string;
+  path?: string | null;
+  type: 'image' | 'video';
+}
+
+/** The most photos or videos one post may hold, the first included. */
+export const MAX_SLIDES = 10;
+
+/**
+ * The slides after the first, or none. A row from before migration 0047 has no
+ * such column, which reads the same as a single photo.
+ */
+export function extraMedia(row: { extra_media?: MediaPart[] | null }): MediaPart[] {
+  return Array.isArray(row.extra_media) ? row.extra_media.filter((m) => m && typeof m.url === 'string') : [];
+}
+
+/** What a new post takes from its library item besides the first slide. */
+function carried(item: { extra_media?: MediaPart[] | null }): { extra_media?: MediaPart[] } {
+  const extra = extraMedia(item);
+  return extra.length ? { extra_media: extra } : {};
+}
+
 export interface ContentItem {
   id: string;
   tenant_id: string;
   media_url: string;
   media_path: string | null;
   media_type: 'image' | 'video';
+  extra_media?: MediaPart[] | null;
   caption: string;
   product_id: string | null;
   service_id: string | null;
@@ -74,6 +99,7 @@ export interface ScheduledPost {
   caption: string;
   media_url: string;
   media_type: 'image' | 'video';
+  extra_media?: MediaPart[] | null;
   about: string | null;
   scheduled_for: string;
   status: PostStatus;
@@ -676,6 +702,7 @@ export async function planWeek(
           caption: pick.caption ?? '',
           media_url: pick.media_url,
           media_type: pick.media_type === 'video' ? 'video' : 'image',
+          ...carried(pick),
           about: pick.about ?? null,
           scheduled_for: slot.toISOString(),
           status: auto ? 'approved' : 'proposed',
@@ -986,6 +1013,8 @@ export async function updatePost(
       change.media_url = item.media_url;
       change.media_type = item.media_type === 'video' ? 'video' : 'image';
       change.about = item.about ?? null;
+      // Cleared as well as set, so a single photo does not keep old slides.
+      if ('extra_media' in item) change.extra_media = extraMedia(item);
       change.container_id = null;
       caption = item.caption ?? '';
       linked = item;
@@ -1095,6 +1124,7 @@ export async function schedulePost(
       caption: item.caption ?? '',
       media_url: item.media_url,
       media_type: item.media_type === 'video' ? 'video' : 'image',
+      ...carried(item),
       about: item.about ?? null,
       scheduled_for: input.scheduledFor.toISOString(),
       status: auto ? 'approved' : 'proposed',
@@ -1162,6 +1192,7 @@ async function sendToPlatform(
       pageId: page.pageId,
       mediaUrl: post.media_url,
       mediaType: post.media_type,
+      extra: extraMedia(post),
       caption: post.caption ?? '',
       timeoutMs: post.media_type === 'video' ? Math.max(waitMs + 20_000, 30_000) : 20_000,
     });
@@ -1186,6 +1217,7 @@ async function sendToPlatform(
     igUserId: token.instagramUserId,
     mediaUrl: post.media_url,
     mediaType: post.media_type,
+    extra: extraMedia(post),
     caption: post.caption ?? '',
     containerId: post.container_id,
     waitMs,
@@ -1245,7 +1277,7 @@ async function publishOne(post: ScheduledPost, waitMs: number): Promise<Outcome>
 
     if (result.state === 'processing') {
       if ((post.attempt_count ?? 0) + 1 >= MAX_VIDEO_ATTEMPTS) {
-        await failPost(post, 'publishing', 'Instagram did not finish processing this video. Nothing was posted.');
+        await failPost(post, 'publishing', 'Instagram did not finish processing this post. Nothing was posted.');
         return 'failed';
       }
       // Not published yet, and nothing has been sent to the feed: hand it back

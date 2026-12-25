@@ -44,6 +44,8 @@ export interface FacebookPublishInput {
   pageId: string;
   mediaUrl: string;
   mediaType: 'image' | 'video';
+  /** The photos after the first. Any at all makes it one multi-photo post. */
+  extra?: Array<{ url: string; type: 'image' | 'video' }>;
   caption: string;
   /** How long to wait for Facebook to answer. A video is fetched before it does. */
   timeoutMs?: number;
@@ -131,7 +133,27 @@ function absolute(link: unknown): string | null {
   return link.startsWith('/') ? `https://www.facebook.com${link}` : null;
 }
 
-/** Publish one photo or video to a Page. Called once per post; never retried. */
+/**
+ * Hand the Page each photo without posting it. Nothing is public yet, so any
+ * failure here means nothing went out, and Facebook drops the unused photos.
+ */
+async function uploadUnpublished(input: FacebookPublishInput, url: string): Promise<string> {
+  let made: Record<string, unknown>;
+  try {
+    made = await call(`${encodeURIComponent(input.pageId)}/photos`, input.accessToken,
+      { method: 'POST', params: { url, published: 'false' }, timeoutMs: input.timeoutMs ?? 20_000 },
+      'Facebook rejected one of the photos.');
+  } catch (e) {
+    if (e instanceof FacebookPublishError && !e.uncertain) throw e;
+    throw new FacebookPublishError('unreachable', 'Facebook could not be reached. Nothing was posted.', {
+      detail: e instanceof Error ? e.message.slice(0, 160) : undefined,
+    });
+  }
+  if (made.id == null) throw new FacebookPublishError('media', 'Facebook did not accept one of the photos. Nothing was posted.');
+  return String(made.id);
+}
+
+/** Publish one post to a Page. Called once per post; never retried. */
 export async function publishToFacebookPage(input: FacebookPublishInput): Promise<FacebookPublishResult> {
   if (!input.accessToken || !input.pageId) {
     throw new FacebookPublishError('not_connected', 'No Facebook Page is connected. Connect one on the Integrations page.');
@@ -142,15 +164,28 @@ export async function publishToFacebookPage(input: FacebookPublishInput): Promis
 
   const video = input.mediaType === 'video';
   const caption = input.caption.trim();
-  const params: Record<string, string> = video
+  let edge = video ? 'videos' : 'photos';
+  let params: Record<string, string> = video
     ? { file_url: input.mediaUrl, ...(caption ? { description: caption } : {}) }
     : { url: input.mediaUrl, ...(caption ? { caption } : {}) };
+
+  if (input.extra?.length) {
+    if (video || input.extra.some((m) => m.type === 'video')) {
+      throw new FacebookPublishError('media', 'Facebook cannot put a video in a post with several photos. Nothing was posted.');
+    }
+    const ids = await Promise.all(
+      [input.mediaUrl, ...input.extra.map((m) => m.url)].map((url) => uploadUnpublished(input, url))
+    );
+    edge = 'feed';
+    params = caption ? { message: caption } : {};
+    ids.forEach((id, i) => { params[`attached_media[${i}]`] = JSON.stringify({ media_fbid: id }); });
+  }
 
   // From the moment this is sent, a failure to hear back is not a failure to post.
   let made: Record<string, unknown>;
   try {
     made = await call(
-      `${encodeURIComponent(input.pageId)}/${video ? 'videos' : 'photos'}`,
+      `${encodeURIComponent(input.pageId)}/${edge}`,
       input.accessToken,
       { method: 'POST', params, timeoutMs: input.timeoutMs ?? (video ? 45_000 : 20_000) },
       'Facebook rejected the post.'

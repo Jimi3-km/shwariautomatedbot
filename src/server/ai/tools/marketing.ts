@@ -45,6 +45,12 @@ const short = (text: string | null | undefined, max = 140) => {
   return t.length > max ? `${t.slice(0, max - 1)}...` : t;
 };
 
+function kindOf(x: { media_type: string; extra_media?: unknown }): string {
+  const extra = Array.isArray(x.extra_media) ? x.extra_media.length : 0;
+  if (extra) return `carousel of ${extra + 1}`;
+  return x.media_type === 'video' ? 'video' : 'photo';
+}
+
 function postView(p: ScheduledPost, tz: string) {
   return {
     post_id: p.id,
@@ -52,7 +58,7 @@ function postView(p: ScheduledPost, tz: string) {
     when: describeWhen(p.scheduled_for, tz),
     scheduled_for: p.scheduled_for,
     about: p.about || null,
-    kind: p.media_type === 'video' ? 'video' : 'photo',
+    kind: kindOf(p),
     caption: short(p.caption),
     status: p.status,
     needs_review: p.needs_review_reason || undefined,
@@ -103,7 +109,7 @@ export const listContentLibrary: Tool = {
       items: all.slice(0, 40).map((i) => ({
         content_item_id: i.id,
         about: i.about || null,
-        kind: i.media_type === 'video' ? 'video' : 'photo',
+        kind: kindOf(i),
         caption: short(i.caption),
         status: i.status,
         times_posted: i.times_used ?? 0,

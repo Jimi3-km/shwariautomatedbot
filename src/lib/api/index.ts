@@ -1,4 +1,4 @@
-import { request, qs } from './client';
+import { request, qs, getSupabase } from './client';
 import type {
   Me, TenantUser, TeamInvitation, ActivityEvent, Tenant, Overview, Analytics, Onboarding,
   Conversation, ConversationDetail, ConversationMessage,
@@ -827,9 +827,31 @@ export const labelAgentTurn = (
 export const getContent = () =>
   request<{ items: ContentItem[]; available: boolean }>('/content');
 
-/** Upload one photo or video with its details. The file never leaves this origin's API. */
-export const uploadContent = (form: FormData) =>
-  request<ContentItem>('/content', { method: 'POST', body: form });
+/**
+ * Upload one photo or video, or several as a carousel. The files go straight to
+ * storage on one-time addresses; the API then checks them and saves the item.
+ */
+export async function uploadContent(
+  files: File[],
+  details: {
+    caption?: string; about?: string; product_id?: string; service_id?: string;
+    max_uses?: number; status?: ContentStatus; platforms: PostPlatform[];
+  }
+): Promise<ContentItem> {
+  const { uploads } = await request<{ uploads: Array<{ path: string; token: string }> }>(
+    '/content/upload-urls', { method: 'POST', body: { files: files.map((f) => ({ type: f.type })) } }
+  );
+  const bucket = getSupabase().storage.from('post-media');
+  await Promise.all(uploads.map(async ({ path, token }, i) => {
+    const { error } = await bucket.uploadToSignedUrl(path, token, files[i], {
+      contentType: files[i].type, cacheControl: '31536000',
+    });
+    if (error) throw new Error(`${files[i].name} could not be uploaded: ${error.message}`);
+  }));
+  return request<ContentItem>('/content', {
+    method: 'POST', body: { ...details, media: uploads.map((u) => u.path) },
+  });
+}
 
 export const updateContent = (
   id: string,

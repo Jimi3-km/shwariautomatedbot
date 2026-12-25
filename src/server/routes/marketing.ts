@@ -8,9 +8,9 @@ import { parseInTimezone } from '../ai/time.js';
 import {
   MarketingError, NOT_SET_UP, missingTable, isUuid,
   getSettings, saveSettings, instagramStatus, facebookStatus, postingPlatforms, isPlatform,
-  loadGrounding, checkCaption,
+  loadGrounding, checkCaption, extraMedia, MAX_SLIDES,
   planWeek, approvePosts, updatePost, schedulePost, publishNow,
-  type ContentItem, type PostPatch, type Platform,
+  type ContentItem, type MediaPart, type PostPatch, type Platform,
 } from '../services/marketing.js';
 import { sendReply } from '../services/comments.js';
 import { dmSettings } from '../services/commentDm.js';
@@ -67,6 +67,40 @@ function looksLike(buffer: Buffer, mime: string): boolean {
   if (mime === 'image/png') return buffer.length > 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   if (mime === 'video/mp4') return buffer.length > 12 && buffer.subarray(4, 8).toString('latin1') === 'ftyp';
   return false;
+}
+
+const CAROUSELS_NOT_SET_UP = 'Carousels are not set up on this workspace yet (a database update is pending).';
+const VIDEO_ON_PAGE =
+  'A post with several items can only include a video on Instagram. Untick Facebook Page, or use photos only.';
+
+function refuseVideoCarouselOnPage(media: Array<{ type: 'image' | 'video' }>, platforms: Platform[]): void {
+  if (media.length > 1 && platforms.includes('facebook') && media.some((m) => m.type === 'video')) {
+    throw new MarketingError(VIDEO_ON_PAGE);
+  }
+}
+
+/**
+ * Check a file the browser put straight into storage. Its first bytes and its
+ * size are read from storage itself, not taken from the browser's word.
+ */
+async function storedMedia(tenantId: string, path: string): Promise<MediaPart> {
+  const match = /^([0-9a-f-]{36})\/[0-9a-f-]{36}\.(jpg|png|mp4)$/i.exec(path);
+  if (!match || match[1] !== tenantId) throw new MarketingError('That upload was not valid.');
+  const mime = match[2] === 'jpg' ? 'image/jpeg' : match[2] === 'png' ? 'image/png' : 'video/mp4';
+  const url = serviceClient.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+
+  const res = await fetch(url, { headers: { range: 'bytes=0-15' }, signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new MarketingError('A file did not finish uploading. Please try again.');
+  const head = Buffer.from(await res.arrayBuffer());
+  if (!looksLike(head, mime)) {
+    throw new MarketingError('That file is not a JPEG or PNG photo or an MP4 video.', 415);
+  }
+  const { kind } = TYPES[mime];
+  const size = Number(/\/(\d+)$/.exec(res.headers.get('content-range') ?? '')?.[1] ?? res.headers.get('content-length'));
+  if (!(size <= (kind === 'image' ? IMAGE_LIMIT : VIDEO_LIMIT))) {
+    throw new MarketingError('A file is too large. Photos can be up to 8 MB and videos up to 100 MB.', 413);
+  }
+  return { url, path, type: kind };
 }
 
 // --- comments on posts -------------------------------------------------------
@@ -231,6 +265,36 @@ marketingRouter.get(
   })
 );
 
+/**
+ * One-time addresses the browser uploads to directly. A function request body
+ * stops at 4.5 MB, far below a video or a carousel of photos.
+ */
+marketingRouter.post(
+  '/content/upload-urls',
+  requireAuth,
+  requireWrite,
+  route(async (req, res) => {
+    const files: unknown[] = Array.isArray(req.body?.files) ? req.body.files : [];
+    if (!files.length || files.length > MAX_SLIDES) {
+      throw new MarketingError(`Choose between 1 and ${MAX_SLIDES} photos or videos.`);
+    }
+    const storage = serviceClient.storage.from(BUCKET);
+    const uploads = await Promise.all(files.map(async (file) => {
+      const type = TYPES[String((file as { type?: unknown } | null)?.type)];
+      if (!type) throw new MarketingError('Upload JPEG or PNG photos, or MP4 videos.', 415);
+      const path = `${req.ctx!.tenantId}/${crypto.randomUUID()}.${type.ext}`;
+      const { data, error } = await storage.createSignedUploadUrl(path);
+      if (error || !data) {
+        console.error('[marketing] could not sign an upload:', error?.message);
+        throw new MarketingError(
+          /bucket/i.test(error?.message ?? '') ? NOT_SET_UP : 'The upload could not be started. Please try again.', 502);
+      }
+      return { path, token: data.token };
+    }));
+    res.json({ uploads });
+  })
+);
+
 marketingRouter.post(
   '/content',
   requireAuth,
@@ -239,17 +303,22 @@ marketingRouter.post(
   route(async (req, res) => {
     const ctx = req.ctx!;
     const file = (req as Request & { file?: Express.Multer.File }).file;
-    if (!file) throw new MarketingError('Choose a photo or video to upload.');
-
-    const type = TYPES[file.mimetype];
-    if (!type || !looksLike(file.buffer, file.mimetype)) {
-      throw new MarketingError('That file is not a JPEG or PNG photo or an MP4 video.', 415);
-    }
-    if (type.kind === 'image' && file.size > IMAGE_LIMIT) {
-      throw new MarketingError('That photo is too large. Photos can be up to 8 MB.', 413);
-    }
-
     const body = (req.body ?? {}) as Record<string, unknown>;
+    const paths = !file && Array.isArray(body.media) ? body.media.map(String) : [];
+    if (!file && !paths.length) throw new MarketingError('Choose a photo or video to upload.');
+    if (paths.length > MAX_SLIDES) throw new MarketingError(`A post can hold up to ${MAX_SLIDES} photos or videos.`);
+    if (new Set(paths).size !== paths.length) throw new MarketingError('That upload was not valid.');
+
+    const type = file ? TYPES[file.mimetype] : null;
+    if (file) {
+      if (!type || !looksLike(file.buffer, file.mimetype)) {
+        throw new MarketingError('That file is not a JPEG or PNG photo or an MP4 video.', 415);
+      }
+      if (type.kind === 'image' && file.size > IMAGE_LIMIT) {
+        throw new MarketingError('That photo is too large. Photos can be up to 8 MB.', 413);
+      }
+    }
+
     const about = await resolveAbout(ctx.tenantId, body);
     // Instagram unless the owner said otherwise, as it has always been.
     const platforms = platformList(body.platforms) ?? ['instagram'];
@@ -257,46 +326,69 @@ marketingRouter.post(
     if (wantsApproved && !isAdmin(req)) {
       throw new MarketingError('Only an owner or admin can approve content for posting. Save it as a draft instead.', 403);
     }
+    const uses = maxUses(body.max_uses);
 
-    const path = `${ctx.tenantId}/${crypto.randomUUID()}.${type.ext}`;
     const storage = serviceClient.storage.from(BUCKET);
-    const { error: upErr } = await storage.upload(path, file.buffer, {
-      contentType: file.mimetype,
-      cacheControl: '31536000',
-      upsert: false,
-    });
-    if (upErr) {
-      console.error('[marketing] storage upload failed:', upErr.message);
-      throw new MarketingError(
-        /bucket/i.test(upErr.message) ? NOT_SET_UP : 'The file could not be stored. Please try again.',
-        502
-      );
-    }
-    const mediaUrl = storage.getPublicUrl(path).data.publicUrl;
+    const media: MediaPart[] = [];
+    // Only files under this business's own folder are ever removed.
+    const mine = paths.filter((p) => p.startsWith(`${ctx.tenantId}/`));
+    const discard = async () => {
+      const stored = file ? media.map((m) => String(m.path)) : mine;
+      if (stored.length) await storage.remove(stored).catch(() => undefined);
+    };
 
-    const { data, error } = await serviceClient
-      .from('content_items')
-      .insert({
-        tenant_id: ctx.tenantId,
-        media_url: mediaUrl,
-        media_path: path,
-        media_type: type.kind,
-        caption: text(body.caption, 2200),
-        ...about,
-        platforms,
-        status: wantsApproved ? 'approved' : 'draft',
-        max_uses: maxUses(body.max_uses),
-        created_by: ctx.userId,
-      })
-      .select('*');
+    let row: ContentItem | undefined;
+    try {
+      if (file && type) {
+        const path = `${ctx.tenantId}/${crypto.randomUUID()}.${type.ext}`;
+        const { error: upErr } = await storage.upload(path, file.buffer, {
+          contentType: file.mimetype,
+          cacheControl: '31536000',
+          upsert: false,
+        });
+        if (upErr) {
+          console.error('[marketing] storage upload failed:', upErr.message);
+          throw new MarketingError(
+            /bucket/i.test(upErr.message) ? NOT_SET_UP : 'The file could not be stored. Please try again.',
+            502
+          );
+        }
+        media.push({ url: storage.getPublicUrl(path).data.publicUrl, path, type: type.kind });
+      } else {
+        media.push(...await Promise.all(paths.map((p) => storedMedia(ctx.tenantId, p))));
+      }
+      refuseVideoCarouselOnPage(media, platforms);
 
-    const row = !error && Array.isArray(data) ? (data[0] as ContentItem | undefined) : undefined;
-    if (!row) {
+      const [first, ...rest] = media;
+      const { data, error } = await serviceClient
+        .from('content_items')
+        .insert({
+          tenant_id: ctx.tenantId,
+          media_url: first.url,
+          media_path: first.path,
+          media_type: first.type,
+          // Left out for a single item, so it saves before migration 0047 too.
+          ...(rest.length ? { extra_media: rest } : {}),
+          caption: text(body.caption, 2200),
+          ...about,
+          platforms,
+          status: wantsApproved ? 'approved' : 'draft',
+          max_uses: uses,
+          created_by: ctx.userId,
+        })
+        .select('*');
+
+      row = !error && Array.isArray(data) ? (data[0] as ContentItem | undefined) : undefined;
+      if (!row) {
+        if (rest.length && /extra_media/.test(error?.message ?? '')) throw new MarketingError(CAROUSELS_NOT_SET_UP, 503);
+        if (missingTable(error)) throw new MarketingError(NOT_SET_UP, 503);
+        console.error('[marketing] could not save the library item:', error?.message);
+        throw new MarketingError('The item could not be saved. Please try again.', 500);
+      }
+    } catch (e) {
       // Do not leave a file behind that no row points at.
-      await storage.remove([path]).catch(() => undefined);
-      if (missingTable(error)) throw new MarketingError(NOT_SET_UP, 503);
-      console.error('[marketing] could not save the library item:', error?.message);
-      throw new MarketingError('The item could not be saved. Please try again.', 500);
+      await discard();
+      throw e;
     }
 
     const check = checkCaption(await loadGrounding(ctx.tenantId), row.caption ?? '', row);
@@ -304,7 +396,7 @@ marketingRouter.post(
       ...row,
       review_reason: check.reason,
       // Instagram's publishing API documents JPEG as its only photo format.
-      note: file.mimetype === 'image/png' && platforms.includes('instagram')
+      note: media.some((m) => m.path?.endsWith('.png')) && platforms.includes('instagram')
         ? 'Saved. Instagram officially accepts JPEG photos only, so this PNG may be refused when it is posted. A JPEG copy is safer.'
         : undefined,
     });
@@ -331,6 +423,12 @@ marketingRouter.patch(
       const platforms = platformList(body.platforms);
       if (!platforms) throw new MarketingError('Choose where this may be posted: Instagram, Facebook, or both.');
       change.platforms = platforms;
+      if (platforms.includes('facebook')) {
+        const { data: current } = await serviceClient
+          .from('content_items').select('*').eq('tenant_id', ctx.tenantId).eq('id', id).limit(1);
+        const item = Array.isArray(current) ? (current[0] as ContentItem | undefined) : undefined;
+        if (item) refuseVideoCarouselOnPage([{ type: item.media_type }, ...extraMedia(item)], platforms);
+      }
     }
     if (body.status !== undefined) {
       const status = text(body.status, 20);
@@ -368,7 +466,7 @@ marketingRouter.delete(
     if (!isUuid(id)) throw new MarketingError('That item could not be found.', 404);
 
     const { data: found, error: readErr } = await serviceClient
-      .from('content_items').select('id, media_path').eq('tenant_id', ctx.tenantId).eq('id', id).limit(1);
+      .from('content_items').select('*').eq('tenant_id', ctx.tenantId).eq('id', id).limit(1);
     if (readErr) {
       if (missingTable(readErr)) throw new MarketingError(NOT_SET_UP, 503);
       throw new Error(readErr.message);
@@ -394,9 +492,9 @@ marketingRouter.delete(
 
     const { error } = await serviceClient.from('content_items').delete().eq('tenant_id', ctx.tenantId).eq('id', id);
     if (error) throw new Error(error.message);
-    if (item.media_path && String(item.media_path).startsWith(`${ctx.tenantId}/`)) {
-      await serviceClient.storage.from(BUCKET).remove([item.media_path]).catch(() => undefined);
-    }
+    const paths = [item.media_path, ...extraMedia(item as ContentItem).map((m) => m.path)]
+      .filter((p): p is string => typeof p === 'string' && p.startsWith(`${ctx.tenantId}/`));
+    if (paths.length) await serviceClient.storage.from(BUCKET).remove(paths).catch(() => undefined);
     res.json({ deleted: true, archived: false });
   })
 );
@@ -513,7 +611,7 @@ marketingRouter.post(
       post,
       message:
         outcome === 'published' ? 'Published.'
-        : outcome === 'processing' ? 'Instagram is still processing the video. It will be published as soon as it is ready.'
+        : outcome === 'processing' ? 'Instagram is still processing the post. It will be published as soon as it is ready.'
         : outcome === 'failed' ? (post.failure_reason || 'It could not be published.')
         : 'It is already being published.',
     });
