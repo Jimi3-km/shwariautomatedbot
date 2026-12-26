@@ -98,7 +98,7 @@ export function GoogleCalendarCard({ isAdmin }: { isAdmin: boolean }) {
         confirmLabel="Disconnect"
         busy={disconnect.busy}
         onCancel={() => setConfirming(false)}
-        onConfirm={() => disconnect.run(undefined)}
+        onConfirm={() => disconnect.run()}
       />
     </>
   );
