@@ -59,7 +59,7 @@ export interface MediaPart {
 export const MAX_SLIDES = 10;
 
 /** How far ahead a post may be put on the calendar. */
-const MAX_DAYS_AHEAD = 300;
+const MAX_DAYS_AHEAD = 400;
 const TOO_FAR = `That is too far ahead. Choose a time within the next ${MAX_DAYS_AHEAD} days.`;
 
 /**
