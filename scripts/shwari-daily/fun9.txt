@@ -1,0 +1,233 @@
+#12-01
+@December comes in without knocking|He has bells. We told you.
+c *December* is in the kitchen|He has bells. We told you.
+b "I brought *a goat*"|"It is for later." The goat has heard.
+b "I have *spent it already*"|"All of it? On what?" He points at the ceiling. There are lights. Even the moth is impressed.
+b "Everyone is *coming here*"|"How many is everyone?" He starts counting on his fingers. He takes off a shoe.
+b "Do you have *tape?*"|You bought eleven. A voice note told you to. You stand up very straight.
+e Give him a cloth|He can dry the cups.|Welcome, December
+@Who ate the advent chocolate|It is only the second.
+c It is the *second of December*|All 24 little doors are open.
+b *The cousin*|"I was only checking they were all there."
+b *The rider*|He has a small foil star on his chin. We have decided not to see it.
+b *The goat*|Has eaten the box. Not the chocolate. He is above that.
+b *The mop*|Stands there. There is something brown on her. She is a mop.
+b *You*|It was a very long Wednesday. There were 24 doors, and each one was so small.
+e Buy another one|Put it on the high shelf. The shelf will not tell.|Own up
+@Voices of the family travel meeting|We leave at four. Nobody will leave at four.
+c We leave at *four*|Nobody will leave at four.
+b *Dad:* "We beat the traffic"|He has said this since 1996. The traffic was also there in 1996.
+b *Mum:* "I have packed a little food"|There is a second car. For the food.
+b *Your sister:* "I get sick if I sit there"|She is 34. She has got that seat her whole life. Respect.
+b *The small one:* "Are we there?"|We are at the gate. We are still inside the gate.
+b *You:* "I just need to send one parcel"|It is quiet. They all look at you. You get in.
+e 7:20. We have left|Somebody forgot the goat. The goat did not say anything.|What time did you leave?
+@Gifts, described by the person who wrapped them|I can explain the bicycle.
+c It is *wrapped*|I can explain the bicycle.
+b *The book*|A dream. Four corners. I could do this for a job.
+b *The ball*|It looks like a cabbage in a coat.
+b *The bicycle*|It is a bicycle. It has paper on. He will never guess.
+b *The scarf*|It is soft, so it went well, and then it went on. It is in there somewhere. I think my ring is in there.
+b *The cat*|The cat is not a gift. The cat sat down. I had already started.
+e Put them under the tree|Not that one. It is purring.|What was your worst one?
+@The Christmas tree gives its notice|It has a few points.
+c The *tree* has written a letter|It has a few points.
+b "I was *outside*"|"I had a bird."
+b "You put *a star on my head*"|"It is a nice star. It is a lot to live up to on a Monday."
+b "The *cat*"|"She knows what she did. She did it from the curtain."
+b "On me there is *a small clay thing*"|"Nobody knows what it is. It has a nose. It says 'Mum' on the back. You put it at the front every year, and you go quiet."
+b "I will *stay until January*"|"For the clay thing."
+e Give it some water|Not tea. Water.|Show us the clay thing
+@Small shop carols|All together now. Watch the scissors.
+c Shop *carols*|All together now. Watch the scissors.
+b *"Silent Phone"*|Nobody knows the words. Nobody has ever heard it.
+b *"Rider, the Red-Nosed Rider"*|It is a cold. He has had it since the tenth. Give him the soup.
+b *"Away in a Matatu"*|No crib. No seat. A chicken lays down its sweet head on you.
+b *"The Twelve Days of Exchanges"*|Five gold rings! Four in the wrong size.
+b *"We Wish You a Merry Last Price"*|And a happy "is that including delivery?"
+e One more verse|The fridge has started. We cannot stop now.|Add a carol
+@Your shop assistant is an elf|It is not going well for him.
+c We hired *an elf*|It is not going well for him.
+b He *cannot reach*|He uses the mop. They have an understanding.
+b He *does not do money*|"Where I am from, you just give them." We have had him sit down.
+b He keeps *a list of who was good*|He told the man from the bank. To his face. The man had to go outside.
+b He asked for *Christmas Day off*|You did not know what to say. Nobody has ever asked him what he wanted. He would like a hat that is not green.
+e It is in the box by the till|It is blue. Do not tell him yet.|What would you give an elf?
+@What the wrapping paper overheard|It has been under a bed since 2024.
+c The *wrapping paper* knows things|It has been under the bed since 2024.
+b "She said *'no presents this year'*"|"She has said it every year. I am what she buys next."
+b "He asked me *how it works*"|"He was alone with me. He whispered. I showed him the shiny side."
+b "Two of them *hid the same thing* in the same place"|"They have both bought him a torch. I am not going to say."
+b "She folded *a bit of me* and kept it"|"From her mother's last one. It is in the drawer with the key. It has small blue birds."
+e Do not throw it all away|Look at it first.|What do you keep?
+@How the goat sees all this|He is not a fool.
+c The *goat* would like to speak|He is not a fool.
+b "They gave me *a name*"|"In November. Nobody gives you a name for nothing. I am Kevin."
+b "There is *a lot of food*"|"For me. More each day. I have eaten an invoice. I know how to read the total."
+b "I went to *look at the road*"|"The rider was there. We looked at one another. He had a space on the back."
+b "He says he knows *a school* in Limuru"|"They need somebody for the grass. There are children. There is a small hill."
+e Kevin has left the group|There is a note. It has been chewed. It says "bye".|Run, Kevin
+@A relative asks about your business|With a mouth full of chapati.
+c "So. *This business*"|Your uncle has sat down.
+b "Is it *a job?*"|You have been up since four. You say, "Something like that."
+b "But who *pays* you?"|People, uncle. They look at a thing and they give me money for it. He says "eh".
+b "You should *do buses*"|He does not have a bus. He has never had a bus. He is sure about buses.
+b "Is there one of *those bags* left?"|It is for your aunt. He has the exact money. He is holding it in his hand, folded, very small. He has asked someone what it costs.
+e You wrap it yourself|You use the paper with the birds.|Tag your uncle
+@Traffic updates from the road home|You are number 4,000 in the queue.
+c *The road* home|You are number four thousand.
+b 6 am, *Rironi*|A man is selling a puppy, a map and a pillow. You need the pillow. You look at the puppy.
+b 8 am, *still Rironi*|You know the people in the next car. One of them has got engaged since we met.
+b 10 am, *a view*|All of the valley, just lying there. Your dad turns off the radio. He does it every year.
+b 1 pm, *roast maize*|You have butter on your chin. A cow looks into the car. She has seen worse.
+b 4 pm, *a gate*|There is somebody standing at it. She has been standing there since two.
+e You are here|Get out slowly. Your legs are asleep.|Where are you going?
+#12-12
+@Jamhuri Day at your grandmother's|There will be a flag and a very large pot.
+c *Jamhuri Day* at grandmother's|There is a flag, and a very large pot.
+b *The pot*|It is older than your mother. It has fed two weddings, an election and a football team. It has a dent. It has a story. Not at lunch.
+b *The radio*|A band. She is standing up. So everybody is standing up. The cousin has chapati in his hand, on his heart.
+b *The story*|She was small. It was night. It rained. Someone lifted her up to see. She tells it the same way every year, and stops in the same place.
+b *The nap*|All over the grass. Like something was dropped from the sky.
+e Happy Jamhuri Day|Take her the flag. She likes to fold it herself.|Tag your cooks
+@The holiday that is on a Monday because of a Sunday|Nobody can explain it. Nobody is complaining.
+c Why is it *a holiday* today?|Nobody can explain. Nobody is complaining.
+b *Dad has explained it*|"It moves, because it fell." We nodded. There was a spoon to represent Sunday.
+b *The shop is closed*|A man is reading the sign. He is reading it again. He has gone to ask the shop next door if we are closed.
+b *The rider is asleep*|In a hammock. His phone is ringing in a shoe, in a different room.
+b *You have opened one chat*|Only one. "Happy holidays! Are you open?" You have laughed so much that somebody has come in from the garden.
+e Close it|Put it in the shoe with the other one.|Are you open?
+@The office party for one|She has dressed up.
+c Your *office party*|There is one of you. You have dressed up.
+b *The speech*|"I would like to thank the team." You look at the mop. She looks at the floor. She is so modest.
+b *The games*|Musical chair. The stool won. He was the only one in it.
+b *The awkward talk by the snacks*|"So... what do you do?" says the mirror. "Everything," you say. "Same," it says.
+b *The dance*|There was nobody there. There was one very good song. The rider saw through the window. He has put down his helmet. He knows the steps.
+e Last one out turns off the light|Peter the moth says it was his best year.|Employee of the year is...
+#12-15
+@"Am I too late?" A tragedy|It is six twenty.
+c "Am I *too late?*"|A tragedy. It is six twenty.
+b *He runs in*|There is rain on him. There is a leaf on him. It is not raining. We did not ask.
+b *"It closed at six"*|He looks at the clock. He looks at you. He looks at the clock as though it was his brother.
+b *"I had a flat tyre"*|"And a meeting." "And the tyre was in the meeting." He has started crying, or it is the leaf.
+b *You look at the shelf*|There is one box. You put it there at five. You did not know why.
+e "It is for my mum," he says|You knew that. That is what it says on it.|Tag a last-minute person
+@Letters to Santa from small shops|Dear Sir. Last price?
+c Dear *Santa*|Last price?
+b "I would like *a chair*"|"With all of them. All four legs."
+b "I would like *the 14th of August* back"|"I only cleaned the shelf. You know which shelf."
+b "Please send *a day with nobody in it*"|"You can keep the sweets. A Tuesday would be fine."
+b "How do *you* do deliveries?"|"One night? All of them? With no phone number and 'the house with a chimney'? Who does your labels?"
+b "I have been *quite good*"|"Ask Grace. I answered her on the 7th at 6 am. I had one shoe on."
+e Leave out some tea|He has been sitting for a long time.|Write yours
+@The queue at the bus parcel office, final season|Previously, on the queue.
+c *The Queue:* final season|Previously: 41 parcels, no names.
+b *The man is back*|This time everything has a name. In capitals. He has a folder. Somebody has loved him since June.
+b *The biro is on a string*|It is a new string. It is a new biro. Beside it somebody has written "please :)".
+b *You have crossed your sevens*|The lady at the desk looks up. "Thank you," she says. She has been doing this for nineteen years.
+b *Somebody sings*|Softly. It is the man. It is the one about the matatu. By the second line it is everybody. Even the man who is only here to ask for change.
+e Previously became now|Your parcel is on the bus. It has a window.|Tag your queue
+@Your suitcase packs itself in fear|It has met your packing before.
+c The *suitcase* is under the bed|It knows what month it is.
+b *Eleven tops*|You are going for four days. "What if there is an event?" It is a farm.
+b *The nice shoes*|They have gone in. They have come out. They have gone in. They are dizzy.
+b *The laptop*|It says it is only to watch films. The suitcase has seen it look at spreadsheets.
+b *You sit on the lid*|It thinks about your grandmother. It goes to its happy place, which is the top of a cupboard.
+b On top, *a bag inside a bag*|"For the things she will send me back with." That one it does not mind. It comes home with avocados in its pockets.
+e Click|Mind your thumb.|What did you pack and never wear?
+@A review of the year by the good pen|She found me on Sunday. I had been in a coat.
+c The *good pen* returns|"I was in a coat."
+b "I was *borrowed* in January"|"He said 'one second'. He was from Kitale."
+b "I have *signed things*"|"I have signed for nine cushions. I have signed a leg, in plaster. I signed a birth. My ink was shaking."
+b "I have been *chewed*"|"By a child, by a goat, by a man waiting for an exam result. He passed. I have forgiven him."
+b "Then *I heard the tape*"|"Through the coat. That noise. Krrrrk. I thought: that is her. I am home."
+e She has put me in her hair|I am never going to run out.|Who is missing your pen?
+@People you will meet at the supermarket on the 20th|Good luck. We love you.
+c The *supermarket,* 20 December|Good luck. We love you.
+b *The Family of Nine*|They have three trolleys. They move like a wedding. Do not get in between.
+b *The Man on the Phone*|"What does it look like?" He is holding up a cauliflower. "No, it is white." He is holding up another one.
+b *The Child in the Tins*|He is living there now. He has a can. He seems all right.
+b *The Lady With One Lemon*|Behind you. In that queue. One lemon. You have 64 things. You know what to do. Do it. That is Christmas.
+e "Go ahead," you said|She gave you half of it at the gate.|Were you the lemon?
+@Things found in the box called "Christmas"|It has been closed since January.
+c The box called *"Christmas"*|You taped it up in January. You were angry with it.
+b *The lights*|They were straight when you put them in. You remember it. They have been having a party in there.
+b *One reindeer*|There were two. This one does not want to talk about it.
+b *A receipt*|It is from a year when things cost less. You read it aloud. Everybody says "no!"
+b *Your own writing*|On the inside of the lid: "Hi. It is me. Did we do it?"
+e You find a pen|You have one now. You write "yes" and the year.|What did you find?
+@A quiet word with the calendar|Eight days. That is all it has.
+c The *wall calendar* has eight days left|It is being very brave.
+b *It is thin* now|It used to be so fat. In January it could hardly close.
+b *There is soup on April*|There is a phone number on July with no name. On the 9th of August it only says "!!!". Nobody remembers. It must have been good. Or bad.
+b *Somebody drew a small horse* on October|With shoes.
+b *The phone is on the shelf beside it*|"I have set it," it says. "Every year. Nine o'clock. Keep the waterfall."
+e It stands up a little straighter|It is only paper. It held a whole year.|What is on your last page?
+@Your last customer of the year|You were already putting your coat on.
+c The *last customer* of the year|You had one arm in your coat.
+b She is *very small*|She has a coin in each hand, and one in her mouth. "Is this enough?" she says, more or less.
+b She wants *the mug*|Third shelf. Slightly to the left. It has been holding its breath since the first of November.
+b "It is for my *grandfather,*" she says|"He is up at six. There is nobody there at six."
+b It is *not enough,* the coins|You count them twice. You look at the mug. "It is exactly enough," you say. It is, now.
+e She carries it with both hands|You turn the sign over.|Who was your last one?
+#12-24
+@'Twas the night before Christmas, in a shop|Not a creature was stirring. Except you. Go home.
+c *The night before* Christmas|Not a creature was stirring. Except you.
+b *The tape* was hung by the door|Its end folded over. Nobody lost it. It is a miracle, a small one, but they all count.
+b *The kettles* were nestled|All snug on the shelf. He is not shaking now.
+b *Peter the moth* is on the star|He got there on his own. We think it is what he always wanted.
+b *The mop, the stool, the small new chair*|All in a row, by the window. Somebody has put a blue hat on the mop. She has let them.
+b And *you,* with your hand on the light|There are people at a table. There is a plate with a plate on top of it, to keep it warm. It has your name on it.
+e Turn it off|Merry Christmas to all. And to all, a good night.|Good night
+#12-25
+@A postcard from Kevin the goat|It came this morning. There was a bite out of it.
+c There is *a postcard*|It came this morning. There is a bite out of it.
+b *"Dear all"*|"There is a hill. I had only heard of them."
+b *"The children read to me"*|"I ate the first book. We have talked about it. Now I listen."
+b *"The rider came up on Sunday"*|"He brought a cabbage. He sat on the wall for an hour and did not say much. He took off the helmet."
+b *"I hope there was enough to eat"*|"I mean that. I hope it was lentils."
+e "Merry Christmas. Kevin"|There is a hoof. It is very neat.|Say hi to Kevin
+@A museum of leftovers|The gallery is in the fridge. Admission is one fork.
+c The *Museum of Leftovers*|It is in the fridge. Bring a fork.
+b *Room one:* chapati|Eleven. There were sixty. Moment of silence. Now there are ten.
+b *Room two:* "do not touch, mum"|A foil dish. There is a corner missing. It is a very straight corner. Somebody used a ruler.
+b *Room three:* half a cake|It has been half a cake since yesterday, no matter how many people take some. They are bringing a scientist.
+b *Room four:* a single olive|In a bowl. With a lid. In its own light. We think it is about loneliness.
+e Exit through the kettle|You will be back at eleven tonight. We will leave the light on.|What is in room five?
+@The dent in the sofa|It is in the shape of you.
+c There is *a dent* in the sofa|It is in the shape of you.
+b *Day one*|You sat down "for a second". The sofa has heard this. It has never been true.
+b *Day two*|There is a blanket. There is a crumb. The crumb has a name. The cat has moved in at the knees.
+b *Day three*|Somebody asked what day it was. You all looked at each other. The small one said "Christmas". We are going with that.
+b *You had an idea*|It came from nowhere. It was about the shop. It was a good one. You did not get up. You just smiled at the ceiling and let it sit on you, like the cat.
+e Do not get up now|You will let the cold in.|Show us your dent
+@A shop meeting, without you|They have pulled up the small chair.
+c They are having *a meeting*|You are not there. They have pulled up the small chair.
+b *"She worked too much,"* says the shelf|"I saw. I see everything. I am quite high up."
+b *"She ate behind the handbags,"* say the handbags|"We have kept it to ourselves. We smell of fish and we are proud."
+b *"She talked to me,"* says the tape|Everybody is quiet. "She talks to me too," says the mirror. "And me." "And me."
+b *"So what do we do?"*|The mop stands up. In the hat. It is the first time that anybody has heard her voice. "We hold the door," she says. "Like we always do."
+e Meeting closed|Somebody has to be there when she comes back. All of them will be.|What would your shop say?
+@The year's best excuses, final results|You voted. You did not. We voted.
+c *Best excuse* of the year|The final results.
+g 3|"I was in a tunnel"|He is from Lamu. We looked into it. He stood by it. We admire that.
+g 2|"The dog sent it"|There was a photo. The dog was wearing glasses. He did have the phone.
+g 1|"I forgot"|She did not say anything else. She just said it, and looked at us, and she was a bit red. The whole jury stood up.
+b *A special mention*|"Tomorrow." He came. It was actually tomorrow. We had closed the category.
+e See you next year|You already have one ready. We can see it on your face.|What was yours?
+@A toast to small things|Raise your cup. It is only tea.
+c Raise *your cup*|It is only tea. It is fine.
+b To the *end of the tape*|May you find it. The first time. Once.
+b To *size M*|Wherever you are. We hope you are happy, and that you are warm.
+b To the *three pens*|You were in our hair the whole time.
+b To whoever *swept* before anyone saw|We saw.
+b To *"hi"*|To everybody who ever wrote it and then lost the courage to write the next thing. It is all right. Come back. We will go first.
+e Clink|Mind the laptop.|What are you raising yours to?
+#12-31
+@The year walks out with its shoes in its hand|So as not to wake the baby.
+c The year is *leaving*|With its shoes in its hand, so as not to wake the baby.
+b *It has a list*|It has been through it twice. There are some things on it that it did not do. It has folded it up very small and put it in your coat. "In case," it says.
+b *"I know there was a bad bit"*|"In the middle. I am sorry. I did not know how to make it shorter."
+b *"But there was a horse"*|"And a stool, and a hill. There was a woman with a lemon."
+b *It looks at the shop* from the road|All the months are out there, waiting. June has a pen. November is holding the door. August is in the tree.
+e "You will be all right," it says|"You have eleven rolls of tape." Then it puts on its shoes.|Happy new year

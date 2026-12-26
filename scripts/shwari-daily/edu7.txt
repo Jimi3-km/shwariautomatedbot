@@ -1,0 +1,231 @@
+#10-01
+@Test five things this month|Small tests in October. No surprises in December.
+c October is for *testing*|Small tests now, no surprises later.
+n 1|A new item|Five pieces. See who touches them.
+n 2|A new parcel area|Send three. Ask how they arrived.
+n 3|A new price|On one thing. Watch for two weeks.
+n 4|A new kind of post|A video, if you only post photos. A photo, if you only post videos.
+n 5|A new reply|Change your most used one. See if people answer.
+b Write down *what happened*|Not what you hoped. What happened.
+e Which one first?|One a week is plenty.|Save this
+@A gift card without a machine|A nice piece of paper and a number.
+c Sell a *gift card*|No machine needed.
+l Write on it|How much it is worth;;A number, 001, 002;;Who it is from;;The last day to use it
+b Keep *a list*|Number, amount, date, used or not used. That list is the machine.
+s When someone brings it|I have this card|Let me find out what this is|Lovely. Number 014, KSh 2,000. What would you like to see first?|They feel expected.
+b Decide the *hard bits now*|Can they split it? Can they swap it for cash? Write yes or no.
+e Make three|Sell one before November.|Save this
+@The question that finds a gift in one minute|Do not ask what they like. Ask this.
+c Do not ask *"what do they like?"*|Nobody knows.
+s Ask this|I need something for my boss|What does she like?|What does she do on a Sunday morning?|Gardens, runs, sleeps, reads. Now you know.
+s Or this|It is for my brother|What is his style?|What did he last complain about?|His bag. Sell him a bag.
+b Then offer *two things*|Not eight. One safe, one a bit braver.
+b And say *it can be swapped*|If it can. Gift buyers are buying peace.
+e Try "Sunday morning" today|It works on everyone.|Save this
+#10-04
+@Customer Service Week: do one real thing|No balloons needed.
+c It is *Customer Service Week*|No balloons needed.
+b Answer your *oldest* unanswered message|Even if it is from August. Say sorry. Say the answer.
+b Call one person who *had a problem*|"I am only calling to ask if it is still working."
+b Fix the thing they *all* complain about|One thing. The step. The zip. The reply time.
+b Thank whoever *answers the chats*|Maybe that is you. Take yourself to lunch.
+e Choose one by tomorrow|Then it is not only a poster.|Save this
+@Sell to teachers, politely|It is World Teachers' Day. They have been marking since 6.
+c For the *teachers*|They have been up since five.
+b They shop *after four*|So post after four.
+l What helps|A real pocket;;Shoes for standing;;A lunch box that closes;;A mug with a lid
+s Do not make them read|Do you have a good bag?|Please go through our catalogue|Yes. This one holds 40 exercise books and zips shut. KSh 2,600.|They count in exercise books.
+b If you can, *say thank you* today|Not a sale. Just a line to a teacher you had.
+e Who taught you to count?|You use it every day.|Tag a teacher
+@Read the message before the photo|They told you what they want. It is under the picture.
+c They sent *a photo*|And a sentence. Read the sentence.
+t It happens|The Photo Trap|~A photo of a red dress;;I want this but long and in green;;>We have the red one in stock|They will now explain it to you like a child. Fair.
+b The photo is *the idea*|The words are the order.
+s Say it back|~|Ok we can make it|So the same neck and sleeves, but long, and in dark green. Is that right?|One line. No remake.
+b In Shwari|The whole chat stays with the order, so the person who sews can read it too.
+e Check today's photos|What did they write underneath?|Save this
+@How to be found by name|Say your name the same way everywhere.
+c Can they *find you?*|Type your shop name into a search. Go on.
+b Are you *"Ada Bags", "ada_bags_ke" and "AdaB Collection"?*|Then you are three shops.
+n 1|One name|The one people say out loud.
+n 2|One picture|The same logo in every place.
+n 3|One line|What you sell and where. Copy and paste it.
+b Then ask a friend to *find you*|Without help. Watch what they type.
+e Fix the oddest one tonight|You know which one.|Save this
+@Keep your best customers warm|Not with a newsletter. With a sentence.
+c *Ten people* keep you open|Do you know their names?
+b Look at the last *three months*|Who bought twice? Write them down.
+b Give them *something first*|First look, first choice, first to know when you are closed.
+x Send this, one at a time|Hi Rose, the new prints arrive on Tuesday. You always choose well, so I wanted to show you before I post them.|Only if it is true. Only if she likes messages.
+b Do not call them *VIP*|Call them Rose.
+e Write the ten names|On paper. Not on the page.|Save this
+@When someone asks for something you have never made|Think before you say yes with your whole chest.
+c "Can you make *a boat?*"|You make cakes.
+n 1|Can I do it well?|Not "can I survive it". Well.
+n 2|How many times will I fail first?|Charge for those too.
+n 3|What if it goes wrong on the day?|Is it a birthday or a wedding?
+s A good maybe|Can you make a boat cake?|Yes no problem!!|I have not made a boat before. I can try one this week and send you a photo. If we are both happy, I will do it.|Honest and still exciting.
+b A *no* is also fine|You know a baker who loves boats.
+e Say it before the deposit|Never after.|Save this
+@Your landlord does not take exposure|About free things, and when to say yes.
+c "It will be *good exposure*"|For who?
+q Someone wants it free for a post. Ask first|How many followers do you have?;;Do people near me follow you?;;Do you know my cousin?|2|A thousand people in your town beat a million who are not.
+b If you say yes, *write it down*|What you give, what they post, by which day.
+s If you say no|Send me one and I will post it|How dare you|Thank you for thinking of us. We do not send free pieces, but you can have KSh 300 off if you would like one.|Still warm.
+b You can also *choose someone yourself*|The customer who already posts you for free. Surprise her.
+e Who already talks about you?|Send her something.|Save this
+@A small shop's guide to a big order|100 of anything is not 10 times 10.
+c Somebody wants *one hundred*|Sit down. Get paper.
+l Work out|How many you can make in a day;;What the materials cost today;;Who can help;;Where you will put 100 of anything
+b Add *two extra days*|You will use them. Everyone uses them.
+b Make *one first*|Send it. Get a yes. Then make 99.
+b Take a deposit that *covers the materials*|If they change their mind, you have cloth, not debt.
+b In Shwari|You can send the quote as an invoice PDF and keep the whole order in one place.
+e Do the paper before the party|Then dance.|Save this
+@Say sorry to your future self less|Three jobs that take two minutes now or an hour later.
+c Two minutes *now*|Or one hour in December.
+n 1|Write the size on the bag|Now, with the pen. Not "I will remember".
+n 2|Save the number with a name|"Joy, curtains". Not "New".
+n 3|Put the tape back|In the place. The place has a name. It is called "the tape place".
+b Future you is *not cleverer*|She is only more tired.
+e Do number two right now|Who is "New 3"?|Save this
+@When they ask if you are cheaper than the other shop|You do not have to win that one.
+c "The other shop is *cheaper*"|Maybe it is.
+b Do not talk about *the other shop*|You do not know what they are selling. You look small.
+s Talk about yours|They sell it for 1,500|Theirs is fake|They may well do. Mine is 1,900 because it is lined and I fix the zip for free if it goes.|A reason and a promise.
+b Then *let them choose*|"Take your time. I have it until Saturday."
+b Some people want *cheap*|That is fine. You are not the only shop, and they are not the only customer.
+e Know your one reason|Say it in eight words.|Write it below
+@The five things on your counter at all times|Everything else can go in the drawer.
+c Clear the *counter*|Five things may stay.
+l They may stay|A pen that works;;Your price list;;Something small to buy;;A place for their bag;;Your smile, if available
+l They must go|-Lunch;;-Last week's parcels;;-A tower of anything
+b That *something small*|At the front, under KSh 200. People hate leaving with nothing.
+b Your *page* has a counter too|The top three posts. Clear those as well.
+e Three minutes|Start with the tower.|Save this
+@Explain the wait with a photo|"Still in progress" is not as nice as seeing it.
+c They are *waiting*|Show them.
+s Instead of a status, a photo|How is it going?|Still in progress|*photo* That is your table, with the first coat on. It needs one more night to dry.|Now they are part of it.
+b Send *one, in the middle*|Without being asked. They will show it to somebody.
+b Do not send *the scary stage*|Everything looks terrible halfway. Cakes. Hair. Kitchens.
+b It is also *your next post*|With their name left out, and their permission.
+e Who is waiting now?|Go and take the photo.|Save this
+@Pick the days you will not work in December|In October. In ink.
+c Choose your *December days off*|Now, while you still can.
+b In December you will *say yes to everything*|You know this about yourself.
+n 1|Pick the days|Two is good. Three is wise.
+n 2|Tell your people|The ones who will be angry if you are not at the table.
+n 3|Tell your customers|In November. Then again. Then on the door.
+b Put it *in your bookings*|A blocked day is a day nobody can take.
+e Ink, not pencil|Go on.|Save this
+@Take better notes in a chat|You will read them at 6 am with one eye.
+c Notes for *6 am you*|She has one eye open.
+b Bad: *"Jane cake Sat"*|Which Jane? Which Saturday? Which cake?
+b Good: *"Jane M, Sat 23 Oct, 2 pm, lemon, 2 kg, collects"*|You can bake from that.
+l Always|Who;;When;;What;;How many;;How it leaves
+b In Shwari|Agents record orders and bookings with those details, and you can check them in the dashboard.
+e Fix one bad note|Before you forget which Jane.|Save this
+@Give people a reason to share the photo|Make the parcel worth a picture.
+c They took *a photo* of it|Because of one small thing.
+l It could be|A handwritten name;;A ribbon in a silly colour;;A very small joke;;The way it was folded
+b It does not have to *cost much*|A pen costs KSh 30.
+b Put your shop name *where the camera will be*|Inside the lid. Not under the box.
+b And *say thank you* when they post it|In a real sentence, not a row of hearts.
+e What would you photograph?|Put that in.|Save this
+@Tomorrow is a holiday. Decide today|Open, closed or half day? Say it now.
+c *Mashujaa Day* is tomorrow|Open or closed?
+b Decide *before lunch*|Your customers are deciding too.
+x If you are closed|We are closed tomorrow for Mashujaa Day and back on Thursday at 9. Orders before 3 today go out this afternoon.|Closed, back, and what they can still do today.
+b If you are *open*|Say until when. "Open until 1" is a whole plan.
+b Then set *your away message*|Before you lie down.
+e Post it now|Then pack the 3 pm ones.|Save this
+#10-20
+@To the everyday heroes|Happy Mashujaa Day. You know some of them.
+c Happy *Mashujaa Day*|Some heroes carry boxes.
+b The one who opens *before the sun*|And has hot tea for the first bus.
+b The one who *taught someone else* the job|And did not hide the hard parts.
+b The rider *in the rain*|Who kept your parcel drier than himself.
+b The mum with *the small shop and the big school fees*|Every term. Somehow. Every term.
+e Tag a shujaa|Say what they did.|Tag them
+@Your customer's first order is a test|They are not testing the dress.
+c The first order is *a test*|Not of the dress.
+b They are testing *you*|Will it come? Is it what I saw? Will anyone answer?
+l Pass the test|Confirm it in writing;;Send it when you said;;Put something kind inside;;Ask how it went
+b The second order is *easier*|They do not scroll. They do not ask if it is a scam. They just say "me again".
+b So go *slowly* on the first one|It is the most important parcel in the pile.
+e Who is new this week?|Check their order twice.|Save this
+@Know which promise you break the most|Everyone has one.
+c Which promise do you *break?*|Everyone has one.
+q Yours is probably|"I will send photos later";;"It leaves today";;"I will call you back"|1|It is usually the smallest one. It is also the one they were waiting for.
+b Stop *making it*|You can say "tomorrow morning". You can say "no photos today".
+b Or make it *impossible to forget*|Do it before you say it. Take the photo, then answer.
+b One kept promise *is worth*|About nine nice captions.
+e Name yours|Quietly. To yourself.|Save this
+@The checklist by the packing table|Four boxes to tick. No memory needed.
+c Do not *remember.* Tick|Four boxes, by the packing table.
+l Before the tape|Right item;;Right size;;Right name;;Something to say thank you
+b Pilots have *a list*|They have flown that plane four hundred times. They still use the list.
+b Do it *aloud*|"Blue. M. Njoki. Card." You will feel silly for a week.
+b Then *nothing comes back*|Or less. Much less.
+e Write it on cardboard|Tape it to the wall. It is right there, the tape.|Save this
+@Sell the smell, the sound, the weight|Your photo cannot do this. Your words can.
+c A photo has *no smell*|You have to write it.
+s Smell|Is the soap nice?|Yes very nice|It smells like lemon leaves after rain. Not sweet.|Now they are washing their hands in it.
+s Sound|Is the drum loud?|It is loud|It is a low sound. Your neighbours will feel it more than hear it.|Useful, and a warning.
+s Weight|Is the blanket good?|Good quality|It is heavy. Like a sleepy dog on your feet.|Sold.
+e Choose one thing you sell|What does it smell, sound or weigh like?|Write it below
+@Your prices need a birthday|Pick one date a year to look at all of them.
+c When do your *prices* have a birthday?|Pick one date a year.
+b If you only change them *when you are upset*|You will do it badly. We all do.
+n 1|Choose a date|After the busy season is good. So is today.
+n 2|Look at all of them|Not only the ones people complain about.
+n 3|Change what needs it|Up, down or not at all.
+n 4|Say it once|With a start date.
+b In between, *leave them alone*|You can sleep. They can sleep.
+e Put it in the calendar|With a small cake.|Save this
+@Three kinds of quiet customer|One is thinking, one is waiting, one is gone.
+c They have gone *quiet*|Which kind?
+b One is *thinking*|Asked good questions. Has not said no. Give her two days.
+b One is *waiting for you*|Scroll up. You said "let me check". You did not check.
+b One is *gone*|Bought it somewhere else. It is fine. Wish the bag well.
+b Always check for *number two* first|It is the only one that is your fault, and the easiest one to win back.
+e Scroll up on three chats|Look for "let me check".|Save this
+@The message to send your supplier now|Before everyone else sends it.
+c Write to your *supplier*|This week. Not in December.
+x Send this|Hi Peter, I expect to need about 40 of the brown and 20 of the black by 25 November. Can you do that, and what is the last day I can order?|Numbers, a date, a question.
+b Then ask *what could go wrong*|They know. They have seen eleven Decembers.
+b Find a *second one*|Not to be rude. Because lorries have moods.
+b Pay *something* if you can|A name with money next to it goes higher on the list.
+e Send it today|He is still answering.|Save this
+@Say what a deposit does not mean|Before there is a misunderstanding with feelings.
+c A deposit is *not a "maybe"*|Say what it means.
+l Tell them|What it holds;;Until when;;What happens if you cancel;;What happens if they cancel
+s In plain words|Here is the 1,000|Received|Thank you. That holds the hall for the 27th. If you change your mind before the 13th, you get it back. After that, it pays for the flowers.|Nobody is surprised.
+b Send it *in writing*|Kindly. Same day.
+b In Shwari|After a person checks the payment, the customer gets a receipt PDF.
+e Write your four lines|Before the next deposit.|Save this
+#10-29
+@Diwali orders: light, sweet, on time|For everyone celebrating, and everyone baking for them.
+c Happy *Diwali*|To everyone celebrating, and everyone baking for them.
+l If you are selling today|Say what is ready now;;Say what is in it, clearly;;Pack it like a present;;Send the early ones first
+b *Ingredients* matter|Eggs, nuts, milk, gelatine. Write them on the box, not in the chat.
+s The useful answer|Is it vegetarian?|I think so|Yes. No egg, no gelatine. There are cashews in it.|No "I think" about food.
+b Then *go home and light something*|Or eat the broken ones. They are the best ones.
+e Tag someone who shares their sweets|Hint.|Tag them
+@Ghost orders|Nobody confirmed it. Nobody cancelled it. It is still on your shelf.
+c *Ghost orders*|They are on your shelf right now.
+b Not paid. *Not cancelled*|Just sitting there, in a bag, with a name on.
+n 1|Find them|Anything older than two weeks.
+n 2|Ask once|"Hi, I still have your two cushions here. Shall I send them, or let them go?"
+n 3|Give a day|"I will keep them until Saturday."
+n 4|Let them go|Back on the shelf, back on the page.
+b In Shwari|Orders sit in one list, so a quiet one is easier to spot.
+e How many bags have a name on?|Count tonight. Leave the light on.|Save this
+#10-31
+@October's test results|You tried things. What did they say?
+c The *results* are in|What did October teach you?
+b What *worked*|Do it again in November. Bigger, but not silly.
+b What *did not*|Stop. Write down why, or you will do it again in March.
+b What you *did not try*|That is also a result. It says you were busy.
+l For November, choose|One product to push;;One post that worked;;One thing to stop
+e Then the money|In, out, owed. As always.|Save this

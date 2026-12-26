@@ -1,0 +1,232 @@
+#12-01
+@December in four weeks, not one big scream|Give each week one job.
+c December has *four weeks*|Give each one a job.
+n 1|Sell|Everything is on the shelf. Post, answer, take names.
+n 2|Pack|Early orders go early. Today's you helps Friday's you.
+n 3|Deliver|Nothing new after the last order date. Not even for your cousin.
+n 4|Stop|Close the door. Eat something that took a long time to cook.
+b If week three *looks like week one*|You are saying yes too late. It is allowed to be finished.
+e Write the four words|Sell. Pack. Deliver. Stop.|Save this
+@The last order date, said nicely nine times|You will be bored of it. They will have just noticed.
+c "What is *the last day?*"|You will hear it a lot.
+l Put it|In your bio;;On the first photo;;At the end of every price reply;;On the door;;In your status
+s At the end of a reply|How much is the basket?|KSh 2,400|It is KSh 2,400. Orders close on the 15th, so there is still time. Shall I keep one for you?|Useful, not scary.
+b And when it comes, *it comes*|"The last day was yesterday" is a full sentence.
+e Add it to your bio now|Seven words.|Save this
+@Wrap ten the same way|You are not an artist this week. You are a kitchen.
+c Wrap *ten the same way*|This week you are a kitchen.
+n 1|Cut all the paper first|Ten pieces. One size.
+n 2|Then all the ribbon|Same length. Lay it in a row like fish.
+n 3|Then wrap|Same fold. By the fourth one your hands know it.
+n 4|Then all the names|Slowly. This is the only part that can break a heart.
+b One *different* thing each|A leaf. A line in pen. Two seconds. It does not look like a kitchen.
+e Do ten tonight|With a film you have seen before.|Save this
+@When a gift is late|It is not a parcel. It is a birthday.
+c The gift is *late*|Do these before you explain.
+n 1|Tell the person who bought it|Not the one waiting for it.
+n 2|Send something they can show|A photo, a card with the name on it. Something for the day itself.
+n 3|Give the real new time|If you do not know it, say when you will know.
+s The message|It is her birthday TODAY|I am so sorry the rider|I am sorry. It will come tomorrow before 11. I have made this card with her name, so you have something to give her tonight.|Sorry. When. Something.
+b Then find out *why*|On another day, with tea.
+e Make a blank card now|You may need it on the 23rd.|Save this
+@Keep a shop inside a shop: under 500|Small things carry December.
+c The *under 500* corner|Small things carry December.
+b People need *eleven small gifts*|Teachers, neighbours, the one who always lends a ladder.
+l Put there|Soap;;A small jar;;Hair things;;A mug;;Three biscuits in a bag with a ribbon
+b *One photo* of all of it|Prices on. "Any three for KSh 1,200", if your sum says so.
+s And then|I only need something small|These are all small|How many people are you buying for?|It is never one.
+e Make the corner today|A real one, and one on the page.|Save this
+@Choose your three "no" sentences for December|You will need them by Thursday.
+c Three ways to say *no* this month|Practise them now.
+n 1|To time|"I am full on the 18th. I can do the 16th."
+n 2|To price|"It stays at 1,900. I can wrap it for you."
+n 3|To family|"I am working until four. Keep me a plate."
+b Then *stop talking*|The silence is not yours to fill.
+b Nobody has ever been *angry for long* about a clear no|They were on to the next shop by lunch.
+e Say number three aloud|To the mirror. Then to your uncle.|Save this
+@Sort chats by date, not by noise|The loud one is for the 24th. The quiet one is for tomorrow.
+c The *quiet one* is for tomorrow|The loud one is for the 24th.
+b Eleven messages from *Kevin*|His party is in two weeks. He is only excited.
+b One message from *Grace*|"Good evening, for tomorrow please." You have not opened it.
+b Sort by *when they need it*|Not by who is on top.
+b In Shwari|Orders and bookings are kept with their dates, so you can start from the day and not from the ping.
+e Find tomorrow's people|Do it now. Grace is waiting very nicely.|Save this
+@The best present for your helper|Is not a mug with the shop's name.
+c Your *helper* had a year too|What do they need?
+l Good|Pay, on time and a bit more;;Two days they can plan;;A thank you that says what for;;A good word to their next boss, one day
+b Say *the exact thing*|"In April, when the cake fell, you laughed first. I needed that."
+b If money is short, *say it now*|Not on the 24th. They have a December as well.
+b And *not* a mug|Unless they have asked for a mug. Some people do.
+e What did they do in April?|Tell them today.|Save this
+@Check the first and last thing they see|Everything in the middle will be forgiven.
+c First and last. *Fix those*|The middle will be forgiven.
+b *First:* your reply|Is there a hello and an answer? In that first line?
+b *Last:* the parcel at the door|Is it clean? Is the name right? Is there a line from you?
+b In the middle, *you were slow*|You sent the wrong photo once. They have forgotten. You had a nice voice.
+q What do people remember?|The third photo;;How it started and how it ended;;Your terms and conditions|2|Think of the last film you saw.
+e Do the last thing better today|One line. On paper.|Save this
+@When everyone wants to pay later|"After Christmas" is not a date.
+c "I will pay *after Christmas*"|Which Christmas?
+b January has *nobody's money* in it|Yours as well. Remember that when you are being lovely.
+s A kind no|Let me pay in January please|Ok no problem|I cannot this time, sorry. I can hold it with half today and half when you collect.|There is a door. It has a deposit on it.
+b If you do say yes, *write it*|How much, which day, both names. "The 15th of January", not "January".
+b And say yes to *one*|Not nine.
+e Decide your number now|Before somebody nice asks.|Save this
+@Plan the long weekend|Sunday is Jamhuri Day. Monday is off too. Are you?
+c A *long weekend* is here|Are you in it?
+b Sunday is *Jamhuri Day*|Monday is a holiday because of it. Many people will be on the road.
+l Tell people today|What leaves before the weekend;;What leaves on Tuesday;;If you are open on Monday
+b Riders *travel too*|Ask yours tonight. Not on Monday at six in the morning.
+x If you are resting|We are closed on Sunday and Monday. Parcels ordered by 2 pm today leave today. Everything else leaves on Tuesday.|Dates, times, done.
+e Post it, then pack|Then go and buy meat before everyone else does.|Save this
+#12-12
+@What a small shop knows about independence|Happy Jamhuri Day.
+c Happy *Jamhuri Day*|A small thought, for people with a small shop.
+b You *open your own door*|Nobody told you to. Some days that is the hard part.
+b You feed *more than one house*|The rider, the tailor, the woman with the good flour.
+b You *decide* what it is called|What it costs. Who gets the last one.
+b You did not *do it alone*|Nobody does. There was a table, and somebody's savings, and a very old sewing machine.
+e Who helped you open?|Tell them today, with food.|Tag them
+@A calm Monday when nobody else is working|If you are open, be gently open.
+c It is *a holiday,* and you are open|Do it gently.
+b Say *half a day*|"Open until one." Then you have a holiday too. A short one, with a roof.
+l A good holiday morning|Pack what leaves tomorrow;;Answer those who wrote on Sunday;;Look at who has not paid the rest;;Eat lunch when it is still lunch
+b Do not *start something big*|This is not the day to paint the wall.
+b If nobody comes, *good*|You were packing. With music.
+e One o'clock. Close the door|Go on.|Save this
+@The two-minute stock check before bed|Until Christmas, every night.
+c Two *minutes.* Every night|Until Christmas.
+l Look at|Your five best sellers;;Tape and bags;;Tomorrow's names
+b If something will *finish tomorrow*|Change the post tonight. The morning is not your friend.
+b Tell your helper *in one line*|"Black ones are finished. Green ones are lovely."
+b In Shwari|Change it in the catalogue before you sleep. The agents answer from there while you do.
+e Two minutes|Then switch the phone's face to the table.|Save this
+#12-15
+@Last orders today: how to close the door|Close it well and people come back in January.
+c *Last orders* today|Close the door well.
+n 1|Say the hour|"Until 6 pm." Not "today".
+n 2|Say it again at 4|There is always someone who is about to.
+n 3|At 6, change everything|Bio, first photo, reply. "Orders are closed. Thank you."
+s At 6:20|Am I too late??|Ok just this one|You are, by twenty minutes, sorry. I have three ready-made boxes left, if one of those would help?|You kept your word and still helped.
+b Then *count what you promised*|That is your week. No more goes in.
+e Use your own date|But have one.|Save this
+@Pack in the order of the road|Not in the order they ordered.
+c Pack in the order of *the road*|Your rider will love you.
+b *Farthest* first|Upcountry parcels leave today. The bus is full tomorrow, and the day after it is very full.
+b *Then by area*|All of Rongai in one bag. All of Kasarani in another.
+b *Next door* last|You can walk there. In slippers. Take cake.
+l On each one|Name;;Phone;;"Paid", or how much;;Must arrive by
+b Take a *photo of the row*|Before it goes. You will be glad on Monday.
+e Draw the road on paper|Then pack along it.|Save this
+@The question to ask before every handover|"Can you check it with me?"
+c "Can you *check it* with me?"|Six words. No sad phone calls.
+b *Open it* together|"One blue, size 8, and the card. Is that what you ordered?"
+b If something is *wrong,* you know now|Not on Christmas morning, with a child watching.
+b If it is *right,* they smile|You see it. Usually you only see a tick.
+b If it goes by *rider*|Send the photo and ask the same question before it leaves.
+e Say it to the next one|Count how many mistakes you catch.|Save this
+@For the week when you are the problem|You are tired. You are a bit sharp. It happens.
+c You were *a bit sharp*|It is the week before Christmas. It happens.
+b With a *customer*|"Sorry, I was short with you earlier. Your order is fine and it leaves at two."
+b With your *helper*|"That was not about the ribbon."
+b With *yourself*|You have been standing since six. Sit. Two mandazi. Look at a wall.
+l You need one of these|Water;;Food;;Ten minutes;;To say it was not about the ribbon
+e Which one?|All right. All four.|Save this
+@People buying late are not your enemy|They are frightened. You have a box.
+c The *late ones*|They are frightened. You have a box.
+b They *have a list*|They have no time, and an aunt they forgot.
+s Be a lighthouse|I need something for tomorrow, anything|You should have come earlier|I have four things ready to go right now. Who is it for?|No lesson. Only light.
+b Keep a *ready shelf*|Wrapped, priced, done. No choosing of ribbon.
+b And if you have *nothing left*|"Try Mary, two doors down, she still has scarves." It is a very good present.
+e Wrap four things now|For people you have not met.|Save this
+@When to stop posting|Before you run out of things to say.
+c You can *stop posting* now|Really.
+b If it is *all sold*|Do not show people what they cannot have.
+b If there is *a little left*|One post. "These six. Until tomorrow at noon."
+b Then *one thank you*|No link, no price, no "but wait".
+x For example|That is it from us this year. Thank you for every order, every hello and every long voice note. See you on 4 January.|You will feel your shoulders come down.
+b In Shwari|Your calendar only holds what you have approved, so it is quiet when you want it to be.
+e Write yours now|Post it when the last parcel goes.|Save this
+@The last delivery day|Everything leaves. Then you do not start anything.
+c The *last* delivery day|Everything leaves. Then nothing starts.
+n 1|Before nine|Everything on the floor, in a row, with its name up.
+n 2|Before noon|Gone. The upcountry ones went yesterday. Didn't they? Go and check.
+n 3|Before three|Messages. "It is on its way, with Moses." To every single one.
+n 4|Before five|Answer the ones who have it. Say thank you.
+b *One will go wrong*|It is always one. You have time today to fix one. That is the reason this is not the 24th.
+e Then sweep|The good kind, with the door open.|Save this
+@The money before the rest|Forty minutes now. A January you can look at.
+c Before you *rest,* the money|Forty minutes. With a biscuit.
+n 1|Pay the people you owe|The tailor, the rider, the flour. Today.
+n 2|Write who owes you|Names, amounts, the day they said.
+n 3|Put January's rent somewhere else|Where your hand does not go.
+n 4|Pay yourself|Not "what is left". An amount.
+b If it is *less than you wanted*|You know it in December, sitting down. That is better than knowing it in January, standing up.
+e Then close the book|It is allowed to be closed.|Save this
+@Write to one person who did not buy|They came, they asked, they were lovely.
+c They *did not buy* anything|Write to them anyway.
+b You know *who*|She asked about the blue one in March. She told you about her mother. She said "one day".
+x Something like|Hi Lilian, I was thinking about your mum today. I hope she is better. Have a good Christmas.|No price. No photo. Do not do it if you do not mean it.
+b It is not *marketing*|If it feels like marketing, put the phone down.
+b She may *never buy*|You had a nice conversation in March. That was the thing.
+e One. Only one|Then go home.|Save this
+#12-24
+@Close the shop like you close a book|Slowly. With your thumb in the last page.
+c *Close* it well|It is the 24th.
+l Before you go|Say when you are back, on the door and on the page;;Turn off what is hot;;Take home what will go bad;;Water the plant;;Take the money
+b Then *look at it*|From the door. In the dark. It did all of that.
+b Do not *check once more*|All right. Once more.
+b Turn the phone *over*|There are people in the next room who have been waiting for that exact sound.
+e Good night|From us, too.|Merry Christmas Eve
+#12-25
+@A very short post for Christmas Day|There is nothing to do here.
+c There is *nothing to do* here|Merry Christmas.
+b *Nobody* needs a reply|If it is truly urgent they will ring your mother.
+b If you are *working* today|Thank you. Somebody is warm, fed or home because of it.
+b If today is *hard*|You do not have to be merry. Sit near somebody.
+e Put this down|We will be here. Go and eat.|Merry Christmas
+@What to do with the day after|Leftovers, and only one small shop thing.
+c The day *after*|Leftovers, and one small thing.
+b The *one small thing*|If a gift arrived broken or wrong, say "I have seen it. I will fix it on the 4th." That is all.
+b Do not *open the notebook*|The ideas will keep. They are better cold, like the chicken.
+b *Walk* somewhere|Slowly. With somebody who walks slowly.
+b If you *sold out*|You are allowed to say it again, to anyone who will listen. "We sold out."
+e Back to the sofa|There is a dent in it. It is yours.|Save this
+@Read this year's kind messages again|In one sitting. With a tissue near.
+c Read the *kind ones*|All of them, in one sitting.
+b You have been collecting *the hard ones*|In your head. You can say them by heart. You did not notice you were also given these.
+l Look for|"It fit perfectly";;"She cried";;"I told my sister";;"You are still open, thank God"
+b *Save five*|In a folder with a silly name. For a wet Tuesday in March.
+b *Answer one* you forgot to answer|"I found this today. Thank you. It meant a lot."
+e Give yourself half an hour|You earned these.|Save this
+@Five questions for the year, no numbers|The numbers are for next week.
+c No numbers *today*|Only questions.
+n 1|When did you laugh at work?|Who was there? Do more of that person.
+n 2|When did you want to stop?|What stopped you stopping?
+n 3|What did you get good at?|You could not do it last December.
+n 4|What did you carry for too long?|You can put it down here. We will watch it.
+n 5|Who did you become useful to?|Say their name.
+e Answer one|Out loud, or on the back of a receipt.|Save this
+@Choose one thing to leave in this year|You do not have to take all of it.
+c You do not have to *take it all*|Leave one thing here.
+l It could be|A product nobody loves;;A customer who makes your stomach hurt;;Working on Sunday evening;;The word "sorry" at the start of prices;;A chair
+b Say goodbye *properly*|"You were a good idea. Thank you. No."
+b *Do not fill the space*|Not in January. Leave it empty for a bit. Things grow in it.
+q How many things may you leave?|One;;As many as you like;;You must keep it all|2|We only said one so you would start.
+e What are you leaving?|Write it. Then do not pick it up.|Tell us below
+@Set up your first quiet week|Decide now what January's first day looks like.
+c Your *first day back*|Decide it now, while you are rested.
+n 1|Start at ten|Nobody is awake. We checked.
+n 2|Answer the oldest first|"Happy new year. I am back. Here is your answer."
+n 3|One post|"We are open." With a photo of the open door.
+n 4|Go home at four|You are not catching up. There is nothing to catch. It is January.
+b In Shwari|Look at the new week in your calendar, change what you want, and approve it.
+e Write "ten o'clock" somewhere|In pen.|Save this
+#12-31
+@The last page of the year|You kept a small shop open for a year.
+c The *last page*|You kept a small shop open for a whole year.
+b *Three hundred and sixty five* mornings|You did not feel like it on about ninety of them.
+b Some *parcels* were late|Most of them arrived. Somebody is wearing one tonight.
+b Some *people* left|Some stayed. One of them brings you tomatoes.
+b You know *things* now|What it costs. When to say no. Where the tape is. Mostly.
+e Thank you for reading|We loved making these for you. Go and be loud somewhere.|See you next year

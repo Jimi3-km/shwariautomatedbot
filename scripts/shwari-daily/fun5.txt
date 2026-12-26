@@ -1,0 +1,242 @@
+#08-01
+@August introduces itself at the meeting|Hello. I am 31 days long. Nobody asked for that.
+c Hello, I am *August*|I am 31 days long. Nobody asked for that.
+b "I bring *wind*"|It goes under your price tags. It is a hobby.
+b "I also bring *cousins*"|They are on holiday. They would like to help in the shop. They will not help in the shop.
+b "I do not have *a theme*"|February has hearts. I have dust.
+b "But I am *long enough* to finish something"|Nobody ever says that about me.
+e Say hello back|It has feelings.|Say hi to August
+@The cousin who came to help|He has been here for one hour.
+c The cousin is *helping*|He has been here for one hour.
+t 9:15|The Arrival|What can I do?;;~He is already sitting|Give him the tape.
+t 9:40|The Question|Do you have wifi?|You do. You will regret it.
+t 11:05|The Sale|I sold one!;;For how much?;;She was very nice|He gave it to her.
+t 12:30|The Lunch|Is there more?|There was more.
+t 5:00|The Goodbye|Same time tomorrow?|He has a good heart. Hide the biscuits.
+e Tag the cousin|He is reading this in your chair.|Tag him
+@Wind versus your outdoor display|Round one.
+c Wind *versus* your display|Round one.
+b *Wind* takes the price tags|It has put 3,500 on a sponge.
+b You bring *stones*|Now everything has a stone on it. It looks like a museum of stones.
+b *Wind* takes the banner|"OPEN" is now in a tree. The tree is open.
+b You bring *the cousin*|He is holding the banner. He is happy. He has a job.
+b *Wind* stops|It only wanted attention.
+e Winner: the tree|It has had three enquiries.|Tag the banner holder
+@What your keys would say|They have been in your hand the whole time.
+c We are in *your hand*|Your keys have something to say.
+b "You looked in *the fridge*"|We watched you. You looked behind the milk.
+b "There are *nine of us*"|You know what three of us do.
+b "One opens *a door from 2019*"|He still thinks you will go back.
+b "The small one is for *a suitcase*"|There is no suitcase. We do not tell him.
+e Hang us up tonight|By the door. Please. We are tired of the fridge.|Where were yours?
+@How to eat lunch in a shop: a guide|You will not finish it. That is not the goal.
+c How to have *lunch*|You will not finish it.
+n 1|Open the lid|A customer appears. This is how you call them.
+n 2|Close the lid|She wants to know if you have it in grey.
+n 3|Take one bite|The phone rings. You say hello like a hamster.
+n 4|Hide the plate|Behind the good handbags. It smells of fish now. So do they.
+n 5|Find it at 4 pm|Cold. Delicious. Yours.
+e Best meal of the day|Eaten in the dark, next to a mop.|What was yours?
+@If shops had loading screens|Tip: water is also a drink.
+c *Loading* your shop|Please wait. 12%.
+b *Tip:* water is also a drink|18%
+b *Tip:* the size 38 was behind you|34%
+b *Tip:* you can close the chat. It will not hurt you|51%
+b *Tip:* you have already told this customer the price. Twice. She liked it both times|76%
+b *Tip:* go home|99%. It will stay at 99%.
+e Press any key|Not that one.|Give us a tip
+@A list of people who have "a guy"|You need a printer. Everyone has a guy.
+c Everyone has *a guy*|You only asked for a printer.
+b Your *uncle's guy*|He is in Thika. He does not have a phone. You must go at dawn.
+b Your *friend's guy*|Very cheap. Also does teeth.
+b Your *customer's guy*|He is her brother. This is an ambush.
+b *My* guy|He is good. He is on leave. He has been on leave since the lockdown.
+b You are also *a guy*|Somebody, right now, is saying "I know someone who sells bags".
+e Be the good guy|Answer your phone.|Tag your guy
+@Fairy tales, retold by a shop|Once upon a time there was a deposit.
+c *Fairy tales* from a small shop|Once upon a time there was a deposit.
+b *Cinderella*|Tried size 36. Tried 37. Left one behind. It has been under the shelf since March.
+b *Goldilocks*|Too big. Too small. Just right. "I will think about it."
+b *Three Little Pigs*|Straw, sticks, bubble wrap. Only one parcel arrived.
+b *Sleeping Beauty*|Paid the balance. A hundred years later.
+b *The Emperor*|Ordered on Tuesday. No tracking. Says he looks wonderful.
+e And they lived|With the correct size. The end.|Tell us yours
+@Things that are heavier than they look|Including the word "hello".
+c Heavier *than it looks*|A list.
+b A box of *magazines*|Whoever packed it is not your friend.
+b *One* tile|One is fine. Nobody ever buys one.
+b The words *"we need to talk"*|From a supplier. At 6 pm.
+b *"No rush"*|There is a rush.
+b A *small bag of coins*|You are rich. You cannot walk.
+e Bend your knees|For all of them.|What is on your list?
+#08-10
+@Shop animals, ranked by how much they help|A quiet post for a quiet day.
+c Who really *works* here?|Ranked.
+g 4|the goat|Ate an invoice. It was not a good invoice.
+g 3|the cat|Sits on the parcel. Quality control.
+g 2|the hen|Not ours. Comes every day. Is never late.
+g 1|the dog next door|Barks one minute before every rider. Better than an app.
+e Give them a day off|They have already taken it.|Show us your team
+@Reading your old posts out loud|You wrote this. On purpose.
+c *You* wrote this|In 2023. On purpose.
+b "Slay in *silence,* dear"|There was a photo of a mop.
+b "*New arrivals!!!* Old prices!!! No joke!!!"|It sounds like a joke.
+b "Good things come to those who *DM*"|You were so proud.
+b "We are *back!*"|From where? Nobody knew you had gone.
+b And yet *somebody bought*|She still wears it. She thinks you are funny.
+e Do not delete them|You had courage and a mop.|Post your oldest caption
+@A love story in four receipts|You can read a whole life in a drawer.
+c A love story in *four receipts*|All true, in some shop, somewhere.
+b *One cup of tea.* One slice of cake|Two forks. She was not hungry. She ate the cake.
+b *One dress,* green, size 12|"It is just dinner."
+b *Two rings.* A deposit|He counted it three times. His hands shook.
+b *One very small hat*|Yellow. They did not want to say yet. They told the shop first.
+e Keep your receipts|Some of them are about something else.|Tag your two forks
+@Animals as methods of payment|A nature lesson. Bring a jacket.
+c How do they *pay?*|A nature lesson.
+b *Cheetah*|Paid before you typed the total. Was it even real? Check.
+b *Tortoise*|On the way. Since Easter. Do not lose hope.
+b *Chameleon*|Said mobile money. Then cash. Then "my husband".
+b *Hippo*|Calm on top. Under the water, a very big discount request.
+b *Weaver bird*|Pays in pieces. Beautifully. Never misses one.
+e Which one are you?|We are all a tortoise in January.|Tag a cheetah
+@The rider's review of your gate|Four gates. One man. No mercy.
+c Riders review *your gate*|One man. No mercy.
+b "Green gate. *It is blue*"|Two stars.
+b "Bell does not work. *Dog works*"|One star. Fast service.
+b "Said *'you will see a kiosk'*. I saw nine"|One star. I bought a soda at each.
+b "Lady came down *before I called*"|Five stars. I have told the others about her.
+e Paint the gate|Or stop saying green.|What would he write?
+@Your brain at the wholesale market|You came for zips.
+c You came for *zips*|Your brain has other plans.
+b 7:10. "*Just zips*"|You have a list. You are a professional.
+b 7:25. "That is *a very good bucket*"|You do not need a bucket. It is orange.
+b 7:50. "*Twelve* is cheaper than one"|It is not. It is twelve times.
+b 8:30. "I will sell *umbrellas* now"|It is a new direction.
+b 9:15. On the bus, with *a bucket of umbrellas*|You did not buy zips.
+e Go back tomorrow|You know what will happen.|What did you come home with?
+@Horror stories in one line|For sellers only.
+c *Horror stories*|One line each. Leave the light on.
+b "She said it is *the wrong Nakuru*."|There is only one Nakuru.
+b "You have *reached your storage limit*."|In the middle of the photo.
+b "The customer is *typing...*"|It has been forty minutes.
+b "I showed it to *my sister* and she has some ideas."|The sister is an architect.
+b "The parcel is *ticking*."|It was a clock. She sells clocks. Everyone is fine.
+e Sleep well|Check under the bed. The size M is there.|One line. Go
+@How to spot the owner|There are five people behind the counter. One of them owns it.
+c Which one is *the owner?*|Five people behind a counter.
+b Not the one *in the nice shirt*|That is the cousin.
+b Not the one *who greeted you*|She is a customer. She is just friendly.
+b Not the one *giving orders*|He is the owner's friend. He has "a guy".
+b Look *down*|On the floor, with a marker in her teeth, looking for the end of the tape.
+b She says *"I will ask the owner"*|That is her. That is the owner.
+e Tag her|She will say it is not her.|Tag the owner
+@The five-second rule and other shop laws|Parliament has not seen these.
+c The laws of *a small shop*|Unwritten. Until now.
+n 1|The law of the queue|It forms only when you go to the toilet.
+n 2|The law of the pen|You may lend it. You may not have it back.
+n 3|The law of rain|It starts when the washing and the parcels are outside.
+n 4|The law of change|Everyone has a thousand. Nobody has a fifty.
+n 5|The law of the last one|You sell it. In four minutes, eleven people want it.
+e Break one today|You cannot. That is why they are laws.|Add a law
+@A letter to the size I ordered by mistake|Dear 48. It was a slip of the thumb.
+c Dear *size 48*|It was a slip of the thumb.
+b "I meant *38*"|One finger. One number. Sixty boxes.
+b "You have been *very patient*"|You have not said anything since November.
+b "A man asked for you *on Tuesday*"|I ran. I actually ran. He meant his weight.
+b "Somewhere there are *big feet*"|Walking around. Cold. Not knowing about us.
+e We will find them|Tell your tall friends.|Tag someone with big feet
+@The group project called "family business"|Everyone has a role. Nobody chose it.
+c The *family business*|Everyone has a role.
+b *Mum:* Finance|Keeps the money in a tin. Knows the exact amount. Will not tell you.
+b *Dad:* Security|Asleep near the door. Very effective.
+b *Big sister:* Management|From abroad. Through voice notes.
+b *Small brother:* Marketing|He has 40 followers. They are all in form two.
+b *You:* everything else|You wrote "Director" on the card. You are holding a mop.
+e Annual meeting on Sunday|There is chicken. There will be shouting.|Tag your department
+@Your shop playlist by hour|It says a lot about you.
+c The shop *playlist*|Sorted by hour.
+b 8 am: *gospel*|Everybody is a good person until ten.
+b 11 am: *love songs from 1998*|You know all the words. So does the rider.
+b 2 pm: *the radio man talking*|Nobody has touched the dial. He is part of the team.
+b 5 pm: *something with drums*|You packed nine parcels in one song.
+b 8 pm: *nothing*|The best one.
+e What is playing now?|Not what you wish. What is.|Name the song
+@Sizes describe themselves at a party|Nobody invited One Size.
+c The *sizes* at a party|Nobody invited One Size.
+b *S:* came early|Has already been taken home by someone.
+b *M:* everyone is asking for her|She is not coming. She never comes.
+b *L:* actually an M|Will not discuss it.
+b *XL:* the kindest person here|Fits in anywhere. Brought crisps.
+b *One Size:* "I am for everybody"|He is for nobody. He is a poncho.
+e Who are you at this party?|We are all looking for M.|Tag a poncho
+@Conversations with a mirror in a shop|It sees things you do not.
+c The shop *mirror* talks|It sees everything.
+b "Everyone *breathes in*"|I wait. They have to breathe out some time.
+b "They ask *me*"|"Does this look good?" I am glass.
+b "Then they ask *the friend*"|The friend is hungry. The friend says yes to everything.
+b "The best ones *turn once and smile*"|They do not ask anybody. Those ones buy.
+b "Wipe me *on Friday*"|There is a small nose print at 80 centimetres.
+e Look again|You look fine. I would know.|Tag the hungry friend
+@Your unread book about business|Page 11. Since 2022.
+c The *business book*|You are on page 11.
+b Page 3: *"Know your why"*|You wrote "rent" in the margin.
+b Page 7: *"Wake at five"*|There is a tea stain. You closed it here for a year.
+b Page 9: *"Think like a lion"*|The lion sleeps twenty hours. You liked this page.
+b Page 11: *a receipt*|It is the bookmark. It is also proof of a debt.
+b It is now *under the table leg*|Finally, supporting your business.
+e Page 12 tomorrow|Or not. The table is steady.|What page are you on?
+@Two parcels arrive at the wrong house|And have the time of their lives.
+c *Wrong house*|Two parcels. No supervision.
+t Noon|The Door|~We were meant to go to number 14;;~This is number 41|Say nothing.
+t 2 pm|The Tour|They have a sofa;;They have a fish tank|Our lady has a stool.
+t 6 pm|The Supper|~They put us on the table;;~We are at the head of the table|We are family now.
+t 9 pm|The Knock|~The rider. He is sweating|We could hide.
+e Number 14 was very happy|She does not know why the box smells of fish.|Check your 4s and 1s
+@Compliments that are not compliments|Said to shop owners, with love.
+c "It is *not as bad* as I thought"|Thank you?
+b "You are *so brave* to wear your own stock"|It is a jumper.
+b "I love how you *do not care* about the photos"|I took forty.
+b "My *child* could make this"|Is your child looking for work?
+b "It looks *expensive*"|It is. Come back.
+b "You must have *so much time*"|I ate lunch next to a mop.
+e Say thank you|Then go and tell the cat.|What did they tell you?
+@A shopping list, found in a customer's pocket|We gave it back. After reading it.
+c *A list,* found on the floor|We gave it back. After reading it.
+b *Milk.* Bread. Soap|Fine.
+b *A present for M*|"Not a candle again" underlined twice.
+b *Something nice for me*|Crossed out.
+b *Socks,* children|Three pairs, two sizes, one of them is lying about his feet.
+b *Something nice for me*|Written again. Smaller.
+e We put a soap in the bag|The good one. We did not say anything.|Tag someone who crosses it out
+@Your shop has a ghost|It is friendly. It moves scissors.
+c The shop has *a ghost*|It is friendly.
+b It moves *the scissors*|You left them on the table. They are in the fridge.
+b It rings *at 3 pm*|One ring. Nobody there. It is lonely, or it is the network.
+b It says *"hi"*|And then nothing. You know its number. It is saved as Hi 6.
+b It ate *the good biscuits*|There is a cousin-shaped shadow on the wall.
+e Leave it some tea|It will find the tape for you.|Is yours friendly?
+@Awards for the most dramatic parcel|And the box goes to...
+c The *Boxies*|Awards for dramatic parcels.
+b *Best Entrance*|The mirror. Arrived whole. On a motorbike. In Kisii.
+b *Longest Journey*|The scarf to Kiambu. Via Garissa. It has a tan.
+b *Best Costume*|A plate, dressed as a pillow, dressed as a plate.
+b *Lifetime Achievement*|The box on its seventh trip. It has stickers from everywhere. It cried.
+e Thank the rider|He is the director.|Nominate a parcel
+@Email subject lines from your own body|Unread: 6
+c Your *body* has emailed|Unread: 6.
+b From: Back. *"Re: Re: Re: the box"*|We discussed this in June.
+b From: Eyes. *"Night mode is not a cure"*|Attached: a photo of a pillow.
+b From: Stomach. *"Biscuits are not a meal"*|Copied in: everyone.
+b From: Feet. *"Those shoes"*|There is no text in the email.
+b From: Bladder. *"URGENT"*|You have marked it as read. You have not gone.
+e Reply to one|The last one. Now.|Which one is loudest?
+#08-31
+@August hands over to September|Keys, notes, one apology.
+c The *handover*|August to September.
+b "Here are *the keys*"|One of them is for nothing. I never found out.
+b "The cousin has *gone home*"|He took the charger. He left a drawing of the cat. It is good.
+b "There is *a banner in the tree*"|Do not move it. It is getting enquiries.
+b "Someone will ask for *grey*"|Every day. We do not have grey.
+b "*Be kind* to her"|She is doing more than she thinks.
+e Signed, August|All 31 of me.|Wave goodbye

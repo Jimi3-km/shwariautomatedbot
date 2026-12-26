@@ -1,0 +1,243 @@
+#07-01
+@Second half, says the football coach|Bring it in. Take a knee. Not that knee.
+c *Half time* talk|From the coach of your small shop.
+b "I am not *angry*"|I am a little angry. Who left the blue bags in the rain?
+b "You scored in *March*"|It is July. Stop telling people about March.
+b "Defence! *Last price* walked right in"|He did not even knock.
+b "*Tape,* you are off. *Scissors,* where were you?"|Scissors was under the sofa for the entire first half.
+b "Now go out there and *reply to people*"|Hands in. One, two, three, stock.
+e What did your coach say?|Mine said drink water.|Tag your team
+@If your phone notifications were people at the door|Some of them knock. Some of them do not.
+c If notifications *came to the door*|Hide.
+b A *like*|Waves from the road. Does not come in.
+b A *comment*|Stands on the step and says "nice house".
+b A *voice note*|Has brought a chair.
+b A *missed call*|Rang once. Ran away. Will do it again at 9.
+b "*Your storage is almost full*"|Has been living in the kitchen since 2025.
+e Who is knocking now?|Do not open. Look through the hole.|Tell us
+@Bad ideas you had after 11 pm|They were beautiful at the time.
+c Business ideas at *11 pm*|They were beautiful then.
+b "What if I *deliver by horse*"|You looked up the price of a horse.
+b "I will sell *one sock*"|For people who lose one. It is honestly not bad.
+b "A *perfume* that smells like new stock"|Cardboard and hope.
+b "I will answer every chat *in rhyme*"|You did it once. She bought it.
+b "I will *wake up at four*"|This is the worst one.
+e What was yours?|We will not laugh. We might invest.|Tell us your worst
+@The sound effects of a small shop|Close your eyes. You can hear this.
+c You can *hear* this post|Close your eyes. Not really, you need to read.
+b *Krrrrrrrk*|Tape. Always at the exact moment someone falls asleep.
+b *Ping. Ping. Ping ping*|One person. One sentence. Eleven messages.
+b *Shhhhhk*|A box, going across the floor, pushed by a foot, because your hands are full.
+b *...*|The customer after you said the price.
+b *Tuk tuk tuk*|Not the rider. It is never the rider.
+e Which one is your ringtone?|Do the noise. Do it now.|Type the sound
+@Your trousers have been through a lot|Interview with the ones you always pack in.
+c An interview with your *packing trousers*|They are not for outside.
+b "I was *smart* once"|There was an interview. There was a belt.
+b "Then came *the paint*"|She said it would wash out. We were both young.
+b "I have *four pens* in me"|And a receipt from a shop that has closed.
+b "Yesterday she *opened the door* in me"|To a customer. We made eye contact with him.
+e Respect the trousers|They have never missed a day.|Tag someone in theirs
+@Unhelpful customer, helpful answer|A small game. You will lose.
+c Guess *what they want*|A small game.
+q "I want the thing." Which thing?|The blue one;;The one from the video;;The one her friend has|3|You have never met her friend.
+q "Same as last time." When was last time?|June;;2024;;It was a different shop|3|Smile. Ask for a photo.
+b How did you *do?*|If you got none, you are a normal person who sells things.
+e Send us your best clue|"It is like green but not green."|Best clue wins nothing
+#07-07
+@A public holiday, minute by minute|Nothing happened. It was wonderful.
+c *Holiday,* minute by minute|Nothing happened. It was wonderful.
+t 8:00|The Plan|~Today I will clean the whole stock room|You will not. That is fine.
+t 10:30|The Tea|~Still in pyjamas;;~Has moved one box|One is a number.
+t 1:15|The Visit|We are nearby;;~They are at the gate|Put on the good jumper. Over the pyjamas.
+t 4:40|The Phone|Are you open today?|"Tomorrow from nine." Then turn it over.
+t 9:00|The Pride|~The box is in a new place|You did it.
+e How many boxes did you move?|One counts.|Tell us
+@The dating history of your best product|She has been out with a lot of customers.
+c Your best seller's *love life*|She has had some dates.
+b Joan: *"It is not you, it is the zip"*|It was not the zip. Joan wanted the red one.
+b Kevin: *held her for three days*|Then said he was not ready.
+b Aunt Grace: *tried her on for an hour*|Took photos. Never called.
+b Finally, *Wambui*|Looked once. Paid. Took her dancing.
+b She sends *photos*|They look so happy. You are not crying.
+e True love exists|Sometimes in a size 12.|Tag a Wambui
+@A forecast of what your customer will say next|Based on years of standing here.
+c I can tell you *what they say next*|It is a gift. I did not ask for it.
+b They touch the fabric *twice*|"Do you have it in another colour?"
+b They look at the ceiling|They are doing maths. Do not speak.
+b They say *"my sister..."*|There will be a story. Sit.
+b They put it *back on the rail*|Wait. Three, two, one. "How much was it again?"
+b They say *"I will pass by"*|They will not. Wave. Love them anyway.
+e What can you predict?|Say it before they do.|Tell us a sign
+@Shop owners explain time|An hour is not what you think.
+c *Time* works differently here|A guide for visitors.
+b "*Five* minutes"|Fifteen.
+b "*Tomorrow* morning"|Tomorrow. There will be a sun of some kind.
+b "*End of the week*"|A place, not a day. Nobody has been there.
+b "*Soon*"|A feeling.
+b "*It is almost ready*"|It is fabric.
+b "*Quickly*, before I go"|You will be here until eight.
+e What time is it in your shop?|It is always "just now".|Teach us one
+@Meet the drawer|You know the drawer. Every shop has the drawer.
+c Do not open *the drawer*|Every shop has one.
+l Inside the drawer|Eleven dead pens;;A key for nothing;;One earring, very good;;A SIM card, from before
+b It opens *only halfway*|Something is stuck. We think it is a stapler. It could be a person.
+b You put things there *"for now"*|That was four years ago.
+b Once, you found *KSh 200*|The best day of that year.
+e What is in yours?|Do not put your whole hand in.|Tell us the oldest thing
+@How to lose an argument with a printer|Step one. Need something today.
+c You versus *the printer*|It has already won.
+n 1|Need it today|It can smell this.
+n 2|Speak nicely|"Come on, my friend." It is out of blue. You are printing black.
+n 3|Turn it off and on|It prints 14 pages of small diamonds.
+n 4|Threaten it|It takes one sheet, slowly, and holds it.
+n 5|Walk away|It prints everything. Perfectly. Twice.
+e Never turn your back|Or do. It seems to help.|Tag your printer's enemy
+@Small shop superstitions|We do not believe in them. We also do not test them.
+c Shop *superstitions*|We do not believe them. We also do not test them.
+b Never say *"it is quiet today"*|Fourteen people were waiting behind the door for you to say it.
+b Never *throw away the box*|The customer will come back for exactly that box.
+b The *first customer* decides the day|If she is a "just looking", put on music and start again.
+b If you *sit down to eat*|A lorry will arrive.
+b If you say *"it is the last one"*|You will find six. Under something.
+e What is yours?|We will add it. We will be careful.|Tell us
+@Rejected names for your new product|The meeting lasted two hours.
+c We *named* the new bag|It took two hours.
+b "*Bag*"|Too honest.
+b "*Elegance by Elegance*"|Said twice in case you missed it.
+b "The *Big Small*"|It is medium. Nobody would say medium.
+b "*Susan*"|There is already a Susan. She works here. She is not happy.
+b "*New New Bag 2*"|This is on the website now.
+e What would you call it?|It is brown. It has a zip.|Name the bag
+@Things sellers google at midnight|Search history, with permission.
+c A seller's *search history*|Please do not look at it.
+b "how to say no *but nice*"|11:48 pm
+b "is 38 *european* the same as 38"|11:52 pm. It is not. It never is.
+b "can *glue* go in the oven"|12:06 am. Do not.
+b "how old is *too old for sequins*"|12:15 am. There is no such age.
+b "*parcel* found in river what now"|12:40 am. We have questions.
+b "*goat* price"|1:02 am. Always, in the end, the goat.
+e What is your last search?|Copy it. Paste it. Be brave.|Paste below
+@Customers explain colours|It is blue, but not like blue.
+c "It is blue, *but not blue*"|Customers explain colours.
+b "Like *tea,* when you add too much milk"|Beige. She means beige.
+b "The colour of my *cousin's gate*"|You were not at the wedding. You have not seen the gate.
+b "*Happy* green"|We have sad green and work green.
+b "*Purple,* but serious"|This one makes sense. Go to aisle two.
+b "*Exactly* like in the photo"|Whose phone? At what hour? Under what moon?
+e Describe your shirt right now|Do not use the name of a colour.|Try it
+@A day without your phone, a thriller|It started like any other Friday.
+c The day the phone *died*|A thriller.
+t 9:01|The Silence|~The screen is black|She presses the button. She presses it again, but with feeling.
+t 9:04|The Panic|~Forty people could be saying "hi"|Or none. This is worse.
+t 11:00|The Change|~She looks up. There is a tree outside|Has that always been there?
+t 2:00|The Return|~1%. 2%. It is alive;;~Three messages. Two are from the network|Tell nobody.
+e The tree is still there|It would like to see you on Sunday.|Who would survive this?
+@Fashion advice from your stock|They have watched you get dressed.
+c Your *stock* judges your outfit|They see everything.
+b The *blue dress:*|"You sell me all day. And you wear that?"
+b The *belt:*|"I am right here. I am on a hook. I have been on a hook since March."
+b The *good shoes:*|"Those slippers have seen a crime."
+b The *hat:*|"Do not involve me."
+b The *safety pin:*|"I am the only one she really wears."
+e What are you wearing to work?|Take one thing off the hanger. You are allowed.|Own up
+@Your week, explained by snacks|Science.
+c Your week, *in snacks*|This is science.
+b Monday: *a banana*|New week. New me.
+b Tuesday: *half a banana*|It was found in the bag.
+b Wednesday: *mandazi*|Standing up. With one hand. While typing "yes, available".
+b Thursday: *the other mandazi*|It was for the rider. He will understand.
+b Friday: *a full plate*|You sat down. You used a fork. You looked around for someone to tell.
+e What did today taste like?|Tape is not an answer.|Tell us your snack
+@The committee that lives in your price|Five voices in one small tag.
+c Who decided *this price?*|There was a meeting.
+b *Fear* said 900|"What if they laugh?"
+b *Rent* said 2,500|Rent does not laugh.
+b Your *mother* said 5,000|"You made it with your hands."
+b Your *friend* said free|"For the first one. For exposure."
+b *Maths* said 1,850|Nobody had invited Maths. Maths had receipts.
+e Who is loudest in your meeting?|Give Maths a chair.|Tell us who wins
+@Sorry, wrong chat|A collection of small disasters.
+c *Wrong chat*|A collection of small disasters.
+b To a customer: *"I love you, buy milk"*|She bought the milk. She sent a photo.
+b To your mother: *"Kindly pay the balance"*|She paid. You feel terrible.
+b To the supplier: *"She is so difficult"*|She is the supplier.
+b To the family group: *your price list*|Uncle wants eleven. At a discount. You have done this to yourself.
+b To the rider: *a heart*|He sent one back. It is a nice working relationship.
+e What was yours?|Names have been removed. By us. In a panic.|Confess
+@Overheard: two mannequins on a night shift|The shop is closed. They can talk now.
+c Two *mannequins,* after closing|Finally. We can talk.
+b "She put a *jumper on my jumper*"|"It is July. Be grateful. I am in linen."
+b "My *arm* came off at two"|"I saw. The man screamed. It was the best part of the day."
+b "Do you ever want to *sit down?*"|"I do not have the knees for it."
+b "Somebody asked if *I* was available"|"What did you say?" "Nothing. It is my best quality."
+e The light comes on|They face forward.|What would yours say?
+@Words that mean "no" in your shop|You have never actually said no.
+c You have *never* said no|You said one of these.
+b "*Let me see what I can do*"|Nothing. That is what you can do.
+b "It is *a bit difficult*"|It is impossible. There is a river.
+b "Let me *ask the owner*"|You are the owner. You went to the back and ate a biscuit.
+b "*Maybe* next month"|In a different life. As a different shop.
+b "*Hmm*"|The strongest one.
+e Say it with us|No. N, o. Look, the building is still standing.|What is your no?
+@Your customer as a type of bus passenger|Please move along inside.
+c Your customers *on a bus*|Move along inside, please.
+b The one who *asks the fare twice*|Then a third time, from the seat.
+b The one with *a chicken*|It is a special request. She did mention it. You did not read it.
+b The one who *sleeps*|Ordered in May. Will wake up and ask where we are.
+b The one who gives *exact change*|The bus goes quiet. People stand.
+b The one who shouts *"I am getting off"*|While the bus is moving. Between two stages.
+e Which seat are you in?|Mind the chicken.|Tag a passenger
+@The museum of nearly fits|A tour of clothes that lied.
+c The museum of *nearly fits*|A quiet tour. Breathe in.
+b Exhibit one: *the zip*|It goes up if you are sad and have not eaten.
+b Exhibit two: *"it will stretch"*|It did not. She did.
+b Exhibit three: *"I am between sizes"*|So is everyone. That is what sizes are.
+b Exhibit four: *the shoes*|One fits. We do not discuss the other one.
+e Gift shop on the left|Everything is elastic.|What is your exhibit?
+@Signs you have become your supplier|It happens slowly.
+c You are *turning into* your supplier|Look for the signs.
+b You said *"it is on the ship"*|You do not have a ship.
+b You sent *a price with no photo*|And then a photo with no price.
+b You typed *"dear customer"*|To someone called Ken, who you have known since school.
+b You are *offline at 3 pm*|For no reason. It felt powerful.
+e It is not too late|Tell Ken the truth.|Tag a supplier you love
+@A shop owner tries to meditate|Breathe in. Is that the gate?
+c *Breathe in*|Is that the gate?
+b "Clear *your mind*"|There are 14 black bags in it and one is missing.
+b "Think of *a calm place*"|The bank. When it is empty. With money in it.
+b "Let thoughts *pass by*"|One has stopped. It wants to know if we deliver to Embu.
+b "Listen to *your body*"|It said tea.
+b "And *open your eyes*"|Two minutes. A record. We do deliver to Embu.
+e Same time tomorrow|Leave the phone in the drawer. Not that drawer.|Try two minutes
+@Your grandmother runs the shop for a day|Sales went up. Nobody knows how.
+c *Grandmother* ran the shop|Sales went up. Nobody knows how.
+b "Last price?" *"Have you eaten?"*|He sat down. He paid full price. He washed the plate.
+b She did not *post anything*|She stood at the gate. She waved. People came.
+b She told a customer *"not that one"*|"It does not suit you." The customer bought three others.
+b She closed at *four*|"They will come tomorrow." They came tomorrow.
+e She left a note|"The blue ones are too cheap. There is soup."|Tag a grandmother
+@What the hanger saw|Quiet witness. Strong shoulders.
+c The *hanger* finally speaks|I have been holding this in.
+b "I have carried *her winter coat* since 2023"|She says one day. I say one of us will snap.
+b "I was once *a curtain rail*"|For eleven days. There was a string. It was a dark time.
+b "I am *always* the wrong way round"|No, you are all the wrong way round.
+b "We *multiply*"|We cannot tell you how. We have agreed.
+e Hang in there|I had to say it. It was right there.|Tag someone strong
+@The leaderboard of things you looked for today|Position one will not surprise you.
+c Things you *looked for* today|The leaderboard.
+g 5|the pen|It was in your hair.
+g 4|the good scissors|Somebody used them on cardboard. We know who.
+g 3|size M|Everyone in the country is looking for size M.
+g 2|your phone|You called it. You were talking on it.
+g 1|the end of the tape|Undefeated. Eleven years.
+e What is on your list?|Look behind you. No, lower.|Tell us your number one
+#07-31
+@July writes its CV|Looking for new work from Sunday.
+c *July* is looking for a job|Here is the CV.
+b *Experience*|31 days. No sick leave. One public holiday, spent moving a box.
+b *Skills*|Cold mornings. Making people buy soup. Being long.
+b *Why did you leave?*|"It was time. August was standing behind me, breathing."
+b *Weaknesses*|"I go too slowly in the middle and then I am gone."
+b *References*|Ask June. June will say "who?"
+e We will keep it on file|Same time next year.|Would you hire July?

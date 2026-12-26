@@ -12,11 +12,13 @@ def parse(*files):
     out = {}
     for tag, p in zip(("am", "pm"), files):
         i = -1
-        for ln in "\n".join(pathlib.Path(q).read_text(encoding="utf-8") for q in (p, str(p).replace(".txt", "2.txt")) if pathlib.Path(q).exists()).splitlines():
+        many = [pathlib.Path(p)] + sorted(pathlib.Path(p).parent.glob(pathlib.Path(p).stem + "[2-9].txt")); i = -1; mark = ""
+        for ln in "\n".join(q.read_text(encoding="utf-8") for q in many).splitlines():
             if not ln.strip(): continue
+            if ln[0] == "#": mark = ln[1:6]; continue
             f = [x.strip() for x in ln[1:].split("|")]
             if ln[0] == "@":
-                i += 1; k = f"{datetime.date(2026,12,26) + datetime.timedelta(i)}-{tag}"
+                i += 1; k = f"{datetime.date(2026,12,26) + datetime.timedelta(i)}-{tag}"; assert not mark or k[5:10] == mark, (k, mark, f[0]); mark = ""
                 out[k] = {"about": f"Carousel: {f[0]}"[:120], "caption": f"{f[0].rstrip('.')}.\n\n{f[1]}\n\n{'Save it for your next chat' if tag == 'am' else 'Tag someone who will laugh'}. {CTA[(i + (tag == 'pm')) % 3]}\n\nExample chats. Made with AI.", "slides": []}
             else: out[k]["slides"].append((ln[0], f))
     return dict(sorted(out.items()))

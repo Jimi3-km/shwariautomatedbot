@@ -1,10 +1,10 @@
 """Group carousels into upload batches under 9 MB, each with its own jobs.json."""
 import glob, json, os, sys, carousels, pack
 # batches.py [prefix] [after-day]: "c" was 25 Dec to 1 Mar, "d" is 2 Mar to 1 Jun
-PRE, AFTER = (sys.argv + ["d", "2027-03-01~"])[1:3] if len(sys.argv) > 2 else ("d", "2027-03-01~")
+PRE, AFTER, UNTIL = (sys.argv[1:] + ["2099"])[:3]   # batches.py <prefix> <after-day~> [until-day~]
 P = carousels.parse('edu.txt', 'fun.txt')
 batches, cur, size = [], [], 0
-for k in sorted(k for k in P if k > AFTER):
+for k in sorted(k for k in P if AFTER < k < UNTIL):
     fs = sorted(glob.glob(f'car/out/{k}-[0-9]*.jpg'), key=lambda f: int(f.rsplit('-', 1)[1][:-4]))
     want = sum(2 if s[0] == 'q' else 1 for s in P[k]['slides'])  # quiz = question + answer
     fs = fs[:want]; assert len(fs) == want and want <= 10, (k, len(fs), want)
