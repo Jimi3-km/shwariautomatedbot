@@ -1,0 +1,48 @@
+{
+ "about": "choose a role for each person on your team",
+ "caption": "Owner, Manager, Staff or Viewer. Give each person on your team the role that fits, with their own login.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "Not everyone needs to see everything.",
+   "caption": "Not everyone",
+   "mode": "points",
+   "points": [
+    "Owner",
+    "Manager",
+    "Staff and Viewer"
+   ]
+  },
+  {
+   "say": "Give each person the role that fits.",
+   "caption": "The role that fits",
+   "mode": "badge",
+   "label": "Their own login"
+  },
+  {
+   "say": "Your staff answer customers from their own login.",
+   "caption": "Their own login",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Is the shop open on Sunday?"
+    },
+    {
+     "who": "owner",
+     "text": "Yes, we open on Sunday."
+    }
+   ]
+  },
+  {
+   "say": "Your phone stays yours.",
+   "caption": "Your phone stays yours",
+   "mode": "points",
+   "points": [
+    "Own logins",
+    "Roles you choose",
+    "One shared inbox"
+   ]
+  }
+ ]
+}

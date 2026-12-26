@@ -1,0 +1,48 @@
+{
+ "about": "run it all from a phone browser",
+ "caption": "No laptop at the shop? Shwari works in your phone browser. There is no app to install.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "You run your business from your phone.",
+   "caption": "From your phone",
+   "mode": "points",
+   "points": [
+    "Inbox",
+    "Orders and bookings",
+    "Leads board"
+   ]
+  },
+  {
+   "say": "Shwari works in your phone browser.",
+   "caption": "In your phone browser",
+   "mode": "badge",
+   "label": "No app to install"
+  },
+  {
+   "say": "Reply, take over or check an order wherever you are.",
+   "caption": "Wherever you are",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Is my order ready?"
+    },
+    {
+     "who": "owner",
+     "text": "Yes, ready for pickup today."
+    }
+   ]
+  },
+  {
+   "say": "Open the browser and you are in.",
+   "caption": "Open and go",
+   "mode": "points",
+   "points": [
+    "No download",
+    "Works on your phone",
+    "Same dashboard as a laptop"
+   ]
+  }
+ ]
+}

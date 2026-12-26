@@ -1,0 +1,48 @@
+{
+ "about": "invoices on your own letterhead",
+ "caption": "Invoices go out as PDFs on your own letterhead, with your logo, contact details and colour.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "Invoices that look like yours, not a template.",
+   "caption": "Invoices that look like you",
+   "mode": "points",
+   "points": [
+    "Your logo",
+    "Your contact details",
+    "Your colour"
+   ]
+  },
+  {
+   "say": "Each invoice goes out as a PDF.",
+   "caption": "Sent as a PDF",
+   "mode": "badge",
+   "label": "PDF invoice"
+  },
+  {
+   "say": "The customer gets it right in the chat.",
+   "caption": "Right in the chat",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Can you send me the invoice?"
+    },
+    {
+     "who": "agent",
+     "text": "Here is your invoice as a PDF."
+    }
+   ]
+  },
+  {
+   "say": "Your brand on every invoice, without extra work.",
+   "caption": "Your brand every time",
+   "mode": "points",
+   "points": [
+    "PDF invoices",
+    "Your own letterhead",
+    "Sent from the chat"
+   ]
+  }
+ ]
+}

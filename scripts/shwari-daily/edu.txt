@@ -1,0 +1,469 @@
+@The 3-line reply that answers any price question|Three lines. Copy them, change the product, use them all day.
+c How much?/ Answer it in *3 lines*|Copy the lines, change the product.|How much?
+n 1|The price|In the same message. No DM, no wait. "The blue print dress is KSh 2,800."
+n 2|What it includes|One useful detail. "It comes in S to XL and has pockets."
+n 3|One easy question|So they know what to say next. "Which size would you like?"
+x Put together|The blue print dress is KSh 2,800. It comes in S to XL and has pockets. Which size would you like?|Swap in your own product and price.
+e Use it on the next one|Shwari's Sales agent answers price questions from your own catalogue.|Save these 3 lines
+@How to write a bio that sells|Your bio has one job: help a stranger decide in five seconds.
+c Your bio is not a *diary*|Four lines that tell strangers what to do.|Dream big;;Est. 2021
+l What strangers look for|What you sell;;Where you are;;What it costs, roughly;;How to order;;-Your life motto
+s Line one: what you sell|What do you do?|Slaying since 2021|Print dresses and wrap skirts, S to XL|Use the words a customer would type.
+s Line two: where|Where are you?|Kenya|Nairobi. We deliver to Thika and Kiambu|Name the places you really serve.
+x Copy this shape|Print dresses, KSh 1,900 up. Nairobi. Delivery on weekdays. Message to order.|Four facts, no poetry.
+e Read yours again|Would a stranger know how to buy?|Fix it tonight
+@Photo light, for free|Good light is by the window, and it costs nothing.
+c Your best light is *free*|You do not need a studio. You need a window.
+n 1|Find the window|Stand the product beside it, not in front of it.
+n 2|Switch off the bulb|Two kinds of light make colours look wrong.
+n 3|Turn off the flash|Flash flattens fabric and puts a shine on leather.
+n 4|Hold a white paper|On the dark side. It bounces light back. Any A4 will do.
+l Before you press the button|Lens wiped;;Whole item in the frame;;Colour looks right;;-Laundry in the background
+e Try it at 10 in the morning|Soft light, no shadows.|Save this
+@Five details every order needs|Miss one of these and you will be calling them at 9 pm.
+c 5 things to write down for *every order*|Miss one and you will be calling at 9 pm.
+l The five|What they want;;Size or colour;;How many;;Where it goes;;Who receives it
+t What happens without them|The missing size|I want the red skirt;;>Noted;;~On packing day;;>Which size was it?|Ask for the size before you say noted.
+x Say it back to them|So that is two red wrap skirts, size M, delivered to Ruaka on Thursday, received by Achieng. Correct?|One yes from them and you are both safe.
+b Then keep it in *one place*|Not the chat, not your head. One list you can read on a tired day.
+e Shwari's Orders agent records them|From the chat, for you to check.|Save the five
+@How to follow up without begging|They went quiet. Here is one message, one day, one reason.
+c They went *quiet*|How to follow up and keep your dignity.|Let me think about it
+m If they wanted it, they would have replied|NOT ALWAYS|People get busy, lose the chat, or wait for payday. One reminder is a service.
+l A good follow-up has|Their name;;The item they liked;;One new fact;;An easy way to say no
+x Copy this|Hi Wanjiru, I still have the blue dress in M. Would you like me to keep it until Friday? No problem if you changed your mind.|Send it a day or two later.
+b Then *stop*|One follow-up is friendly. Five is a reason to block you.
+e Who went quiet this week?|Send one message today.|Save the message
+@Your end of year shop check|Six small jobs before the new year. None takes more than ten minutes.
+c 6 small jobs before *midnight*|None takes longer than ten minutes.
+l Clean up the page|Hide what is sold out;;Fix the old prices;;Update your opening times
+l Clean up the chats|Reply to anyone you missed;;Check who still owes you;;Thank three regulars by name
+x A message for regulars|Thank you for buying from us this year, Otieno. We loved packing your orders. Happy new year.|Three of these. By name.
+b Then close the app|The shop will be there tomorrow. So will you.
+e Happy new year|From all of us at Shwari.|See you in 2027
+@Set one goal you can count|Sell more is a wish. This is a goal.
+c "Sell more" is *not* a goal|Here is how to write one you can check.|New year
+s Make it countable|What do you want this year?|Sell more|Answer every price question on the same day|If you cannot count it, you cannot check it.
+l Goals you can count|Prices on every post;;20 products in the catalogue;;3 posts a week;;Orders written down daily
+n 1|Pick just one|One goal for January. The others can wait their turn.
+x Write it here|In January I will ______ every ______, and I will check it on Sundays.|Screenshot this and fill it in.
+e What is your one?|Write it below. We will read them.|Tell us yours
+@What to post when nothing is new|No new stock? You still have at least six posts.
+c Nothing new to post?/ *Look again*|Six posts you already have.
+n 1|Answer a question|The one you were asked three times this week. Screenshot it with the name hidden.
+n 2|Show it packed|People love a neat parcel. Show the tape, the note, the label.
+n 3|Show the size|Hold it. Wear it. Put it next to a phone.
+n 4|Show two together|"Which one?" Two photos, one question.
+n 5|Bring back an old favourite|Most of your followers never saw it the first time.
+e That is five. The sixth is yours|What is something only your shop could post?|Save this list
+@How to take a booking in one message|Offer two real times. That is the whole trick.
+c Stop playing *booking tennis*|End it in one message.|What time?;;Any time;;Which day?
+s Offer two real times|Are you free this week?|Yes, when?|Yes. Thursday 10 am or Friday 3 pm?|Two choices are easier than an open week.
+l Get these before you confirm|Name;;Service;;Day and time;;Phone number
+x Confirm it like this|You are booked: braids on Friday at 3 pm. It takes about four hours. Please message me if anything changes.|Say how long it takes. They will plan better.
+b Sell your time?|A booking page lets people pick from the hours you set. Shwari includes one for free.
+e Two times. One answer|Try it on the next booking.|Save this
+@Deposits without the drama|How to ask for a deposit without sounding suspicious.
+c How to ask for a *deposit*|Kindly, clearly, before you start.
+m Asking for a deposit is rude|MYTH|It is normal for custom work. Cloth, cake and time all cost money up front.
+l When to ask|Custom sizes;;Big quantities;;Anything you cannot resell;;-A ready item they collect today
+x Copy this|I can have it ready in seven days. I start once half is paid, that is KSh 2,000. The rest is due on collection.|Amount, date, and what happens next.
+b Check it arrived.|In your own account, not in the chat. Then send a receipt for the deposit and begin.
+e One rule for everyone|Same words every time. Nobody feels singled out.|Save this
+@Write a caption in two lines|The first two lines are all most people see. Use them.
+c Nobody taps *more*|So put the good part first.|...more
+l Line one|What it is;;What it costs
+l Line two|Sizes or colours;;How to order
+s See the difference|Is this for sale?|Happy Monday lovelies, we are so excited to|Blue print dress, KSh 2,800. S to XL. Message to order.|They can decide without tapping anything.
+b Now tell your story|Line three is the place for the fabric, the tailor and the weather.
+e Rewrite your last caption|Two lines. One minute.|Save this
+@How to handle "it is too expensive"|Too expensive can mean four different things. Find out which.
+c "It is too *expensive*"|It can mean four things. Ask which one.|Too expensive
+l What it might mean|I do not have it this week;;I saw it cheaper;;I do not see why it costs that;;I am just bargaining
+s First, find out|That is too expensive|It is quality my dear|I understand. Is it the price, or is it the timing?|One question tells you what to say next.
+s If it is timing|I get paid on the 28th|Ok|I can note your size and message you on the 28th. Shall I?|Then really message them.
+s If it is value|Why is it that much?|That is the price|It is lined, and the seams are double stitched. Want a close-up?|Show the reason. Do not argue it.
+e You do not have to drop the price|You have to understand the question.|Save this
+@Check a payment in three steps|A message is not money. Here is the order to do things in.
+c "I have *paid*"|What to do in the next three minutes.|I have paid
+n 1|Open your account|Your bank or mobile money. Not the chat, not the screenshot.
+n 2|Match two things|The amount and the name. Close is not the same.
+n 3|Confirm, then send a receipt|Now both sides have it in writing.
+x While you check|Thank you. I am checking it now and will send your receipt shortly.|Polite, true, and buys you a minute.
+b How Shwari does it|A payment claim waits for a person to verify. An agent never verifies it.
+e A picture is not a payment|Share this with your team.|Save this
+@Three photos per product|Front, close, in use. That is the set.
+c Every product needs *3 photos*|Most shops post one, then answer the same question ten times.
+n 1|The whole thing|Front, daylight, nothing cut off. This one stops the scroll.
+n 2|The close-up|Stitching, fabric, label. What a hand would check in a shop.
+n 3|In use|Worn, held, or on a table. Now they know the size.
+b Has a flaw? *Show it*|A small mark in the photo is honest. A small mark in the parcel is a complaint.
+e Pick one product today|Three photos. Five minutes.|Save this
+@Name products so you can find them|If the file is called New stock 2 final, this is for you.
+c IMG_4471 is not a *name*|How to name things so you both find them.
+l The formula|Colour;;Pattern or material;;What it is
+s Try it|Do you have the one with flowers?|Which one? IMG_4471?|The blue print dress? Yes, in S to XL.|Use the words customers use.
+l Good names|Tan leather sandals;;Red wrap skirt;;Blue print dress;;-New stock 2 final final
+b Use it everywhere|The caption, the photo, the price list, the receipt. Same name.
+e Rename five today|The next search takes a second.|Save this
+@Delivery questions, answered once|Where, when, how much, and what if I am not home.
+c "Do you *deliver?*"|Write one answer that covers it all.|Do you deliver?
+l They really want to know|Do you reach my area;;What it costs;;Which day;;What if I am out
+x Copy and fill in|Yes, we deliver to ______ on ______. It costs KSh ____. If you are out, someone can receive it for you.|Fill it in once. Use it all year.
+s Not sure of the cost?|How much to Kitengela?|I will tell you|Let me check with the rider. I will reply by 2 pm.|Give a time, then keep it.
+b Say what you do not do|"We do not deliver on Sundays" is a kindness.
+e One answer, all year|Put it where your team can find it.|Save this
+@How to ask for a photo from a customer|A happy customer photo is worth asking for. Politely.
+c Your best photo is on *their phone*|How to ask for it.
+n 1|Wait until it arrives|Ask the day after delivery, while they are still pleased.
+x 2. Ask like this|It has arrived? We would love to see it on you. Only if you are comfortable.|Short, warm, easy to ignore.
+x 3. Ask to share it|It looks lovely. May we post this on our page? We can crop your face out if you prefer.|Never post before they say yes.
+b Got a yes? *Keep it*|Save the message. It is their permission, in writing.
+e Ask one person today|The worst they can say is no.|Save this
+@Refunds and swaps, written down|Decide before the first angry message, not after.
+c Write your swap rule *before* you need it|Three questions to answer today.
+q A dress comes back on day 20. What does your rule say?|I decide on the day;;It is written down;;I hide|2|If it is written, nobody has to argue.
+l Answer these three|How many days;;In what condition;;Swap, refund or both
+x A simple rule|You can swap within 7 days if it is unworn with its label. Message us first and we will arrange it.|Change the days to suit you.
+b Say it before they pay|Put it on your page and on the receipt.
+e Clear rules feel kind|Unclear ones feel like a trick.|Save this
+@Sort your inbox in 15 minutes|Do not start at the top. Start with the money.
+c 43 unread chats?/ *Sort first*|A 15 minute plan.|43
+n 1|Payments|Five minutes. People who say they paid are waiting for you.
+n 2|Orders|Five minutes. Confirm the size, the place, the day.
+n 3|New questions|Five minutes. Give the price, ask one question back.
+b The rest can wait|Memes, greetings, your cousin. After tea.
+e Set a timer|Fifteen minutes, twice a day, beats all day long.|Save this
+@The difference between an invoice and a receipt|One comes before the money. One comes after.
+c Invoice or *receipt?*|One comes before the money, one after.
+q The customer has not paid yet. What do you send?|A receipt;;An invoice;;A sticker|2|An invoice asks. A receipt confirms.
+l An invoice says|What they ordered;;The total;;When it is due;;How to pay
+l A receipt says|What they bought;;What they paid;;The date;;Your shop name
+b Never send a receipt early|Once it says paid, you have said it is paid.
+e In Shwari|Invoices and receipts go out as PDFs with your logo on them.|Save this
+@Selling in January|Pockets are tired. Sell small, sell kindly.
+c Selling when *everyone is broke*|A January guide.|It is January
+l What works in January|Small items;;Things they need for work or school;;Booking now for later;;-Pressure
+s Make later easy|I love it but it is January|Okay|I can note your size and message you at month end. Shall I?|You keep the sale. They keep their rent.
+b Use the quiet days|Take photos. Fix prices. Tidy the list. February will be busy.
+g 1|small offer|Pick one item under KSh 1,000 and show it properly this week.
+e Hang in there|Payday is coming.|Save this
+@What to say when it is sold out|Sold out is not the end of the chat.
+c *Sold out* is not goodbye|What to say next.|Is it available?
+s Offer the closest thing|Do you have the green one?|Out of stock|The green is finished. I have olive in the same cut. Want to see it?|Close is often good enough.
+s Offer to tell them|No, I want green|Ok|I will message you when green is back. What size?|Write their name down. Really.
+l Then do two things|Hide the item or mark it sold;;Add them to your list
+b Three people asked?|That is not a problem. That is your next order.
+e Turn no into later|Shwari's agents answer from your catalogue, so keep it up to date.|Save this
+@Your opening times, everywhere|Someone is about to take a bus to your shop. Are you open?
+c Are you *open* today?|Your page should know the answer.
+l Put your hours here|Your bio;;Your map listing;;Your booking page;;The first line of your welcome message
+b Going away?|Say it a few days before, and again on the day.
+x Copy this|We are closed on Friday and open again on Saturday, 10 am to 4 pm. Orders sent today go out on Saturday.|Say when things start moving again.
+b Online only?|Say that too. Someone is outside a building right now, calling you.
+e Check yours now|It takes one minute.|Save this
+@A welcome message that works|The first line a stranger gets from you. Make it useful.
+c Your first message is a *front door*|Does yours open?|Hello?
+s Not this|Hi|Welcome to our page, how may we be of assistance to you today|Hi, welcome. Are you after a dress, or a skirt?|Short, and easy to answer.
+l A good welcome has|A hello;;Your name or the shop name;;One question
+x Copy this|Hi, welcome to ______. I am Amina. Are you looking for something for yourself, or a gift?|It gives them something to say.
+b Do not send the whole menu|Nine options is a form, not a welcome.
+e Write yours tonight|Read it out loud first.|Save this
+@Pack so nothing breaks|Broken in transit is still your problem.
+c Pack it like the rider is *late*|Because the rider is late.
+n 1|Wrap the item|Something soft, all the way round.
+n 2|Fill the gaps|If it moves when you shake it, it will break when they brake.
+n 3|Label it twice|Name and phone, outside and inside.
+n 4|Take a photo|Before you close it. Now you know how it left.
+l Put these in too|The receipt;;A short thank you;;Your page name
+e Shake test|Do it before the tape.|Save this
+@How to raise your price|Give a date, tell regulars first, and do not apologise.
+c Your costs went up./ *So can your price*|How to say it.
+n 1|Pick a date|At least a week away. No surprises.
+n 2|Tell regulars first|A private message. They will remember it.
+x 3. Say it plainly|From 1 February the print dress will be KSh 2,800. You can still order at KSh 2,500 until then.|One reason at most. No essay.
+l 4. Change it everywhere|Captions;;Catalogue;;Price list;;Saved replies
+e No apology needed|It is a price, not a crime.|Save this
+@Read the whole message|Half of all wrong answers come from reading half a message.
+c Read to the *end*|A tiny habit that saves big trouble.
+t Example|The skim|Hi, how much is the bag, and can it come before Friday? It is a gift;;>KSh 3,500;;~Two hours later;;So can it come before Friday?|They asked two things and told you a third.
+l Look for three things|Every question mark;;Any date;;Who it is for
+x A full answer|It is KSh 3,500, and yes, I can deliver on Thursday. Shall I wrap it, since it is a gift?|One message. Three answers.
+b They will notice|Being read properly is rare. It feels like good service because it is.
+e Try it for a day|Read to the end, then type.|Save this
+@Group your products, not your problems|Forty items in a row is a wall. Make four doors.
+c 40 products is a *wall*|Turn it into four doors.
+l Group by what it is for|Work;;Weekend;;Weddings;;Gifts
+s Then ask, do not list|What do you have?|Here are 40 photos|Is it for work, for a weekend, or for an event?|Three photos will do the rest.
+b Three options|One they asked for, one a little cheaper, one a little nicer.
+q How many photos do you send first?|All of them;;Three;;None, I send a voice note|2|Fewer to choose from, quicker to choose.
+e Make your four groups|Write the names down tonight.|Save this
+@A message template for late orders|Late happens. Silence is what loses them.
+c Running *late?*|Tell them before they ask.
+m If I say nothing, they may not notice|THEY NOTICED|They checked the gate twice.
+l Say four things|It is late;;Why, in five words;;The new day;;Sorry
+x Copy this|Hi Otieno, your order will be a day late because the rider is fully booked. It will reach you on Thursday. Sorry for the wait.|Send it as soon as you know.
+b Then keep the new date|One delay is life. Two is a habit.
+e Send it early|It is much easier to read at 9 am than at 9 pm.|Save this
+@Which chats need a person|Some questions repeat. Some need you.
+c Which chats need *you?*|Not all of them.
+q "How much is the red one?"|Needs me;;Same answer every time|2|If the answer is written down, anyone or anything can give it.
+l Same answer every time|Prices;;Sizes;;Opening times;;Do you deliver
+l Needs a person|A complaint;;A payment to check;;A special request;;A very big order
+b That is how Shwari works|Agents take the repeat questions. You can take over any chat, any time.
+e Count yours today|How many were the same question?|Tell us below
+@Make a price list people can read|Not a poster. A list.
+c Your price list is *not a poster*|How to make one people can read on a small phone.
+l Keep|One item per line;;Price on the same line;;Big letters;;The date at the bottom
+l Lose|-Six fonts;;-A photo behind the words;;-From KSh and nothing else
+x A shape to copy|Print dress, S to XL: KSh 2,800 / Wrap skirt, S to L: KSh 1,900 / Sandals, 36 to 42: KSh 2,200|Short lines. Easy to forward.
+b Date it|"Prices from January 2027." So an old one cannot cause a fight.
+e Hold it at arm's length|Can you still read it? Good.|Save this
+@The five second page test|Open your page as a stranger. Count to five.
+c Can a stranger buy from you in *5 seconds?*|Take the test.
+n 1|Open your page|From someone else's phone. Yours already knows you.
+l 2. Look for three things|What you sell;;What it costs;;How to order
+g 5|seconds|If you cannot find all three, they will not either.
+l 3. Fix in this order|Bio;;Pinned post;;Last three captions
+e Pass or fail?|Tell us honestly.|Comment pass or fail
+@Pin the right three posts|Pinned posts are your shop window. Dress it.
+c You can *pin* posts./ Which ones?|Your profile's shop window.
+n 1|What you sell|Your best seller, with the price on it.
+n 2|How to order|Three steps in one picture. Message, pay, receive.
+n 3|What people ask|Delivery, sizes, opening times. One slide each.
+l Not these|-Happy Easter from 2024;;-A blurry flyer;;-The post with your old number
+e Look at yours now|Is it a window, or a store room?|Save this
+@When to send a voice note|They have their place. It is not the price.
+c Voice note or *text?*|A small guide.
+q "How much is delivery?"|Voice note;;Text|2|Facts go in text. They can search it later.
+l Type it|Prices;;Dates;;Addresses;;Order details
+l Say it|A thank you;;A sorry that needs a human voice
+b Got a long one from a customer?|Reply in one line that repeats what they want. Now it is in writing.
+e Under 20 seconds|If you must.|Save this
+@Bundle without a discount|Sell two things together without cutting the price.
+c Sell *two,* not cheaper|How to bundle without a discount.
+l Things that go together|Dress and belt;;Shoes and polish;;Cake and candles;;Braids and a touch-up
+s Offer it like this|I will take the dress|Ok, KSh 2,800|Lovely. The tan belt goes with it, KSh 600. Shall I add it?|One suggestion. After they say yes, not before.
+b Take no kindly|"No problem, just the dress then." And carry on.
+g 1|suggestion per order|More than that is a market stall in a chat.
+e What goes with your best seller?|Decide once, offer it every time.|Save this
+@Get the address right the first time|Next to the big tree is not an address. It is a start.
+c "Next to the *big tree*"|How to get an address a rider can use.
+l Ask for|Area and street;;Building or landmark;;Gate colour or floor;;A phone that will be on
+x Copy this|Please send me your area, the building or nearest landmark, and a number the rider can call.|One message, three things.
+x Read it back|So that is Ruaka, the blue gate after the petrol station, and I call this number. Correct?|Yes means go.
+b Ask for a pin too|A location pin and a landmark together beat either one alone.
+e Fewer lost riders|Fewer lost evenings.|Save this
+@Ask better questions|Yes or no questions end chats. These open them.
+c Ask questions people can *answer*|Small change, better chats.
+s Too open|I need a gift|What do you want?|Who is it for, and what is your budget?|They do not know yet. Help them.
+s Too closed|I like the bags|Do you want one?|For work or for weekends?|Both answers move you forward.
+l Three you can reuse|What is it for;;When do you need it;;This one, or that one
+b One at a time|Three questions in a row feels like a form.
+e Pick your favourite|Use it on the next chat.|Save this
+@Know who still owes you|Do not scroll for it. Keep one list.
+c Who *owes* you?|If you had to scroll, this is for you.
+l One list, four columns|Name;;What for;;How much;;Due when
+x Remind them kindly|Hi Achieng, a small reminder that KSh 1,900 is due today for the wrap skirt. Thank you.|Name, amount, date. Nothing else.
+b Remind on the day|Not three weeks later, when you are both embarrassed.
+b When it lands|Check your account, mark it paid, send the receipt.
+e Make the list tonight|It will take less time than the worry does.|Save this
+@Turn one question into a post|Your next post is already in your inbox.
+c Your next post is in your *inbox*|Find it in three steps.
+n 1|Find the repeat|Which question did you answer three times this week?
+n 2|Write the answer|Two lines, the way you would say it.
+n 3|Post it|The question on slide one. The answer on slide two.
+l Easy ones to start|Do you deliver to my area;;How do I wash it;;Which size am I;;How long does it take
+b You just saved a week of typing|Send people the post next time.
+e What do people ask you?|Tell us. We may make a post about it.|Comment below
+@Take care of the fabric|Put a care note in the parcel. Fewer sad messages later.
+c Tell them how to *wash it*|Before they find out the hard way.
+t Example|The sad message|Hello. It has shrunk;;>Did you use hot water?;;Nobody told me|Tell them on the day they buy it.
+x Copy this|Cold wash, inside out, dry in the shade. It will stay bright for longer.|Change it to suit your fabric.
+l Where to put it|In the parcel;;In the caption;;In the thank you message
+b Not clothes?|Same idea. How to store the cake, oil the leather, charge the thing.
+e One line saves a refund|Write yours today.|Save this
+@Pick your best sellers|Ten items, properly shown, beat a hundred in a box.
+c Start with *ten*|Your catalogue does not need everything.
+n 1|Look back a month|What did people ask for by name?
+n 2|Choose ten|The ones you can restock, and are proud of.
+l 3. Give each one|A clear name;;A price;;Sizes or colours;;One good photo
+b Then stop|Post those ten well before you add number eleven.
+e Your agents will thank you|Shwari answers from your catalogue. Ten good entries go a long way.|Save this
+@Say thank you properly|Thx is not a thank you. Try one of these.
+c "Thx" is *not* a thank you|Three better ones.
+x For a first order|Thank you for trying us, Brian. I hope it fits perfectly. Message me if it does not.|It opens the door for a swap.
+x For a regular|Third time this year, Wanjiru. Thank you for coming back to us.|Show them you noticed.
+x For a big order|Thank you for trusting us with thirty uniforms. I will send you photos as we go.|Then send the photos.
+b Use the name|It is the cheapest upgrade in business.
+e Who deserves one today?|Send it now.|Save this
+@Handle the "is this a scam" question|They are not insulting you. They have been burned.
+c "Is this a *scam?*"|How to answer without getting angry.|Are you legit?
+b They are not insulting you|Someone else took their money once.
+l Show, do not argue|Your real name;;Where you are;;A photo of the item today;;Your receipt
+x Copy this|Fair question. I am Amina, we are in Umoja. Here is a photo of it today. You can also collect and pay when you see it, if you prefer.|Only offer what you really allow.
+b Never say this|"Then do not buy." You may be right. You will also be alone.
+e Trust is slow|A calm answer speeds it up.|Save this
+@Plan one week in 20 minutes|Seven days, three kinds of post, one sitting.
+c A week of posts in *20 minutes*|Seven days, three kinds of post.
+l Three kinds|Show something;;Teach something;;Make them smile
+n 5|minutes: pick products|Three is enough for a week.
+n 10|minutes: write|Two lines each. Price first.
+n 5|minutes: put them on days|Then stop fiddling.
+b In Shwari|You load your own photos and videos, look at the week, and approve it. Nothing goes out before you do.
+e Do it on Sunday|Monday will feel different.|Save this
+@Give choices, not chores|Every extra step is a chance to leave.
+c Every extra step is an *exit*|Count yours.
+t Example|The long way round|How do I order?;;>Go to the link in our bio, fill in the form, screenshot it, then DM us|They were already in your DM.
+s The short way|How do I order?|Fill the form|Right here. Which size, and where should we send it?|Take the order where they are.
+l Cut these first|-Send us an email;;-Call this other number;;-Fill in the form again
+b Fewer steps|You are not being lazy. You are being kind.
+e How many steps is yours?|Count, then cut one.|Tell us the number
+@Get your sizes straight|S means nothing. Centimetres mean everything.
+c What does *M* mean?|Depends who you ask. So use a tape.
+l Measure three things|Chest;;Waist;;Length
+x Copy this shape|M: chest 89 to 94 cm, waist 71 to 76 cm, length 110 cm. Between sizes? Go up.|Use your own numbers.
+s When they are unsure|Will M fit me?|I think so|What is your chest in cm? I will check it against the dress.|A tape beats a guess.
+b Say how it fits|"Runs small" is the most useful thing in a caption.
+e Measure one item today|Then the next.|Save this
+@Before you hire help|Write down a week first. You may not need what you think.
+c Need *help?*/ Write it down first|One week, one list.
+n 1|List what tires you|Every day for a week. Two words each.
+l 2. Sort the list|Needs hands: packing, sewing;;Needs you: complaints, big orders;;Repeats: prices, times, delivery
+b 3. Hire for the hands|A person is wasted on typing the same price forty times.
+b Share the repeats|A saved reply, a price list, or an agent that answers from your catalogue.
+e What is top of your list?|We are curious.|Tell us below
+@Get ready for a busy weekend|Valentine's, Easter, end month. Same checklist.
+c A busy weekend is *coming*|Get ready on Thursday.
+l Thursday|Count your stock;;Decide your last order time;;Ask the rider about Saturday
+l Friday|Post the last order time;;Pre-pack the favourites;;Charge everything
+x Copy this|Last orders for the weekend: Friday, 6 pm. After that, collection only.|Clear beats sorry.
+b On the day|Payments first, orders second, questions third.
+e Then rest on Sunday|You will need it.|Save this
+@A gift guide in one post|Help them choose by budget. They will thank you.
+c Make a *gift guide*|One post, three budgets.
+l Three budgets|Small: under KSh 1,000;;Medium: around KSh 2,500;;Big: the one you are proud of
+s Then ask one thing|I need a gift for her|We have many things|What is your budget, and does she like bright or plain?|You just became the helpful shop.
+x For the card|What should the card say? Keep it under ten words.|They will panic. Give them two examples.
+b Offer to wrap it|It takes three minutes and saves a marriage.
+e Make yours today|Three photos, three prices.|Save this
+@Choose what to answer first|The first hour of the day decides the rest of it.
+c 8 am. *Where do you start?*|A quick quiz.
+q Which one first?|A new "how much?";;An "I have paid";;A good morning flower|2|Someone sent money and is worried. Go there first.
+q Then which?|An order missing a size;;A meme from a friend|1|One quick question and it can be packed.
+b Now the new questions|Price, one detail, one question back.
+b And the flower?|Say good morning. You are not a robot.
+e Money, orders, questions|In that order.|Save this
+@Valentine's morning checklist|Good luck to every shop today. You have got this.
+c Good morning./ *It is today*|A checklist for the bravest shops.
+l Before 9|Riders confirmed;;Orders in delivery order;;Cards written and checked
+l Check twice|The name on the card;;The phone of the receiver;;-Two cards swapped
+x For the late ones|Deliveries are full, but you can collect until 5 pm. Shall I wrap one for you?|A calm no with a door in it.
+b Then eat something|Seriously.
+e Happy Valentine's|To the people who deliver it.|Tag a brave shop
+@After the rush|The day after is when regulars are made.
+c The rush is over./ *Now what?*|Three jobs for the day after.
+n 1|Say sorry where needed|Anything late, swapped or squashed. Message them first.
+n 2|Say thank you|To the riders too.
+n 3|Write down what ran out|And what did not move. That is next year's order.
+x A message for new buyers|Thank you for ordering this weekend. Did it arrive in one piece?|The best question you can ask today.
+e Then sleep|The inbox will wait.|Save this
+@Describe a colour in words|Blue is not enough. There are at least nine blues.
+c Which *blue?*|There are at least nine.
+s Use something they know|What blue is it?|Blue blue|Navy, like a school sweater|Everyone has seen a school sweater.
+l Borrow from real life|Wine;;Olive;;Mustard;;Sky at noon;;Milky tea
+b Take the photo in daylight|Then say it in the caption. Screens lie a little.
+x Copy this|Colour: navy. It looks slightly darker indoors.|One line saves one return.
+e What colour is hardest to describe?|We say teal.|Tell us below
+@Keep your saved replies fresh|Copy, paste, and check it is still true.
+c Your saved replies are *going off*|Like milk.
+t Example|The old reply|How much is delivery?;;>KSh 200;;~The rider now charges 350|You just paid the difference.
+l Check these every month|Prices;;Delivery costs;;Opening times;;The staff name in the greeting
+b Put it on the calendar|First Monday. Ten minutes.
+b One place to change it|If your price lives in five places, it is wrong in three.
+e Open one now|Is it still true?|Save this
+@Why orders get mixed up|Same name, same day, different dress.
+c Two *Marys.* One Monday|How orders get mixed up.
+t It starts like this|Same name|Hi, it is Mary, is mine ready?;;>Yes, it is packed;;~It was the other Mary's|Ask for one more thing.
+l Give every order|A name;;A phone number;;The item and size
+x Check like this|Is that Mary with the red skirt in M, going to Ruaka?|Now only one Mary says yes.
+b Label before you stack|A stack of plain parcels is a lucky dip.
+e Save a Mary today|Write the phone number on the parcel.|Save this
+@Turn down work kindly|You are allowed to say no. Here is how.
+c You can say *no* to an order|And keep the person.
+l Good reasons|The date is not possible;;It is not what you make;;You are full
+x Copy this|I cannot finish it by Friday and do it well. I can do Wednesday next week, or I can suggest someone else.|Honest, with a way forward.
+m A small yes is better than a no|NOT IF IT IS LATE|A late wedding dress is remembered for ever.
+b Send them to a friend|That friend will send someone back.
+e No is a full sentence|This one just has manners.|Save this
+@Show your process|People pay more easily for things they have seen being made.
+c Show the *making*|Not just the finished thing.
+n 1|The raw material|Cloth on a table. Beans in a sack. Nothing fancy.
+n 2|The middle|Hands, tools, half a sleeve.
+n 3|The finish|Now the price makes sense.
+b You think it is boring|You see it every day. They have never seen it.
+l Easy to film|Cutting;;Mixing;;Packing;;Ironing;;-A speech
+e Film ten seconds today|No talking needed.|Save this
+@Read your numbers simply|Three numbers a week. That is enough to start.
+c 3 numbers to check on *Friday*|No spreadsheet needed.
+n 1|New chats|How many people asked you something?
+n 2|Orders|How many of them bought?
+n 3|Money that arrived|Not promised. Arrived.
+b Now compare|With last Friday, not with someone on the internet.
+b Many chats, few orders?|Look at your replies first, before you blame the price.
+e Write them down|Same day every week.|Save this
+@Talk to a silent customer|Seen is not no.
+c "Seen." *Now what?*|Seen is not no.
+q They read your price and went quiet. You...|Send five question marks;;Wait a day, then one kind message;;Post about fake customers|2|Be the shop they want to come back to.
+x The kind message|Hi, did you still want to see the brown bag? I can send a photo next to a phone so you can see the size.|Bring something new, not pressure.
+b Still quiet?|Leave it. They know where the shop is.
+e Do not post about them|Your next customer is reading that too.|Save this
+@Make your captions searchable|Use the words people type, not the words you feel.
+c Use words people *type*|Not words you feel.
+s Say the thing|What is it?|Elegance, redefined|Black office dress with sleeves, below the knee|Someone is typing exactly that.
+l Put in|What it is;;Colour;;What it is for;;Your town
+l Leave out|-Vibes;;-Thirty hashtags;;-Someone else's brand name
+b Read it as a stranger|Would you know what is for sale with the photo covered?
+e Fix three captions|Oldest best seller first.|Save this
+@Prices that end arguments|Say what is included and the arguing stops.
+c Say what is *included*|And the arguing stops.
+s Leave no gaps|How much is the cake?|KSh 3,000|KSh 3,000 for one kilo, with writing on top. Delivery is separate.|The gap is where the argument lives.
+l Say it every time|What size;;What is included;;What costs extra
+b Extra is not a dirty word|Surprise is.
+x Copy this|KSh ______ for ______, including ______. Not included: ______.|Fill it in for your best seller.
+e Try it on one product|Watch the chats get shorter.|Save this
+@Keep customer details safe|Their number and address are not yours to share.
+c Their address is *not content*|Looking after customer details.
+l Before you post a screenshot|Hide the name;;Hide the number;;Hide the photo;;Ask them
+l Before you share a phone|Who can open your chats;;Is there a lock;;-The password is 1234
+b Only ask for what you need|You do not need a birthday to deliver sandals.
+b Someone asks for a customer's number?|The answer is no, even if they are charming.
+e Trust is stock too|Harder to reorder.|Save this
+@Start a waiting list|Not ready yet? Do not lose them. List them.
+c Not in stock *yet?*/ Start a list|A waiting list is just names and sizes.
+l Write down|Name;;What they want;;Size or colour;;How to reach them
+x Tell them|I have added you. When it lands, I will message the list first, before I post it.|And do it in that order.
+g 6|names is a small order|Now you know what to buy, and in which sizes.
+b Be fair|First on the list, first to hear.
+e Start one today|Paper is fine.|Save this
+@Teach one thing a week|You know more than you think. Post it.
+c You are an *expert*|You just stopped noticing.
+q A baker posts "how to keep a cake fresh for three days". Will people...|Stop buying cakes;;Trust the baker more;;Report the post|2|Teaching shows you know your work.
+l Things you could teach|How to choose a size;;How to spot good stitching;;How to store it;;What to wear it with
+b Keep it small|One tip. One picture. No lecture.
+e What could you teach?|Something you explained this week.|Tell us below
+@Close the month properly|Last weekend of the month. Half an hour, then done.
+c Close the month in *30 minutes*|Then have your weekend.
+l Ten minutes: money|Check what arrived;;List who still owes;;Send the reminders
+l Ten minutes: orders|Anything unpacked;;Anything promised;;Anything late
+l Ten minutes: the page|Hide sold out items;;Fix changed prices;;Plan next week's posts
+b Write one sentence|"This month, people asked most for ______."
+e Next month starts lighter|Well done.|Save this
+@March reset for your shop|New month, short list.
+c March./ *Fresh start*|Four small resets.
+n 1|Prices|Are they right in every place?
+n 2|Photos|Replace the three worst.
+n 3|Replies|Read your saved replies out loud. Fix the stiff ones.
+n 4|Promises|Anyone you said "I will get back to you" to?
+b Small, then smaller|One a day. You are done by Thursday.
+e Which one first?|We would start with number four.|Save this

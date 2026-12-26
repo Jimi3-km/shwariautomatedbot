@@ -1,0 +1,104 @@
+name: Daily reel
+
+# One new Shwari reel a day. Gemini writes and voices it, HyperFrames animates
+# it, FFmpeg finishes it, and it goes to Shwari for tomorrow 18:00 (Nairobi).
+# See scripts/daily-reel/README.md.
+on:
+  schedule:
+    - cron: "30 3 * * *" # 06:30 Nairobi, every day
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Post date YYYY-MM-DD (empty = tomorrow)"
+        required: false
+      upload:
+        description: "Send it to Shwari"
+        type: boolean
+        default: true
+  # A script added under scripts/daily-reel/handmade/ is rendered (not sent) on push,
+  # so a hand-written reel can be checked before it goes anywhere.
+  push:
+    paths:
+      - "scripts/daily-reel/**"
+      - ".github/workflows/daily-reel.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-reel-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install FFmpeg, fonts, HyperFrames and GSAP
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-inter
+          npm install -g --no-fund --no-audit hyperframes@latest gsap@3.14.2
+          echo "GSAP_JS=$(npm root -g)/gsap/dist/gsap.min.js" >> "$GITHUB_ENV"
+          chrome="$(command -v google-chrome || command -v chromium || true)"
+          [ -n "$chrome" ] && echo "HYPERFRAMES_BROWSER_PATH=$chrome" >> "$GITHUB_ENV"
+          node --version; ffmpeg -version | head -1
+
+      - name: Check HyperFrames can run
+        continue-on-error: true
+        run: hyperframes doctor
+
+      - name: Install Python packages
+        run: pip install -r scripts/daily-reel/requirements.txt
+
+      - name: Make the reel
+        working-directory: scripts/daily-reel
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DAILY_REEL_SECRET: ${{ secrets.DAILY_REEL_SECRET }}
+          SHWARI_URL: ${{ vars.SHWARI_URL || 'https://ai.tryavora.space' }}
+          DAILY_REEL_APPROVAL: ${{ vars.DAILY_REEL_APPROVAL || 'auto' }}
+          GEMINI_TEXT_MODEL: ${{ vars.GEMINI_TEXT_MODEL }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+          GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
+          EVENT: ${{ github.event_name }}
+          HYPERFRAMES_RENDER_DETACHED: "1"
+          REEL_DATE: ${{ inputs.date }}
+          NO_UPLOAD: ${{ inputs.upload == false && '1' || '' }}
+        run: |
+          # Unset repository variables arrive as empty strings; let the script use its defaults.
+          for v in GEMINI_TEXT_MODEL GEMINI_TTS_MODEL GEMINI_VOICE; do [ -z "${!v}" ] && unset $v; done
+          args=(--out out)
+          if [ "$EVENT" = "push" ]; then
+            # Render only: the newest hand-written script, or the built-in sample. Fail if HyperFrames fails.
+            export REQUIRE_HYPERFRAMES=1
+            latest="$(ls -1 handmade/*.json 2>/dev/null | sort | tail -1)"
+            if [ -n "$latest" ]; then args+=(--script "$latest"); else args+=(--sample); fi
+            args+=(--no-upload)
+          else
+            [ -n "$REEL_DATE" ] && args+=(--date "$REEL_DATE")
+            [ -n "$NO_UPLOAD" ] && args+=(--no-upload)
+          fi
+          python make_reel.py "${args[@]}"
+
+      - name: Keep the reel for 14 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ github.run_id }}
+          path: |
+            scripts/daily-reel/out/reel.mp4
+            scripts/daily-reel/out/script.json
+            scripts/daily-reel/out/hyperframes/index.html
+          retention-days: 14
+          if-no-files-found: ignore

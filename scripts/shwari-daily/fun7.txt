@@ -1,0 +1,242 @@
+#10-01
+@October arrives with an umbrella|It is inside out already.
+c *October* is here|With an umbrella. It is inside out already.
+b "It is *not raining*"|It is raining.
+b "I have brought *a feeling*"|That the year is nearly over and you have not opened the blue notebook.
+b "There are *three holidays* in here somewhere"|You will find out about one of them when you get to the bank.
+b "Someone has already played *a Christmas song*"|We are looking for him.
+e Come in, wipe your feet|Not on the parcel.|What did October bring you?
+@Your umbrella's side of the story|She only calls when she needs me.
+c The *umbrella* speaks|"She only calls when she needs me."
+b "I have been *behind the door* since May"|With a broom. We are close now.
+b "I have been to *nine offices*"|I was left in seven.
+b "One of my arms is *broken*"|She says it is fine. She says "just hold it like this".
+b "Yesterday *I turned inside out*"|In front of a man from the bank. I do not regret it.
+e She has bought a new one|It is small. It folds. We give it a week.|Where is yours now?
+@A play about parking outside your shop|Two minutes, he says.
+c "Just *two minutes*"|A play about parking.
+t Minute 2|The Promise|I am coming back now|He took his lunch with him.
+t Minute 25|The Lorry|~It cannot pass;;~It is telling everyone|Wave. Point at the sky. It is not your car.
+t Minute 40|The Crowd|~Six people are now helping;;~Nobody is helping|One of them is selling water. Respect.
+t Minute 61|The Return|What is happening here?|He is asking you. He is upset about the noise.
+e Curtain|He bought socks. To say sorry. They were for him.|Tag a two-minute parker
+#10-04
+@Customer Service Week, by the customers|Today they are the ones on the phone.
+c Today, *they* answer|It is Customer Service Week. We have swapped.
+b "Hello, how can I *hello?*"|She has been on for one minute. She is already tired.
+b "Can I see *the last price* of your question?"|Good. Very good.
+b "Please *hold*"|She has put the phone in a drawer. How did she know about the drawer?
+b "*Let me check* with the back"|There is no back. She is learning so fast.
+b "Is there *anything else?*"|There was. She did not like it. She will be so kind to us next week.
+e Swap back at five|She wants to keep the headset.|Tag a customer you would hire
+@Things teachers would write on your shop|Happy World Teachers' Day. In red pen.
+c The teachers have *red pens*|Happy World Teachers' Day.
+b On the sign: *"Stationary?"*|"It does not move? See me."
+b On the price list: *"Show your working"*|You cannot. You felt it was 1,850.
+b On the caption: *"Who is 'us'? You are one person"*|We are a brand, teacher.
+b On the to-do list: *"Not finished. Nice handwriting"*|A theme since standard two.
+b At the bottom: *"I am proud of you"*|Small. In the corner. You have looked at it nine times.
+e Go and thank one|They will correct the card. Let them.|Tag your teacher
+@Your excuses go to a party|They all know each other.
+c Your *excuses* are at a party|They all know each other.
+b *"The network"* is by the door|He comes and goes.
+b *"I was about to"* has a drink|She was about to dance.
+b *"Traffic"* is not here yet|He says he is at the roundabout.
+b *"I did not see your message"* saw you|She looked away. You both know.
+b *"The truth"* came alone|She is very nice, actually. She is home by ten.
+e Dance with the last one|She is a bit quiet at first.|Who is your plus one?
+@How to fold a fitted sheet, and other myths|People say they have seen it.
+c Things people *say they have seen*|We have questions.
+b A *fitted sheet,* folded|There is a woman in Eldoret. There is no video.
+b A supplier who said *Tuesday* and came on Tuesday|He was looking for a different shop.
+b A *free Saturday*|It was 2019. It was half a Saturday.
+b A customer who read *the whole caption*|She replied to a word on line six. We framed it.
+b The *other glove*|No.
+e We want to believe|Send proof.|What have you never seen?
+@Your week as a set of road signs|Slow down. Goats.
+c *Road signs* for your week|Slow down.
+b Monday: *Sharp bend*|You thought it was Sunday.
+b Tuesday: *Road works*|A man is looking into a hole. The hole is your inbox.
+b Wednesday: *Goats*|There is always one Wednesday goat.
+b Thursday: *No overtaking*|Your friend is having a very good week. Stay in your lane. Wave.
+b Friday: *End of speed limit*|Nine parcels. One hand. Go.
+e You have reached Saturday|There is nowhere to park.|Which sign is today?
+@A small choir of phone sounds|Please stand for the tape solo.
+c The shop *choir*|Please stand.
+b Sopranos: *the notifications*|Always early. Always together.
+b Altos: *the fridge*|One note. Since the day it was bought.
+b Tenor: *the man selling brooms outside*|Not a member. Best voice here.
+b Bass: *the lorry*|You do not hear him. You feel him, in the cups.
+b Solo: *the tape*|There was not a dry eye. There was not a dry anything. It is October.
+e Encore|Somebody drops the scissors.|Who is your soloist?
+@Mountains you climbed today|All before ten.
+c You climbed *a mountain* today|Look back.
+b *Mount Laundry*|You went round it.
+b *Reply Peak*|59 messages. There is a flag at the top. It says "hi".
+b *Post Office Hill*|Twice. You forgot the parcel the first time.
+b *The Small Step by the Door*|This is the one that got you.
+b *Mount Tomorrow*|You can see it from here. It is beautiful. It is not your problem yet.
+e Boots off|You are at base camp. There is tea.|What did you climb?
+@Overheard in the queue for the ATM|Everybody is looking at the ground.
+c The *ATM queue*|Everybody is looking at the ground.
+b The man in front is *buying the machine*|He has been in there for eleven minutes. He has put in four cards. He is on a call.
+b The lady behind is *very near*|You could share a jumper.
+b Someone says *"is it working?"*|Nobody knows. We are all in a line. We have hope, and one another.
+b It is your turn. *You forget the number*|It is your birthday. You have forgotten your birthday.
+b It only has *thousands*|You needed two hundred for the tape.
+e Nice to meet you all|We will not speak of the third card.|Tag a slow one
+@A short history of "send location"|Before the pin, there was a mango tree.
+c Before *the pin*|There was a mango tree.
+b 1998: *"Ask for Baba Tom"*|Everybody knew Baba Tom. He is still tired.
+b 2006: *"Opposite the shop that closed"*|You had to know what was not there.
+b 2015: *"Send me the location"*|It put you in the lake. Every time. A little further in.
+b 2027: *"You have arrived"*|You are behind a school. A cow is looking at you. She has arrived too.
+b Meanwhile: *the mango tree*|Still there. Still right.
+e Turn left at the cow|She will nod.|What is your landmark?
+@Job interview questions for a stapler|It has been late. It has been empty.
+c We interviewed *the stapler*|There were concerns.
+b "You were *empty* last Tuesday"|"I told you with a click. You pressed harder. That is not a conversation."
+b "You *jammed*"|"You gave me forty pages. And a receipt. And a bit of the curtain."
+b "Where do you see yourself *in five years?*"|"In that drawer. Next to that key."
+b "Why should *we keep you?*"|"I have never once run out of battery."
+e Hired|It clicked. Nothing came out. We all understood.|Tag a loyal stapler
+@Love songs for your best packing box|Nobody else fits like you.
+c *Love songs* for a box|A good one. You know the one.
+b "You *hold me down* (at the corners)"|Slow. With guitar.
+b "I kept you *under the bed*"|It was never a secret. Everyone knows about the boxes.
+b "He asked for you *and I said no*"|He only wanted to move a printer. I could not.
+b "You got *wet*"|The sad one. Key change. Everybody cries at the key change.
+b "*Brown Eyes, Brown Tape*"|They play it at weddings.
+e Goodnight, strong box|You were a two metre television. You are so much more now.|Dedicate a song
+@A detective investigates your missing hour|Between three and four. Gone.
+c Someone took *an hour*|Between three and four. Gone.
+b *2:58.* She picks up the phone|"To check one thing," she says. The detective writes "one thing" and underlines it.
+b *3:04.* A video about a small horse|He has shoes. They are red. "Four shoes?" "Four."
+b *3:22.* A stranger's kitchen|"She does not even like that tile." "How do you know?" "I read the comments. All of them."
+b *3:51.* The horse again|To check the shoes.
+b *4:00.* "Where did the time go?"|The detective closes the notebook. He has seen the horse. Everyone has seen the horse.
+e Nobody is under arrest|They were very good shoes.|What took your hour?
+@Tea, ranked by when you drink it|The four o'clock one is holy.
+c Tea, *ranked*|It is the same tea. It is not the same tea.
+g 5|the 11 pm one|You will see the ceiling tonight. You will count it.
+g 4|the one you forgot|Found at noon. Cold. You drank it. It was sad but it was yours.
+g 3|the one a customer made you|She came to buy a scarf.
+g 2|the first one|Do not speak.
+g 1|the 4 o'clock|Three parcels gone. Shoes off. Somebody brought a mandazi.
+e Put the kettle on|We will wait.|Where is yours ranked?
+@Your shop mascot auditions|There were six applicants. One was a crow.
+c We need *a mascot*|Six people came. One was a crow.
+b *The cat*|Did not audition. Sat on the forms.
+b *A person dressed as a parcel*|Could not get through the door. Could not get out of the parcel.
+b *The crow*|Honest. Loud. Took the pen.
+b *The cousin*|In sunglasses. "I am the brand."
+b *The mop*|Someone had drawn a face on it. She stood there, quietly, like she has always stood there. Nobody spoke for a while.
+e Welcome, Mop|She starts on Monday. She started years ago.|Who should be yours?
+@How to act normal when somebody buys a lot|Be calm. BE CALM.
+c Someone is buying *a lot*|Be calm. BE CALM.
+n 1|Do not smile yet|You are smiling. It is all teeth. Bring some of it back.
+n 2|Say "of course"|Not "ALL OF THEM?"
+n 3|Write slowly|You have written "14 cushins". It is close enough.
+n 4|Find a bag|There is no bag that big. Offer the curtain.
+n 5|Wave until the car turns|Now you may lie on the floor.
+e Tell the cat|Tell the mop. Tell everyone.|When was your last floor moment?
+@The night before a holiday, in every shop|"Are you open tomorrow?"
+c The night before *a holiday*|"Are you open tomorrow?"
+b 5:00. *You write "CLOSED TOMORROW"*|In marker. On cardboard. Large.
+b 5:02. *"Are you open tomorrow?"*|He is leaning on the cardboard.
+b 5:30. *"So what time do you open tomorrow?"*|She is reading it. Aloud. "Closed," she says. "What time?"
+b 6:00. *You turn off the light*|A face at the window. A thumbs up? A question mark. With a thumb.
+b 9:00. *Ping*|"Hi, I know you are closed tomorrow. But are you open?"
+e Happy almost holiday|We are closed. Come.|What did they ask you?
+#10-20
+@Heroes of the small shop|Happy Mashujaa Day. The statues are being made.
+c We are building *statues*|Happy Mashujaa Day.
+b The one who *brought back the pen*|A small statue. Bronze. Holding the pen. It is on a chain.
+b The one who said *"I have the exact amount"*|KSh 1,870. In her hand. A bird landed on her.
+b The one who *held the banner in the wind*|The cousin. We have made him taller. He asked.
+b The one who *swept*|Every single morning. Before anyone saw. This one is the biggest.
+e Leave a flower|Or a pen.|Who gets a statue?
+@Complaints from the days of the week|Wednesday has written nine pages.
+c The *days* have complained|Wednesday has written nine pages.
+b *Monday:* "I have done nothing to you"|"I am just first."
+b *Wednesday:* "Nobody has ever made plans with me"|"Nobody has said 'see you Wednesday' and meant it." There are eight more pages.
+b *Friday:* "I am not a party. I am tired"|"You are all so loud."
+b *Sunday:* "Stop being sad at me at 5 pm"|"That is Monday's fault. Look at him. He is right there."
+b *Saturday:* did not write|She is serving four people at once. She will write on Wednesday.
+e Be kind to Wednesday|Make a plan. A real one.|See you Wednesday?
+@Lies told by measuring tapes|I said 80. You heard what you wanted.
+c The *measuring tape* confesses|"I said 80. You heard what you wanted."
+b "She *pulled me* tighter"|"For the number. We both knew. It was her sister's wedding."
+b "He measured the sofa. *Not the door*"|"I was in his pocket. I was shouting."
+b "I am also *in inches*"|"On the other side. Nobody turns me over. It explains a lot."
+b "I once measured *a small foot*, against a wall"|"With a pencil line, and a date. I was so careful. I have never been so exact."
+e Then she let go|And I hit her on the thumb. I am sorry. I get excited.|Who still has the pencil lines?
+@Shop horoscopes, but only for Tuesday|The stars are also at work.
+c It is about *Tuesday*|The stars are specific this week.
+b *If you were born in the morning*|You will find a biscuit in a coat. It will not be recent. You will think about it.
+b *If you were born in the afternoon*|A tall person will say "I was just passing". He was not. He has a list.
+b *If you were born at night*|You already know everything about Tuesday. Rest.
+b *If you do not know*|Call your mother. She will tell you. It will take forty minutes. Buy airtime.
+e Lucky object: a spoon|Do not ask the stars why.|When were you born?
+@Your phone gallery, described by a stranger|14,000 photos. She has some thoughts.
+c A stranger looked at *your gallery*|14,000 photos.
+b "There are *900 of the same shoe*"|"In one of them it is slightly more left. You have given that one a heart."
+b "There are *screenshots of prices*"|"Of a shop. It is your shop."
+b "There is *a thumb*"|"There is a whole month of thumb."
+b "There is an *old man, laughing, with a cup*"|"It is not sharp. The light is bad. You have it four times. On two phones. I can see why."
+e She gave it back|She said, "It is a good life. Delete the thumb."|Which one would you save?
+@Board games for people with a shop|Ages 18 to very tired.
+c New *board games*|Ages 18 to very tired.
+b *Snakes and Suppliers*|You go up nicely. Then you call Peter.
+b *Hide and Stock*|It is in the house. It has your number on it. You have forty seconds.
+b *Guess Whose*|"Is it a parcel for a woman?" "Yes." "Does she have a gate?" "They all have a gate."
+b *Musical Chair*|There is one chair. There is no music. It has been going for six years.
+b *Monopoly*|No.
+e Somebody has eaten the dice|August. It was August.|What is missing from the box?
+@A eulogy for a plastic chair|Third leg. Yesterday. During lunch.
+c We are here for *a chair*|Third leg. Yesterday. During lunch.
+b He was *white* once|Then cream. Then a colour we do not have a name for.
+b He held *everybody*|The thin. The thinking. The rider, on hot days. Grandmother, that one time.
+b He was *also a ladder*|He never wanted to be a ladder. He never said.
+b He went *suddenly*|There was a plate of rice. He went down with it. Nobody laughed. Then you laughed.
+e He is survived by a stool|It is very small. It is trying its best.|Leave a word for the chair
+@What your socks think of the rainy season|We were told it was a shoe.
+c The *socks* are wet|"We were told it was a shoe."
+b "She stepped on *the loose stone*"|"There is a lake under it. It has been waiting since April."
+b "We made *a sound* all day"|"In the bank. In the queue. Everyone knew it was us."
+b "She put us *on the heater*"|"We are crispy now. We can stand up on our own."
+b "There were *two of us*"|"Do not ask."
+e Dry ones are in the drawer|There are nine. They have never met.|Tag someone with loud shoes
+@Halloween costumes from things in the shop|It is on Sunday. You have tape.
+c *Costumes* from the stock room|It is on Sunday. You have tape.
+b *A mummy*|Bubble wrap. You can hear him coming. You will want to hug him.
+b *A ghost*|A sheet. A fitted one. It has gone wrong at the corners.
+b *A skeleton*|A hanger, a torch and your bank balance.
+b *A witch*|You, today, with the broom. "It is not a costume, I am working."
+b *The scariest one*|A clipboard. No words. Just walks in and looks at the wires.
+e Best costume wins a biscuit|From the coat.|What will you wear?
+#10-29
+@Glitter, a biography|Born in a small tube. Now everywhere.
+c *Glitter:* a life|Born in a small tube. Now everywhere.
+b *Early years*|One tube. One card. One child. It was a Tuesday.
+b *The spread*|The table. The cat. A man who was only reading the meter.
+b *The great cleaning*|She used tape. She used bread. She used a prayer. It moved to the kitchen.
+b *Later life*|A bank manager in Kisumu has one piece on his eyebrow. He has never been to your shop.
+b *Today*|It is on you. It is on this. You are shining, a little. Leave it. It is a nice time of year for light.
+e It will outlive us all|Look at your sleeve.|Where did you find some?
+@A guide to who is knocking at 9 pm|Do not breathe.
+c Who is *knocking?*|It is 9 pm. Do not breathe.
+b *Two slow knocks*|The neighbour. She has soup, or a complaint. There is a small chance of both.
+b *Five fast ones*|A child. You have their ball. You have had it since June.
+b *One. Then nothing*|The wind. Or the 3 pm ghost. He has changed his hours.
+b *A knock, and "it is me"*|Everyone is me.
+b *No knock at all*|A shape. Behind the glass. It has a mop. Oh. It is Mop. Goodnight, Mop.
+e Now breathe|It was the soup.|Who was yours?
+#10-31
+@October takes off its mask|It was September all along.
+c October *takes off the mask*|It was September all along.
+b "You *knew* me"|"The folder. The rain. The tired eyes."
+b "I gave you *31 days*"|"You found the good tape. You lost a chair. You met a small horse."
+b "There are *two left* now"|"One of them is very loud. You can hear him. He has bells."
+b "Before I go: *your umbrella*"|"It was in the seventh office. They had been using it. They were kind to it."
+e Goodnight|Leave a biscuit out. You know the coat.|Boo

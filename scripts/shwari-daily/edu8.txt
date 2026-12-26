@@ -1,0 +1,220 @@
+#11-01
+@Tell people your December plan now|They are making theirs this week.
+c Your *December plan,* out loud|People are making theirs now.
+l Tell them four things|What you will have;;The last day to order;;The last day you deliver;;When you are closed
+b Say it *once a week*|Nobody sees everything. Nobody will mind.
+x Copy this|December orders are open. Last orders are on 15 December and the last delivery is on 21 December. We rest from the 24th.|Use your own dates. Then keep them.
+b Early people are *lovely*|They pay calmly and they read what you write.
+e Post it this week|Pin it until January.|Save this
+@Take December's photos in November|Nobody has clean hands in December.
+c Take the photos *now*|In December there is glue on your hands.
+n 1|One free morning|With light. Put it in the diary.
+n 2|Ten things that will sell|Only ten.
+n 3|One plain, one festive|A bit of green, a bit of ribbon. Do not buy a tree.
+n 4|Prices on, saved, named|"scarf-red-gift". Ready.
+b In Shwari|Put them in your library, choose the days, and approve the calendar once.
+e Which morning?|Before the 14th.|Save this
+@Make three gift bundles tonight|Things you already have, tied together.
+c Three *bundles*|From things you already have.
+b *Small:* for a colleague|Soap and a cloth. Tea and a cup.
+b *Medium:* for a friend|The scarf, the candle, the card.
+b *Big:* for somebody's mother|Everything she would not buy for herself.
+b Give each *one price and one name*|"The Colleague, KSh 700." Easy to say on the phone.
+b Check you *can make twenty*|Of each. If the cup runs out, so does the bundle.
+e Tie one now|Take the photo while the bow is good.|Save this
+@One thing to automate, one to never automate|Know which is which.
+c Not *everything* should be quick|Know which is which.
+b Let something else do *the repeats*|"How much?" "Do you deliver?" "Are you open?" The answer does not change.
+b Keep *the human ones*|A lost parcel. A funeral order. Somebody who is upset. Somebody who is happy.
+b In Shwari|Agents answer from your catalogue and follow your rules. You can step into any chat, whenever you want.
+b *Check it*, like you would a new helper|Read a few chats. Correct it. Read a few more.
+e Which question do you never want to answer again?|Start with that.|Save this
+@Handle a rush without being rude|Short is fine. Cold is not.
+c Fast, *not cold*|When there are thirty chats.
+s Cold|Hi, do you have the blue one in 38?|Yes. 2,300. Pay first|Yes, in 38, KSh 2,300. Shall I put your name on it?|Two seconds longer.
+s Cold|Is delivery free?|No|Delivery to town is KSh 200. I have a rider at 3.|Give the next thing.
+b Keep *one kind word*|"Welcome." "Thank you, Ann." "Sorry for the wait." One. That is enough.
+b In Shwari|The agents can take the price and size questions, so you have a kind word left for the hard ones.
+e Read your last ten replies|Would you buy from this person?|Save this
+@Give every gift order a "from" and a "for"|Two names. Mix them up and somebody cries.
+c A gift has *two names*|From and for.
+b The person who pays is *not the person at the gate*|Your rider needs the second one.
+x Ask for all of it|Who is it from? Who is it for? Their phone number, and is it a surprise? Shall I leave the price off?|Five answers. No ruined birthday.
+b *"Is it a surprise?"*|If yes, do not call the receiver to ask what colour she likes.
+b Write it on the parcel *both ways*|"For Wanja. From Tom." And the price on nothing.
+e Check the gift orders you have|Two names on each?|Save this
+@Sell to someone far away|They cannot come and look. Bring it to them.
+c They are *four hundred kilometres* away|Bring it to them.
+l They worry about|Is it real?;;Will it break?;;What if it does not fit?;;Who do I call?
+b Answer *before they ask*|One video. Turn it slowly. Say the date.
+s Say how it travels|How will it get to Lodwar?|We will send it|By bus on Tuesday, in a box with your phone number on two sides. You collect at the stage on Wednesday. I will send you the parcel number.|They can see the journey.
+b And *who to call*|One name. One number. Someone who answers.
+e Which town have you never sent to?|Ask who lives there.|Save this
+@Do not discount your best seller|It is doing fine. Leave it alone.
+c Leave your *best seller* alone|It is doing fine.
+b In November everybody *shouts numbers*|You do not have to.
+q What should go on offer, if anything?|The thing everyone buys;;The thing with a twin that sells;;Everything, wildly|2|Put the slow one next to the fast one. The slow one needed company.
+b Or give *something that is not money*|Wrapping. A name on it. The day they want.
+b If you do cut a price, *do the sum first*|After the bag, the rider and the tape.
+e What is your slow twin?|Put them in one photo.|Save this
+@Teach somebody your packing in one page|You will need another pair of hands. Prepare the hands.
+c You need *more hands*|Teach the hands now.
+n 1|Show it|Pack one while they watch. Say nothing clever.
+n 2|Do it together|One for you, one for them. Same table.
+n 3|Watch them|Sit on your own hands.
+n 4|Write one page|With pictures. "Tissue first. Then the card. Then the tape."
+b Tell them *what matters most*|"The right name. If you only get one thing right, that one."
+e Who will help?|Ask them this week. Feed them always.|Save this
+@Answer "can I return it if they do not like it?"|Gift buyers ask this first in their head.
+c "What if they *do not like it?*"|Every gift buyer thinks this.
+b Say yes *or say no*|But say it before they have to ask.
+s A good yes|What if it does not fit her?|No returns on gifts|She can swap it for another size or colour until 10 January. She only needs the card inside the box.|Put the date in.
+l On the card|No price;;The order number;;The last day to swap;;Your number
+b It costs you *very few swaps*|And brings you people who were not sure.
+e Write the card|Print twenty.|Save this
+@Plan the wedding and party season|Everybody is getting married on the same Saturday.
+c Same *Saturday,* six weddings|You only have two hands.
+b Write down *how many you can do*|In one day. Well. Not "if we do not sleep".
+b Then *close the day*|When it is full, it is full. Say so with a smile.
+s Offer something real|Are you free on the 11th?|I will try to squeeze you in|I am full on the 11th, sorry. I can do the evening before, or I can ask Jane, who is very good.|They leave with something.
+b In Shwari|Bookings are recorded with the day and time, so two brides do not meet at your door.
+e Look at December's Saturdays|Which one is full?|Save this
+@What to do when you run out early|It is the 10th. It is gone. Do not hide.
+c It is *finished*|And it is only the middle of the month.
+b Say so *the same day*|On the page, on the photo. Not one chat at a time.
+s Turn it into a list|Is there any left?|Finished|They are finished. More come on the 24th. Shall I write your name down, or would you like to see the green one today?|A list, or a cousin of the thing.
+b Do not take money *for a maybe*|Take a name. Money when it is in your hands.
+b And *write down how many asked*|That number is your order for next time.
+e What is about to run out?|Look now.|Save this
+@Know the difference: busy and earning|You can be very one and not at all the other.
+c *Busy* is not *earning*|You can check which one it was.
+b Take last week's *longest job*|How many hours? How much did it bring?
+b Now take *the easiest sale*|Four messages. Same money. Hm.
+l Do less of|Jobs that change five times;;Sending 30 photos;;Delivering one small thing very far
+b It does not mean *be mean*|It means put a price on it, or do it on a day that is not a Saturday.
+e Which job tires you and pays nothing?|Say its name.|Save this
+@Your out-of-stock photo is still talking|People are still falling in love with it.
+c They are *falling in love*|With something you do not have.
+b That photo is *still up*|It has no idea it is finished.
+n 1|Write it on the photo|"Back on 24 November" or "Finished". Big.
+n 2|Point to another one|"Try the olive one. It is her sister."
+n 3|Or take it down|If it is never coming back. Be brave.
+b In Shwari|The agents answer from your catalogue, so take it out there and they stop offering it.
+e Find three|They are near the top.|Save this
+@Give your rider a better list|He is good. Your list is not.
+c The *rider's list*|Make it so good he smiles.
+l For each stop|Name and phone;;Area and one landmark;;How much to collect, or "paid";;What time they are home
+b Put it in *his order*|Not yours. He knows the road.
+b *"Paid"* in big letters|So nobody has a hard talk at a gate.
+b Ask him *what you always forget*|Then add it. He has been waiting for you to ask.
+e Try it tomorrow|And give him some water.|Save this
+@The thank you list|Twelve people. Start now, finish by December.
+c Twelve people *helped you* this year|Can you name them?
+l Think of|A customer who sent others;;The one who lent you money;;The one who fixed the door;;Whoever watched the children;;A rider
+b One *line* each|Not "thank you for your support". What did they do?
+b *Two a week*|Then you are finished before everyone is tired.
+b Handwriting *counts double*|Even yours.
+e Write the first name now|The one you thought of straight away.|Save this
+@When a customer wants it by tomorrow|You have three honest answers.
+c "I need it *tomorrow*"|You have three honest answers.
+n 1|Yes|If it is on the shelf, and the rider is awake.
+n 2|Yes, but smaller|"Not the three tiers. A very good one tier."
+n 3|No, and here is who can|Give a name. Not a sad face.
+b There is no *fourth one*|"Let me try" is a no that arrives at midnight.
+b If you say yes, *charge for it*|You are moving somebody else's morning.
+e Practise number three|In the mirror. Kindly.|Save this
+@Take payment in a way both of you trust|A few habits for the busy months.
+c Money *habits* for the rush|Boring. Lovely.
+l Always|Check your own account, not their screenshot;;Write the name next to the amount;;Send a receipt the same day;;One number to pay to, on your page
+b Do not *rush* because they are rushing|"One minute, I am looking at it now." Then look at it.
+b If something is *odd,* wait|Real customers will understand a minute.
+b In Shwari|"I have paid" becomes a claim that a person on your side checks. No agent marks it as paid.
+e Which one do you skip?|Do that one today.|Save this
+@Use your own stock in your own life|The best advert is you, buying milk.
+c Are you *using* what you sell?|Outside. In front of people.
+b *Carry* the bag|Someone will ask. Say the price before the story.
+b *Eat* your own cake at a meeting|Bring six slices. Leave with three orders. Maybe.
+b *Wear* it on an ordinary day|Not just for the photo. Sit in it. Does it crease?
+b You will find *what is wrong with it*|By Thursday. That is worth more than the bag.
+e What did you take out today?|If it was a carrier bag, we need to talk.|Save this
+@Read the reviews of people like you|Not to copy. To learn what makes people angry.
+c Read *other people's* reviews|You will learn for free.
+b Find *a business like yours*|In another town. In another country, even.
+b Read the *three star* ones|One star is anger. Five is love. Three is information.
+l You will see it again and again|"Did not say it would be late";;"Smaller than I thought";;"Nobody answered"
+b Now check *your own shop*|For those three. Just those.
+e Fifteen minutes|Then close the tab. Do not start reading about hotels.|Save this
+@Make your Christmas closing notice kind|Not "WE ARE CLOSED!!" in red.
+c Say it *nicely*|You are going to see your family. It is good news.
+x For example|We are going home for Christmas. The shop is closed from 24 December to 3 January. If you write to us, we will answer on the 4th, with cake on our faces.|One true, warm line.
+l It should say|When you stop;;When you are back;;What happens to messages;;Who to call if it is truly urgent
+b Put it up *three weeks early*|People need time to be sad and then order.
+e Write it today|While you still like everyone.|Save this
+@Keep your voice when you are tired|Three sentences to keep near the till.
+c For *tired* days|Three sentences. Near the till.
+n 1|When you do not know|"Give me ten minutes and I will tell you properly."
+n 2|When they are cross|"I can see why. Let me look at it now."
+n 3|When you are cross|"I will answer this after lunch."
+b Number three is *for you*|You do not have to send it. You have to do it.
+b Nobody ever *regretted* a slow angry reply|Fast ones, though. Fast ones have cost people shops.
+e Stick them up|At eye level. Tired eye level.|Save this
+@Look at your numbers before Black Friday|It is this Friday. You do not have to join in.
+c You are *allowed to skip it*|But decide, do not drift.
+b What do you *make* on one?|After stock, bag, tape, rider. That is the number.
+b If you cut 500, *how many more* must you sell?|Write it down. Is it possible with your two hands?
+l Good reasons to join|Old stock needs to go;;You planned it in October;;You can deliver what you sell
+l Poor reasons|-Everyone else is;;-You are bored;;-A stranger said so
+e Yes or no, by tonight|Both are good answers.|Save this
+@Write the offer so nobody has to ask|What, how much, until when, how many.
+c One offer, *four facts*|Then nobody has to ask.
+l Put in|What it is;;The price, before and now;;When it ends;;How many there are
+x Like this|Canvas totes, KSh 1,500, were 1,900. Friday only, until 6 pm. 24 pieces. Message TOTE to order.|You can read it in one breath.
+b "Were 1,900" must be *true*|If it was never 1,900, somebody has a screenshot.
+b Then answer *the ones who come*|In order. With a kind word.
+e Write yours|Take out every word that is only noise.|Save this
+@The day before a sale day|Six jobs. None of them is "post again".
+c Tomorrow is *busy*|Six jobs for today.
+l Do|Count exactly what you have;;Charge everything;;Pack ten in advance;;Save the reply with the price;;Tell the rider;;Cook something
+b That *last one*|You will not eat otherwise. You know you.
+b In Shwari|Check that your catalogue has tomorrow's price and the right stock. The agents read from there.
+b Then *go to bed*|Nobody has ever sold more because they were awake at 2 being worried.
+e Tick, tick, tick|Sleep.|Save this
+#11-26
+@Selling today? Do this between orders|Short. You are busy.
+c You are *busy.* Quick|Three things.
+n 1|Write the name on it|Now. Before the next one.
+n 2|When it is finished, say so|On the post. Not in 60 chats.
+n 3|Drink water|This is number three because you will ignore it. Go.
+b *Tomorrow* you can be charming|Today, be clear.
+e Back to work|We are cheering, quietly.|Save this
+@The day after: send, thank, count|In that order.
+c It is *over*|Send. Thank. Count.
+b *Send*|Everything you promised, in the order they paid.
+b *Thank*|One line, with their name, and the day it will arrive.
+b *Count*|What sold, what is left, what you made. After costs. Yes, all the costs.
+q Was it worth it?|Yes;;No;;I need to sit down|3|Sit down. Then look at the number, not at the noise.
+b Write it down for *next year*|"Good, but have more tape." That is a business plan.
+e Now, lunch|With a chair.|Save this
+@When a new customer comes from a sale|They came for the price. Give them a reason to stay.
+c They came *for the price*|Will they come back without it?
+b Put *one human thing* in the parcel|A card. A name. A line about who made it.
+b Do not send them *another offer* on Monday|They will learn to wait for the next one.
+s Write a week later|~|Another 20% off!|Hi Sam, how is the tote? If the strap feels stiff, it gets soft in about two weeks.|You sold a bag. Now you are a person.
+b If they come back *at the full price*|You did it. That was the whole point.
+e Who was new on Friday?|Write to one.|Save this
+@Check December's sizes, colours and names|One hour now. A very different December.
+c One hour *for December*|Phone off. Pen out.
+n 1|Count your ten best|In every size.
+n 2|Look at what is late|Call them. Today. With your nice voice.
+n 3|Count the boxes, bags and tape|Then buy one more tape than you think.
+n 4|Look at orders with no address|There are four. There are always four.
+b Then *write tomorrow's list*|Three lines. Not thirty.
+e Set a timer|Sixty minutes. Then tea.|Save this
+#11-30
+@Eleven down, one to go|Close November. Then breathe in.
+c Eleven *down*|One to go.
+n 1|Money|In. Out. Owed. Ask for the owed now. In December everyone is poor.
+n 2|Orders|Which ones are promised, and for which day? Put them in a line.
+n 3|You|When is your day off? If you laughed, choose one now.
+b What *worked* this month?|One line. It will be useful next November.
+e December opens tomorrow|Shoes by the door. Tape on the wall.|Save this

@@ -1,0 +1,48 @@
+{
+ "about": "connect your own Paystack account",
+ "caption": "Use Paystack? Connect your own Paystack account and Paystack confirms those payments. Other payments are checked by a person on your side.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "Payments come in different ways.",
+   "caption": "Different ways to pay",
+   "mode": "points",
+   "points": [
+    "Paystack",
+    "Bank transfer",
+    "Mobile money"
+   ]
+  },
+  {
+   "say": "Connect your own Paystack account.",
+   "caption": "Your Paystack account",
+   "mode": "badge",
+   "label": "Paystack confirms it"
+  },
+  {
+   "say": "Other payments become a claim a person verifies.",
+   "caption": "A person verifies",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "I sent it by transfer."
+    },
+    {
+     "who": "agent",
+     "text": "Thank you. The team will check your payment."
+    }
+   ]
+  },
+  {
+   "say": "The agent never marks a payment as paid.",
+   "caption": "Never marked by the agent",
+   "mode": "points",
+   "points": [
+    "Paystack confirms its own",
+    "A person checks the rest",
+    "Receipt after it is verified"
+   ]
+  }
+ ]
+}

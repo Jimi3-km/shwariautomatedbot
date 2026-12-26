@@ -1,0 +1,44 @@
+{
+ "about": "posts on a calendar you approve",
+ "caption": "Never get round to posting? Shwari's Marketing agent puts your own photos and videos on a calendar for Instagram and Facebook. Nothing goes out until you approve it.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "You mean to post, then the day gets away from you.",
+   "caption": "Never get round to posting?",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "owner",
+     "text": "I will post something later"
+    }
+   ]
+  },
+  {
+   "say": "Shwari puts your own photos and videos on a calendar.",
+   "caption": "Your posts on a calendar",
+   "mode": "points",
+   "points": [
+    "Your own photos and videos",
+    "Instagram",
+    "A Facebook Page"
+   ]
+  },
+  {
+   "say": "Nothing goes out until you approve it.",
+   "caption": "You approve it",
+   "mode": "badge",
+   "label": "Approved by you"
+  },
+  {
+   "say": "One calendar, planned ahead.",
+   "caption": "Planned ahead",
+   "mode": "points",
+   "points": [
+    "Your own media",
+    "A calendar you approve",
+    "Instagram and Facebook"
+   ]
+  }
+ ]
+}

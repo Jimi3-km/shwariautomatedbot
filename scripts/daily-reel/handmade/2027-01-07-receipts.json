@@ -1,0 +1,50 @@
+{
+ "about": "a PDF receipt once a person verifies the payment",
+ "caption": "A customer pays and asks for a receipt. Once a person on your side verifies the payment, Shwari sends a confirmation and a PDF receipt.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "A customer pays and wants a receipt.",
+   "caption": "They want a receipt",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "I have paid. Can I get a receipt?"
+    }
+   ]
+  },
+  {
+   "say": "The agent records it as a payment claim and passes it to you.",
+   "caption": "Passed to you",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "I have paid. Can I get a receipt?"
+    },
+    {
+     "who": "agent",
+     "text": "Thank you. The team will check your payment."
+    }
+   ]
+  },
+  {
+   "say": "A person on your side verifies the payment.",
+   "caption": "You verify it",
+   "mode": "badge",
+   "label": "Verified by you"
+  },
+  {
+   "say": "Then the customer gets a confirmation and a PDF receipt.",
+   "caption": "Receipt sent",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "agent",
+     "text": "Your payment is confirmed. Here is your receipt as a PDF."
+    }
+   ]
+  }
+ ]
+}

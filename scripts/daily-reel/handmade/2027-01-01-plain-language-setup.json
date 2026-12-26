@@ -1,0 +1,49 @@
+{
+ "about": "setting up by talking to Shwari",
+ "caption": "No forms to learn. You set Shwari up by talking to it in plain language, in the dashboard or on Telegram.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "Setting up software usually means forms and settings.",
+   "caption": "No forms to learn",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "owner",
+     "text": "Add a large cake to my catalogue"
+    }
+   ]
+  },
+  {
+   "say": "With Shwari, you just say what you want in plain language.",
+   "caption": "Say it in plain words",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "owner",
+     "text": "Add a large cake to my catalogue"
+    },
+    {
+     "who": "agent",
+     "text": "Done. What price should I list for it?"
+    }
+   ]
+  },
+  {
+   "say": "You can do it on Telegram too.",
+   "caption": "On Telegram too",
+   "mode": "badge",
+   "label": "Set up by chat"
+  },
+  {
+   "say": "Start the year with less admin.",
+   "caption": "Less admin",
+   "mode": "points",
+   "points": [
+    "Plain language setup",
+    "Works on Telegram",
+    "Works in a phone browser"
+   ]
+  }
+ ]
+}

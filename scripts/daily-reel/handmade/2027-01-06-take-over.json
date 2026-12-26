@@ -1,0 +1,49 @@
+{
+ "about": "a person can take over any chat",
+ "caption": "Want to handle a customer yourself? You can take over any chat in the Shwari inbox, on any channel.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "Some customers you want to handle yourself.",
+   "caption": "Some chats are yours",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Can I speak to the owner?"
+    }
+   ]
+  },
+  {
+   "say": "Open the chat and take over. The agent steps back.",
+   "caption": "Take over any chat",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Can I speak to the owner?"
+    },
+    {
+     "who": "owner",
+     "text": "Hi, this is the owner. How can I help?"
+    }
+   ]
+  },
+  {
+   "say": "A person can step into any chat.",
+   "caption": "A person can step in",
+   "mode": "badge",
+   "label": "You are in control"
+  },
+  {
+   "say": "Agents handle the routine. You handle what matters to you.",
+   "caption": "You choose",
+   "mode": "points",
+   "points": [
+    "Agents answer routine questions",
+    "You take over any chat",
+    "One inbox for every channel"
+   ]
+  }
+ ]
+}

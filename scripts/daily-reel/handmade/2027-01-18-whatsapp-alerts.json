@@ -1,0 +1,44 @@
+{
+ "about": "alerts to the WhatsApp numbers you choose",
+ "caption": "Want the team to know when something needs them? Shwari can send alerts to the WhatsApp numbers you choose.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "A booking comes in while you are out.",
+   "caption": "While you are out",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Can I book for Friday?"
+    }
+   ]
+  },
+  {
+   "say": "An alert goes to the WhatsApp numbers you choose.",
+   "caption": "Alert on WhatsApp",
+   "mode": "badge",
+   "label": "New booking"
+  },
+  {
+   "say": "Choose who gets alerts.",
+   "caption": "You choose who",
+   "mode": "points",
+   "points": [
+    "You",
+    "Your manager",
+    "Your staff"
+   ]
+  },
+  {
+   "say": "Alerts in the dashboard too.",
+   "caption": "In the dashboard too",
+   "mode": "points",
+   "points": [
+    "Pop-ups",
+    "A bell",
+    "WhatsApp or Telegram"
+   ]
+  }
+ ]
+}

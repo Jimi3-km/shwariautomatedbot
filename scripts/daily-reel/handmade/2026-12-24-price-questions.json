@@ -1,0 +1,49 @@
+{
+ "about": "the same price question, answered from your catalogue",
+ "caption": "How much is it? You answer that all day. Shwari's Sales agent answers from your own catalogue, so the price is yours, not made up.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "How much is it? You answer that all day.",
+   "caption": "The same question, all day",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Hi, how much is the large one?"
+    }
+   ]
+  },
+  {
+   "say": "Shwari's Sales agent answers from your own catalogue.",
+   "caption": "Answered from your catalogue",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Hi, how much is the large one?"
+    },
+    {
+     "who": "agent",
+     "text": "The large one is listed in our catalogue. Here are the details."
+    }
+   ]
+  },
+  {
+   "say": "If it is not in your catalogue, the agent does not make it up.",
+   "caption": "Nothing made up",
+   "mode": "badge",
+   "label": "Only your catalogue"
+  },
+  {
+   "say": "You set the prices once. The agent sticks to them.",
+   "caption": "You set it once",
+   "mode": "points",
+   "points": [
+    "Prices from your catalogue",
+    "Fixed rules it always follows",
+    "You can take over any chat"
+   ]
+  }
+ ]
+}

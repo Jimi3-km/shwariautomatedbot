@@ -1,0 +1,221 @@
+#06-02
+@Your alarm clock has opinions about your shop|It has been ringing since 5:40. It would like a word.
+c Your *alarm clock* speaks|It has some opinions.
+t 5:40 am|The Optimist|You said today is a new start|You did say that. At midnight.
+t 5:49 am|The Friend|Same start, nine minutes later|Nobody will know.
+t 5:58 am|The Realist|The customer in Kitale is awake;;She has sent a photo|Do not open it lying down.
+t 6:07 am|The End|I am going to ring until August|Get up. Kettle first.
+e What time is yours?|And what time do you really get up?|Confess below
+@How each customer says "nice"|One word. Nine meanings.
+c How customers say *"nice"*|A short guide.|Nice
+m "Nice."|NOT BUYING|A polite goodbye wearing a hat.
+m "Niiice"|BUYING|Each extra letter is about KSh 200.
+m "Nice, how much?"|DEPENDS|The niceness is now under review.
+m "Nice one"|YOUR COUSIN|He has not looked at the photo.
+m "It looks nice on her"|LISTEN|She is asking if it will look nice on her.
+e Which one did you get today?|Count the letters.|Tell us
+@The parcel tape diaries|I was new once. I had a clear end.
+c The *tape diaries*|A roll tells its story.
+b Monday. *I am new*|She found my end in one second. We are going to be happy.
+b Wednesday. *She used her teeth*|There are scissors. They are right there.
+b Friday. *I lost my end*|She has been turning me in the light for four minutes.
+b Saturday. *A child found me*|I was on the cat. I do not want to talk about it.
+b Sunday. *I am a brown ring*|She is looking at me and thinking of a bracelet.
+e Rest well, small roll|You held it all together.|Tag a tape waster
+@Types of people who say "I am outside"|None of them are outside.
+c "I am *outside*"|A study.
+t Type one|The Hopeful|I am outside;;~He has left his house|Finish your tea.
+t Type two|The Explorer|I am outside. I see a blue gate|Your gate is green. Ask what town he is in.
+t Type three|The Silent One|~She has been outside for 20 minutes;;I did not want to disturb|Apologise. Bring water.
+t Type four|The Honest One|I am lost|The only one you can work with.
+e Which type is your rider?|Which type are you?|Tag them
+@An interview with your ring light|Exclusive. It has seen your face at 11 pm.
+c We interviewed your *ring light*|It asked for a softer chair.
+b "How is *work?*"|She turns me on, sighs, and turns me off again. So, steady.
+b "What is a *typical day?*"|I am a coat stand until 9 pm. Then I am a studio.
+b "Any *regrets?*"|The orange setting. We both looked unwell.
+b "What do you want people to *know?*"|There is a window behind her. It is free. I am not worried.
+e Thank you for your time|It said "do not post this part".|Tag a ring light owner
+@If your shop had a school report|Term two. Parents may want to sit down.
+c Your shop's *school report*|Term two.
+g A|for photos|Much improved since she moved the bucket.
+g C|for captions|Says "slide in" too often. Slide where?
+g B+|for maths|Knows every price. Cannot say how much she made.
+g A+|for kindness|Gave her lunch to the rider. Twice.
+b Teacher's *comment*|Bright. Easily distracted by new packaging. Must sleep.
+e What grade are you giving yourself?|Be kind. You are the teacher and the pupil.|Grade yourself
+@A letter from your unread messages|We are fine. There are 43 of us now.
+c A letter from your *unread chats*|There are 43 of us now.
+b "Dear *Owner,*"|We are writing because you looked at us and then went to make tea.
+b "Some of us are *hi*"|He does not know what he wants. We have asked him.
+b "One of us is *money*"|He keeps saying he wants to pay. Nobody believes him.
+b "One of us is your *mother*"|We are not getting involved.
+b "Please start *at the bottom*"|He has been here since Tuesday. He has started a small farm.
+e Yours, still bold|The Unread.|How many do you have?
+@What the delivery bag has seen|A week inside the big green bag.
+c Inside the *delivery bag*|It has seen things.
+b A cake and *a speed bump*|They met only once. It was enough.
+b Two shoes from *different orders*|They fell in love at the roundabout. They had to be separated.
+b A gift marked *"do not shake"*|He shook it. They always shake it.
+b A single *sock*|Nobody ordered a sock. It just lives here.
+b Rain. *In June*|The bag closed its eyes and thought of the shelf.
+e Be nice to your rider|The bag is watching.|Tag your rider
+@Shop owner weather warnings|Issued by the department of small shops.
+c *Warning* issued|By the department of small shops.
+b *Yellow:* a long voice note|Expected around lunch. Up to six minutes in some areas.
+b *Orange:* "quick question"|It will not be quick. It may contain three more.
+b *Red:* a phone call from an unknown number|Do not go near the window. Let it pass.
+b *Clear skies:* "I have already paid"|Rare for this time of year. Check your account first.
+e Stay indoors|With snacks and a charger.|What is your weather today?
+@Things you say to a customer versus to your cat|The cat gets the truth.
+c What you tell *customers*|And what you tell the cat.
+t The late order|To customer, to cat|>It is being finalised;;~Later, to the cat;;>I have not started|The cat did not judge you. Message the customer anyway.
+t The price|To customer, to cat|>That is our best price;;~Later, to the cat;;>I forgot what I paid for it|Write the cost on the tag. In code, if you like.
+t The day off|To customer, to cat|>We are closed for stock taking;;~Later, to the cat;;>We are going to lie down|Just say closed. Nobody needs the reason.
+b And today, *to the cat*|I need a holiday and a mango. The cat would also like a mango.
+e Who do you tell the truth to?|A cat, a plant, a brother.|Tag your cat
+@The slow queue at the stage, a drama|Three parcels. One man with a biro.
+c The *queue* at the parcel office|A drama in five parts.
+t Act one|The Arrival|~There are two people ahead of you|This will be quick. You believe that.
+t Act two|The Biro|~The biro has stopped working;;~Everybody looks at the biro|You have a pen. Do not say anything. You will never see it again.
+t Act three|The Man|~He has 41 parcels;;~None of them have names|Sit down. You live here now.
+t Act four|The Label|Is this a 7 or a 1?|It is a 7. Next time, cross your sevens.
+e Curtain|Somebody still has your pen.|Tag a queue friend
+@Your shop as a WhatsApp status|Posted at 11:52 pm. Seen by 214.
+c Your day in *status updates*|Seen by 214.
+t 7:02|Status one|Good morning, new stock loading|It is still loading. Like the photo.
+t 12:40|Status two|~A blurry box. No words|People are guessing. This is called marketing.
+t 6:15|Status three|God is faithful;;~A parcel sold|You did not say which. Both are true.
+t 11:52|Status four|Some people will never change|Delete it. You know which customer will read it.
+e Which one did you post?|We will not tell number four.|Own up
+@Olden day adverts for modern problems|Gentlemen. Do your chats itch?
+c Adverts from *1927*|For problems from 2027.
+b "Ladies! Does your *phone* follow you to bed?"|Try Dr Barasa's Drawer. Put the phone in. Close it.
+b "*Seen,* but not answered?"|One spoon of Patience Syrup, taken with tea.
+b "Weak *captions?*"|Rub two honest words on the affected area. See results by Tuesday.
+b "Suffering from *Last Price?*"|The Iron Smile. Wear it all day. Will not crack.
+e Results may vary|Dr Barasa is not a doctor.|Which one do you need?
+@The five friends who help your shop|Some help more than others.
+c Friends who *"help"*|You have all five.
+b The *Advisor*|"You should open a branch." You do not have a chair.
+b The *Sharer*|Shares every post. Has never bought. We love her.
+b The *Tester*|Has tested nine cakes for you. Very committed.
+b The *Accountant*|"How much do you make?" In front of everyone.
+b The *Real One*|Carried boxes up four floors and did not post it.
+e Tag number five|They will know why.|Tag the real one
+@Error: too many tabs open|In your head, not your phone.
+c You have *31 tabs* open|In your head.
+b Tab 1: *the order for Friday*|Still loading.
+b Tab 6: *did I lock the door?*|Playing music. You cannot find which one it is.
+b Tab 14: *that thing he said in March*|Opens by itself at 2 am.
+b Tab 22: *a business idea*|About goats. Do not close it. It may be good.
+b Tab 31: *what is for supper*|Not responding.
+l Close three|The one from March;;The one about other people's shops;;One more, any one
+e How many are open now?|Guess. Then add five.|Tell us the oldest tab
+@Dramatic readings of real shop notes|Found on scrap paper. Performed with feeling.
+c Notes found in *a shop*|Read them slowly.
+b "Blue one. *Not that blue.*"|A poem about loss.
+b "Call Brian. *No.*"|Two words. An entire film.
+b "36, 36, 38, *ask her*"|Ask who? The note does not say. The note never says.
+b "Buy tape. *BUY TAPE. tape???*"|A tragedy in three parts.
+b "Paid. *I think*"|The scariest one.
+e What is on your scrap paper?|Read the last one aloud.|Type it below
+@A cooking show, but it is your payday|Today we are making salary go far.
+c *Payday,* the cooking show|Serves one, badly.
+n 1|Take one salary|It should be warm. It will not be warm for long.
+n 2|Remove the rent|All in one piece. Do not look at it.
+n 3|Add stock, slowly|More than you planned. You will say "just one box".
+n 4|Sprinkle fare and data|They disappear. This is normal.
+n 5|Serve what is left|On a very small plate. Garnish with hope.
+e Goodnight from the kitchen|Next show in thirty days.|Tag your sous-chef
+#06-19
+@What dads say when they get a gift|Translated for the family.
+c What dad says *versus* what he means|A Father's Day service.
+m "You should not have"|HE IS PLEASED|He is already moving it to a safe place.
+m "How much was this?"|HE IS VERY PLEASED|Do not tell him. Say it was on offer.
+m "I will use it one day"|IT IS IN THE CUPBOARD|With last year's one. They are friends now.
+m "Hm"|HE LOVES IT|The highest award. Frame it.
+e What will yours say tomorrow?|Place your bets.|Tag a sibling
+#06-20
+@Dads and small shops, a love story|He says he is just looking around.
+c Your dad *visits* the shop|He is just looking around.
+b He *touches the shelf*|To see if it moves. It moves. He has brought a screwdriver.
+b He asks *"is this the price?"*|Then he tells you to put it up.
+b He talks to *a customer*|For half an hour. About the road. She bought two.
+b He says nothing *in the car*|Then: "It is a good shop." You will think about it for ten years.
+e Happy Father's Day|To the ones who came to look around.|Tag him
+@A quiz about your own prices|No looking. No phoning a friend.
+c Do you know your *own prices?*|No looking.
+q A customer points at the third shelf. You say|The price;;A price;;"Let me check"|3|It is your shelf. You painted it.
+q Two prices are written on one tag. Which is right?|The top one;;The bottom one;;The one she already saw|3|She saw it. It is over.
+b Your *score*|If you hesitated, you are normal. If you opened a notebook, you are doing well.
+e Walk past the third shelf today|Say the prices aloud. Like a spell.|Tell us your score
+@Cold weather, Nairobi edition|It is 14 degrees. We may not survive.
+c It is *14 degrees*|We may not survive.
+b 7 am. *Three jackets*|One is for indoors. One is for the bathroom.
+b 10 am. The *tape has gone hard*|The customer has too.
+b 1 pm. A *small sun*|Everybody stood in it. We did not speak. It left.
+b 4 pm. *Tea number six*|The parcel can wait. The cup cannot.
+b 8 pm. *Someone in Mombasa*|"It is so hot here today." Blocked, with love.
+e How many jumpers right now?|Be honest.|Tell us
+@Lines from action films, said by sellers|Explosions not included.
+c *Action film* lines|As said in a small shop.
+b "We have *ten minutes*"|The rider is downstairs. There are nine parcels and one hand.
+b "I thought you were *gone*"|To the size 38, found behind the sofa.
+b "Cut *the red one*"|The ribbon. Please. Not the dress.
+b "You were *never here*"|To the customer who got the old price.
+b "I am getting *too old for this*"|Carrying a box of tiles. You are 26.
+e Which line was yours today?|Say it in a low voice.|Quote yourself
+@Tiny labels for things that have no name|English forgot these. We did not.
+c Words we *need*|Definitions for small shops.
+b *Tapelessness*|The feeling when the last roll ends on the last parcel.
+b *Priceblink*|The small silence after you say how much it costs.
+b *Riderhope*|Looking out of the window although he said two hours.
+b *Boxsorrow*|Throwing away a good box, then needing it next morning.
+b *Hi-lence*|When somebody says "hi" and nothing else, forever.
+e Invent one|Tell us what it means.|Add a word
+@The secret life of your calculator|It knows. It has always known.
+c Your *calculator* knows|Everything.
+b It knows you did it *three times*|Hoping for a different answer.
+b It knows about *the discount*|You typed it in, closed your eyes, and pressed equals.
+b It knows you added *lunch*|Under "transport". It said nothing.
+b It knows the day you got *a good number*|You turned it round and showed the cat.
+e It will not tell|But it does have a memory button.|Who has seen your sums?
+@If shop problems had film titles|Coming to a small counter near you.
+c *Now showing*|At a small counter near you.
+b *The Last Box*|She said it was the last one. She was wrong.
+b *Fast and Curious*|He replied in one second. He had eleven questions.
+b *Gone Girl: Size M*|Everyone wants her. Nobody can find her.
+b *The Lion, the Witch and the Wardrobe That Would Not Fit in the Lift*|Four hours long. Based on a true story.
+b *Titanic*|It is about the cake you put on a motorbike.
+e What is your film called?|One title. Go.|Name your film
+@Life advice from a paperclip|It has held on through worse.
+c Advice from *a paperclip*|It has held on through worse.
+b "Bend. *Do not snap*"|They asked for a different colour again. Bend.
+b "You do not have to hold *everything*"|Five sheets is my limit. I tried nine once.
+b "Stay close to your *people*"|I live in a chain now. It is nicer.
+b "Sometimes you will be used *to open a SIM tray*"|It is not your job. Do it well anyway.
+e Listen to small things|They have been in the drawer. They have had time to think.|Tag someone who bends
+@The neighbours review your shop|They have a good view and a lot of time.
+c Reviews from *the neighbours*|They see everything.
+b "Boxes in, boxes out. *Is it a library?*"|Flat 3. Two stars. Curious.
+b "She *talks to the tape*"|Flat 5. Four stars. Entertaining.
+b "The rider knows *my gate* better than my son does"|Flat 1. Three stars. A little sad.
+b "I got *the wrong parcel*. It was lovely"|Flat 4. Five stars. Has not given it back.
+e What would yours write?|Say good evening to them.|Tag a neighbour
+@An award for almost doing it|You nearly had a very good June.
+c The *Almost* awards|You nearly had a great June.
+b Almost *posted*|Photo, caption, thumb over the button. Then supper.
+b Almost *said no*|You typed it. You deleted it. You delivered to Ngong for free.
+b Almost *organised the box*|The lid is off. It has been off since the 4th.
+b Almost *slept early*|You were in bed at nine. The phone was also in bed.
+e Take your prize|It is almost a cup.|What did you almost do?
+#06-30
+@Goodbye June, from the lost and found|Collected from under the counter.
+c June's *lost property*|Please come and collect.
+b One *plan for June*|Hardly used. Still in its wrapper.
+b Six *pens*|None of them yours. None of them work.
+b A *customer's umbrella*|She came on the only dry day.
+b The *second half of a sentence*|You were saying something. Then the phone rang.
+b A little *courage*|Found on the 17th. You used it and forgot you had it.
+e Bring your own bag|July opens at eight.|What did you lose in June?
