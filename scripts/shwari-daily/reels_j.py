@@ -40,7 +40,7 @@ V=[
  hrace("Same total. *One of them was trusted.*","Price now, the rest later","Oh, there is more?","Everything in one message","Fine, I will take it"),
  chat("It *begins well.*","<How much?",">2,000","<Great!",">Plus delivery","<Oh"),
  chat("Then it *gets worse.*",">Plus the box","<..."),
- receipt("So send *all of it.*","For Lydia","Nothing hidden","The lamp|2,000","The box|0","Delivery|250"),
+ receipt("So send *all of it.*","For Lydia","All here","The lamp|2,000","The box|0","Delivery|250"),
  reveal("No *surprises.*","No surprises","That is the whole trick",1),
  cta("lead","Comment *SAMPLE* for a free sample ad.","Comment SAMPLE")]),
 ("Your aunt is a focus group","follow","Show her the page. Do not say anything. Watch her thumb.\n\nWhere it stops, you have a problem or a masterpiece. When she says \"what is this?\", write it down exactly.",[
