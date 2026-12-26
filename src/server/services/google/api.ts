@@ -19,9 +19,12 @@ const TIMEOUT_MS = 8_000;
 const STATE_MAX_AGE_MS = 15 * 60_000;
 
 const env = (name: string) => (process.env[name] ?? '').trim();
+// Production holds these two under the short names.
+const clientId = () => env('GOOGLE_OAUTH_CLIENT_ID') || env('CLIENT_ID');
+const clientSecret = () => env('GOOGLE_OAUTH_CLIENT_SECRET') || env('CLIENT_SECRET');
 
 export function googleConfigured(): boolean {
-  return Boolean(env('GOOGLE_OAUTH_CLIENT_ID') && env('GOOGLE_OAUTH_CLIENT_SECRET') && env('META_TOKEN_ENCRYPTION_KEY'));
+  return Boolean(clientId() && clientSecret() && env('META_TOKEN_ENCRYPTION_KEY'));
 }
 
 export function redirectUri(): string {
@@ -39,7 +42,7 @@ export class GoogleError extends Error {
 export interface OAuthState { tenantId: string; userId: string; returnTo: string; issued: number }
 
 const sign = (payload: string) =>
-  crypto.createHmac('sha256', env('GOOGLE_OAUTH_CLIENT_SECRET')).update(payload).digest('base64url');
+  crypto.createHmac('sha256', clientSecret()).update(payload).digest('base64url');
 
 export function createOAuthState(input: Omit<OAuthState, 'issued'>): string {
   const payload = Buffer.from(JSON.stringify({ ...input, issued: Date.now() })).toString('base64url');
@@ -47,7 +50,7 @@ export function createOAuthState(input: Omit<OAuthState, 'issued'>): string {
 }
 
 export function readOAuthState(state: string): OAuthState | null {
-  if (!env('GOOGLE_OAUTH_CLIENT_SECRET')) return null;
+  if (!clientSecret()) return null;
   const [payload, mac] = String(state ?? '').split('.');
   if (!payload || !mac) return null;
   const a = Buffer.from(mac);
@@ -63,7 +66,7 @@ export function readOAuthState(state: string): OAuthState | null {
 
 export function authorizeUrl(state: string): string {
   const q = new URLSearchParams({
-    client_id: env('GOOGLE_OAUTH_CLIENT_ID'),
+    client_id: clientId(),
     redirect_uri: redirectUri(),
     response_type: 'code',
     scope: SCOPES.join(' '),
@@ -82,8 +85,8 @@ async function tokenRequest(params: Record<string, string>): Promise<any> {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
-      client_id: env('GOOGLE_OAUTH_CLIENT_ID'),
-      client_secret: env('GOOGLE_OAUTH_CLIENT_SECRET'),
+      client_id: clientId(),
+      client_secret: clientSecret(),
       ...params,
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
