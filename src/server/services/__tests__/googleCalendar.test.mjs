@@ -200,8 +200,9 @@ await t('a Meet link never reaches the model provider', async () => {
   process.env.SHWARI_API_KEY = 'k';
   const stubbed = globalThis.fetch;
   let sent = '';
-  globalThis.fetch = async (_url, init) => {
-    sent = init.body;
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).endsWith('/chat/completions')) return stubbed(url, init);
+    sent = String(init.body);
     return json({ choices: [{ message: { content: 'ok' } }] });
   };
   try {
@@ -209,7 +210,8 @@ await t('a Meet link never reaches the model provider', async () => {
   } finally {
     globalThis.fetch = stubbed;
   }
-  assert.ok(sent && !sent.includes('meet.google.com'));
+  assert.match(sent, /video meeting link, already sent/);
+  assert.doesNotMatch(sent, /meet\.google\.com/);
 });
 
 const { default: express } = await import('express');
