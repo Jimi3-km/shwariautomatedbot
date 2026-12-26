@@ -207,18 +207,17 @@ function Privacy({ info }: { info: LegalInfo }) {
         to show which account is connected. It cannot read or change the owner's other events.
       </p>
       <p>
-        So that agents offer free times, the start and end of busy periods (never event details) are
-        passed to the AI model that writes replies{FREE_BETA ? ', which during the free preview is covered by the NVIDIA data policy above' : ''}.
-        Google user data is used only to provide this feature, and is not sold or used for advertising.
+        Nothing read from Google is given to the AI model that writes replies. Shwari checks your calendar
+        itself, and if a customer asks for a time you are busy, the model is only told that the time is not
+        available. Google user data is used only to provide this feature, and is not sold or used for
+        advertising or to train AI models.
       </p>
       <p>The access token is stored encrypted. Disconnecting deletes it and withdraws the access.</p>
-      {!FREE_BETA && (
-        <p>
-          {PRODUCT}'s use of information received from Google APIs adheres to the{' '}
-          <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>,
-          including the Limited Use requirements.
-        </p>
-      )}
+      <p>
+        {PRODUCT}'s use of information received from Google APIs adheres to the{' '}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>,
+        including the Limited Use requirements.
+      </p>
 
       <h2>How long it is kept</h2>
       <ul>

@@ -186,6 +186,32 @@ await t('a changed connection state is refused', () => {
   assert.equal(readOAuthState(`${forged}.${state.split('.')[1]}`), null);
 });
 
+const { listAppointments } = await import('../../ai/tools/operations.ts');
+await t('nothing from the owner calendar is read into the agent diary', async () => {
+  reset();
+  busy = [{ start: soon, end: new Date(Date.parse(soon) + 3600_000).toISOString() }];
+  const out = await listAppointments.run({}, { tenantId: 't1', timezone: 'Africa/Nairobi', agentRole: 'manager', userId: 'u1' });
+  assert.ok(!calls.some((c) => c.includes('freeBusy')));
+  assert.ok(!('owner_calendar_busy' in out));
+});
+
+const { complete } = await import('../../ai/llm.ts');
+await t('a Meet link never reaches the model provider', async () => {
+  process.env.SHWARI_API_KEY = 'k';
+  const stubbed = globalThis.fetch;
+  let sent = '';
+  globalThis.fetch = async (_url, init) => {
+    sent = init.body;
+    return json({ choices: [{ message: { content: 'ok' } }] });
+  };
+  try {
+    await complete({ messages: [{ role: 'assistant', content: 'Join: https://meet.google.com/abc-defg-hij' }] });
+  } finally {
+    globalThis.fetch = stubbed;
+  }
+  assert.ok(sent && !sent.includes('meet.google.com'));
+});
+
 const { default: express } = await import('express');
 const { publicBookingRouter } = await import('../../routes/bookingWebsite.ts');
 const app = express();

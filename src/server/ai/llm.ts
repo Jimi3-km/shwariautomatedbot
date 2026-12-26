@@ -417,6 +417,13 @@ export function extractTextToolCalls(text: string): { calls: ToolCall[]; rest: s
   return { calls, rest };
 }
 
+/**
+ * Meet links come from Google, and Shwari sends them in the chat itself. They
+ * stay out of what the model provider receives, history included.
+ */
+const withoutMeetLinks = (body: string) =>
+  body.replace(/https:\/\/meet\.google\.com\/[a-z0-9-]+/gi, '[video meeting link, already sent]');
+
 async function executeCompletion(opts: CompleteOptions, model: string): Promise<Completion> {
   const apiKey = process.env.SHWARI_API_KEY?.trim();
   if (!apiKey) throw new LlmNotConfiguredError();
@@ -439,7 +446,7 @@ async function executeCompletion(opts: CompleteOptions, model: string): Promise<
         'content-type': 'application/json',
         authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
+      body: withoutMeetLinks(JSON.stringify({
         model,
         messages: opts.messages.map(toWire),
         temperature: opts.temperature ?? 0.3,
@@ -465,7 +472,7 @@ async function executeCompletion(opts: CompleteOptions, model: string): Promise<
               tool_choice: opts.toolChoice ?? 'auto',
             }
           : {}),
-      }),
+      })),
     });
   } catch (e) {
     if (e instanceof Error && e.name === 'AbortError') {

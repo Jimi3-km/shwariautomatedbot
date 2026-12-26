@@ -151,17 +151,11 @@ export const listAppointments: Tool = {
       if (error) throw new Error(error.message);
 
       const rows = data ?? [];
-      const outside = await ownerBusy(ctx.tenantId, from, to);
       return {
         busy: [
           ...rows.map((a) => ({
             starts_at: toLocalIso(new Date(a.starts_at), ctx.timezone),
             duration_minutes: a.duration_minutes ?? 30,
-          })),
-          // The owner's own calendar: times only, never what they are doing.
-          ...(outside ?? []).map((b) => ({
-            starts_at: toLocalIso(new Date(b.start), ctx.timezone),
-            duration_minutes: Math.round((Date.parse(b.end) - Date.parse(b.start)) / 60_000),
           })),
         ],
         this_customers_appointments: rows
@@ -190,15 +184,8 @@ export const listAppointments: Tool = {
 
     const { data, error } = await q;
     if (error) throw new Error(error.message);
-    const outside = await ownerBusy(ctx.tenantId, from, to);
     return {
       appointments: data ?? [],
-      ...(outside ? {
-        owner_calendar_busy: outside.map((b) => ({
-          from: toLocalIso(new Date(b.start), ctx.timezone),
-          to: toLocalIso(new Date(b.end), ctx.timezone),
-        })),
-      } : {}),
       window: { from, to },
     };
   },
@@ -300,7 +287,7 @@ export const bookAppointment: Tool = {
     // A customer cannot book over the owner's own plans. Staff can, knowingly.
     const busy = await busyInCalendar(ctx, startsAt, endsAt);
     if (busy && isCustomerTurn(ctx)) {
-      return { booked: false, clashes_with: busy, note: 'The business is busy then. Offer the customer a different time.' };
+      return { booked: false, note: 'That time is not available. Offer the customer a different time.' };
     }
 
     const { data, error } = await serviceClient
@@ -401,26 +388,28 @@ export const bookAppointment: Tool = {
       ...(invoiced ? { invoice_sent: invoiced, invoice_note: `Invoice ${invoiced} has just been sent to the customer in this chat as a PDF. Tell them so; do not restate the amount unless asked.` } : {}),
       local_time: toLocalIso(new Date(startsAt), ctx.timezone),
       ...meetingFacts(calendar),
-      ...(hours || busy ? { warning: hours ?? 'The owner\'s Google Calendar shows something else at this time. Tell them.' } : {}),
+      ...(hours ? { warning: hours } : {}),
     };
   },
 };
 
-/** The owner's Google Calendar, when connected: busy stretches over a slot, or null. */
+/**
+ * Whether the owner's Google Calendar holds something else then. Only ever a
+ * yes or no: nothing read from Google is put in front of the model.
+ */
 async function busyInCalendar(ctx: AgentContext, from: string, to: string) {
-  const overlaps = await ownerBusy(ctx.tenantId, from, to);
-  return overlaps?.length
-    ? overlaps.map((b) => ({ at: toLocalIso(new Date(b.start), ctx.timezone) }))
-    : null;
+  return Boolean((await ownerBusy(ctx.tenantId, from, to))?.length);
 }
 
-/** What the agent may say about the meeting: only what really happened. */
+/**
+ * What the agent may say about the meeting: only what really happened. The link
+ * came from Google, so Shwari sends it itself and the model never sees it.
+ */
 function meetingFacts(calendar: SyncResult) {
   if (!calendar.meetLink) return {};
   const how = [calendar.chatted && 'in this chat', calendar.emailed && 'by email'].filter(Boolean).join(' and ');
   return {
-    meet_link: calendar.meetLink,
-    meet_note: how ? `The Google Meet link has been sent ${how}.` : 'Give them this Google Meet link exactly as written.',
+    meet_note: how ? `A video meeting link has been sent ${how}.` : 'This is a video meeting. The team will send the link.',
   };
 }
 
@@ -502,7 +491,7 @@ export const rescheduleAppointment: Tool = {
     // appointment being moved.
     const busy = await busyInCalendar(ctx, startsAt, endsAt);
     if (busy && isCustomerTurn(ctx)) {
-      return { rescheduled: false, clashes_with: busy, note: 'The business is busy then. Offer the customer a different time.' };
+      return { rescheduled: false, note: 'That time is not available. Offer the customer a different time.' };
     }
 
     const { data, error } = await serviceClient
@@ -519,7 +508,6 @@ export const rescheduleAppointment: Tool = {
     return {
       rescheduled: data,
       ...meetingFacts(calendar),
-      ...(busy ? { warning: 'The owner\'s Google Calendar shows something else at this time. Tell them.' } : {}),
     };
   },
 };
