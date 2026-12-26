@@ -19,6 +19,7 @@ import { brevoWebhookRouter } from './routes/webhooks/brevo.js';
 import { shwariRouter } from './routes/shwari.js';
 import { guideRouter } from './routes/guide.js';
 import { operationsRouter } from './routes/operations.js';
+import { googleRouter, googleCallbackRouter } from './routes/google.js';
 import { internalRouter } from './routes/internal.js';
 import { webchatRouter } from './routes/webchat.js';
 import { instagramAuthRouter } from './routes/auth/instagram.js';
@@ -147,6 +148,8 @@ export function createApp() {
   // session yet and no tenant to steer, so it is mounted ahead of the tenancy
   // guard and of the routers that require a bearer token.
   app.use('/api', instagramAuthRouter);
+  // Google's redirect back is the same kind of request.
+  app.use('/api', googleCallbackRouter);
 
   /**
    * Machine callers, mounted ahead of the tenancy guard and the JWT routers.
@@ -211,6 +214,7 @@ export function createApp() {
   app.use('/api', shwariRouter);
   app.use('/api', guideRouter);
   app.use('/api', operationsRouter);
+  app.use('/api', googleRouter);
   app.use('/api', adminRouter);
   app.use('/api', marketingRouter);
 

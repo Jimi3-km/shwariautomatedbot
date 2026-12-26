@@ -199,6 +199,27 @@ function Privacy({ info }: { info: LegalInfo }) {
         anything is recorded in that business's activity log.
       </p>
 
+      <h2>Google Calendar</h2>
+      <p>
+        A business may connect its own Google account. {PRODUCT} then creates a calendar called "Shwari
+        bookings" in it, writes that business's bookings there with Google Meet links, and reads only the
+        times the owner is busy, not what the events are. It asks for the Google account's email address
+        to show which account is connected. It cannot read or change the owner's other events.
+      </p>
+      <p>
+        So that agents offer free times, the start and end of busy periods (never event details) are
+        passed to the AI model that writes replies{FREE_BETA ? ', which during the free preview is covered by the NVIDIA data policy above' : ''}.
+        Google user data is used only to provide this feature, and is not sold or used for advertising.
+      </p>
+      <p>The access token is stored encrypted. Disconnecting deletes it and withdraws the access.</p>
+      {!FREE_BETA && (
+        <p>
+          {PRODUCT}'s use of information received from Google APIs adheres to the{' '}
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>,
+          including the Limited Use requirements.
+        </p>
+      )}
+
       <h2>How long it is kept</h2>
       <ul>
         <li>A business's information is kept while its account is open.</li>

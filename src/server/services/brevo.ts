@@ -1,4 +1,5 @@
 import { serviceClient } from '../supabase.js';
+import { safeTimezone } from '../ai/time.js';
 /**
  * Brevo (formerly Sendinblue) Email Service.
  *
@@ -397,6 +398,11 @@ export async function sendAppointmentConfirmation(opts: {
   const bName = opts.businessName || 'Shwari Services';
   const cName = opts.customerName || 'Valued Customer';
   
+  // The customer reads this on the business's clock, not the server's (UTC).
+  const { data: tenant } = opts.tenantId
+    ? await serviceClient.from('tenants').select('timezone').eq('id', opts.tenantId).maybeSingle()
+    : { data: null };
+
   let formattedDate = opts.startsAt;
   try {
     const d = new Date(opts.startsAt);
@@ -407,6 +413,7 @@ export async function sendAppointmentConfirmation(opts: {
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
+      timeZone: safeTimezone(tenant?.timezone),
       timeZoneName: 'short',
     });
   } catch {

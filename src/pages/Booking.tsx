@@ -127,7 +127,7 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [confirmed, setConfirmed] = useState<{ title: string; detail: string; payUrl?: string | null } | null>(null);
+  const [confirmed, setConfirmed] = useState<{ title: string; detail: string; payUrl?: string | null; meetLink?: string | null } | null>(null);
 
   const { rates, currency, choose } = useDisplayCurrency();
 
@@ -224,6 +224,11 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
             return;
           }
         }
+        if ((svc as { online_meeting?: boolean } | undefined)?.online_meeting && !email.trim()) {
+          setSubmitError('This is an online meeting. Please add your email so we can send you the link.');
+          setSubmitting(false);
+          return;
+        }
         const noteParts: string[] = [];
         if (isRange) noteParts.push(`${unit === 'days' ? 'Check-out' : 'Return'}: ${checkoutDate} (${units} ${unitWord}${units > 1 ? 's' : ''})`);
         if (st.ask_guests) noteParts.push(`${st.guests_label || 'Guests'}: ${guests}`);
@@ -234,19 +239,23 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
         if (q && inDollars) noteParts.push(`Price shown: USD ${q.amount.toLocaleString()}`);
         if (notes.trim()) noteParts.push(notes.trim());
         const extraNote = noteParts.join(' | ');
-        const res = await submitPublicBooking(slug, {
+        const booking = {
           service_id: selectedService,
           customer_name: name.trim(),
           customer_email: email.trim() || undefined,
           customer_phone: phone.trim() || undefined,
           appointment_date: appointmentDate || new Date().toISOString(),
+          end_date: isRange ? checkoutDate : undefined,
           notes: extraNote || undefined,
-        });
+        };
+        const res = await submitPublicBooking(slug, booking);
+        const meetLink = (res as { meet_link?: string | null }).meet_link;
         setConfirmed({
           title: isEnquiry ? 'Enquiry sent' : svc?.booking_mode === 'consultation' ? 'Consultation requested' : 'Appointment confirmed',
           detail: isEnquiry
             ? `Your enquiry for ${res.appointment.service_name} has been received`
             : `${res.appointment.service_name} on ${new Date(res.appointment.scheduled_at).toLocaleString()}`,
+          meetLink,
           // The online payment link charges the shilling price, so it is not offered on a dollar quote.
           payUrl: inDollars ? null : res.pay_url,
         });
@@ -326,6 +335,11 @@ export const Booking: React.FC<{ slug?: string }> = ({ slug: propSlug }) => {
           <p style={{ fontSize: 14.5, color: text2, margin: '0 0 24px', lineHeight: 1.6 }}>
             {confirmed.detail} with <strong>{business.name}</strong>.
           </p>
+          {confirmed.meetLink && (
+            <p style={{ margin: '16px 0', wordBreak: 'break-all' }}>
+              Join on Google Meet: <a href={confirmed.meetLink}>{confirmed.meetLink}</a>
+            </p>
+          )}
           {confirmed.payUrl && (
             <p style={{ margin: '16px 0' }}>
               <a href={confirmed.payUrl} style={{ display: 'inline-block', background: '#111827', color: '#fff', padding: '12px 22px', borderRadius: 8, fontWeight: 600, textDecoration: 'none' }}>

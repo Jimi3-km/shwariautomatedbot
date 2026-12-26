@@ -14,6 +14,7 @@ import { chargeDueResults } from '../services/resultBilling.js';
 import { sweepCollections } from '../services/collect.js';
 import { sweepStk } from '../services/daraja.js';
 import { publishDuePosts, planDueWeeks } from '../services/marketing.js';
+import { syncDirtyAppointments } from '../services/google/sync.js';
 
 export const internalRouter = Router();
 
@@ -256,7 +257,12 @@ internalRouter.get(
       console.error('[internal] result billing failed:', e instanceof Error ? e.message : e);
       return 0;
     });
-    res.json({ ok: true, events, nurture, follow_ups: followUps, posts, post_plans: postPlans, collected, charged });
+    // Bookings the calendar is still behind on: retries, and the first copy.
+    const calendar = await syncDirtyAppointments({ limit: 15, budgetMs: 8_000 }).catch((e) => {
+      console.error('[internal] calendar sync failed:', e instanceof Error ? e.message : e);
+      return 0;
+    });
+    res.json({ ok: true, events, nurture, follow_ups: followUps, posts, post_plans: postPlans, collected, charged, calendar });
   })
 );
 

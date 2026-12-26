@@ -10,6 +10,8 @@ import { takesOnline } from '../services/takesOnline.js';
 import { complete, sanitizeCompletionText } from '../ai/llm.js';
 import { rateLimit } from '../channels/webchat/rateLimit.js';
 import { RESERVED_SLUGS, publicSiteUrl, pingSearchEngines } from '../seo/hosts.js';
+import { parseInTimezone } from '../ai/time.js';
+import { syncAppointment, ownerBusy } from '../services/google/sync.js';
 
 const BOOKING_UNITS = ['time_slots', 'days', 'hours', 'sessions', 'flexible'];
 const clip = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
@@ -89,6 +91,23 @@ function sanitizeSlug(raw: string): string {
     .slice(0, 60);
 }
 
+/** Already in the diary, or in the owner's Google Calendar. */
+async function slotTaken(tenantId: string, start: Date, minutes: number): Promise<boolean> {
+  const end = new Date(start.getTime() + minutes * 60_000);
+  const { data } = await serviceClient.from('appointments')
+    .select('starts_at, duration_minutes')
+    .eq('tenant_id', tenantId)
+    .eq('status', 'scheduled')
+    .gte('starts_at', new Date(start.getTime() - 8 * 3600_000).toISOString())
+    .lte('starts_at', end.toISOString());
+  const inDiary = (data ?? []).some((a) => {
+    const from = new Date(a.starts_at).getTime();
+    return from < end.getTime() && from + (a.duration_minutes ?? 30) * 60_000 > start.getTime();
+  });
+  if (inDiary) return true;
+  return Boolean((await ownerBusy(tenantId, start.toISOString(), end.toISOString()))?.length);
+}
+
 // ---------------------------------------------------------------------------
 // Public endpoints (no auth required)
 // ---------------------------------------------------------------------------
@@ -116,7 +135,7 @@ publicBookingRouter.get(
     const [{ data: services }, { data: products }, { data: webchat }] = await Promise.all([
       serviceClient
         .from('services')
-        .select('id, name, description, price_amount, price_note, duration_minutes, booking_mode, image_url, video_url, gallery')
+        .select('*')
         .eq('tenant_id', tenant.id)
         .eq('active', true)
         .order('name', { ascending: true }),
@@ -168,7 +187,13 @@ publicBookingRouter.get(
         ...bookingStyle(site),
         show_products: site.show_products !== false,
       },
-      services: services ?? [],
+      // Picked by name: this answer is public.
+      services: (services ?? []).map((s: any) => ({
+        id: s.id, name: s.name, description: s.description, price_amount: s.price_amount,
+        price_note: s.price_note, duration_minutes: s.duration_minutes, booking_mode: s.booking_mode,
+        image_url: s.image_url, video_url: s.video_url, gallery: s.gallery,
+        online_meeting: Boolean(s.online_meeting),
+      })),
       products: products ?? [],
       webchat_site_key: siteKey,
     });
@@ -183,13 +208,13 @@ publicBookingRouter.post(
 
     const { data: tenant } = await serviceClient
       .from('tenants')
-      .select('id, business_name, booking_site')
+      .select('id, business_name, booking_site, timezone')
       .ilike('booking_slug', slug)
       .maybeSingle();
 
     if (!tenant) return res.status(404).json({ error: 'Booking page not found.' });
 
-    const { service_id, customer_name, customer_email, customer_phone, appointment_date, notes } = req.body ?? {};
+    const { service_id, customer_name, customer_email, customer_phone, appointment_date, end_date, notes } = req.body ?? {};
     if (!service_id || !customer_name) {
       return res.status(400).json({ error: 'Service and your name are required.' });
     }
@@ -197,14 +222,22 @@ publicBookingRouter.post(
       return res.status(400).json({ error: 'Please provide an email address or phone number.' });
     }
 
-    const dt = appointment_date ? new Date(appointment_date) : new Date();
-    if (Number.isNaN(dt.getTime())) {
+    // What the visitor picked is the business's own clock, not the server's UTC.
+    const raw = String(appointment_date ?? '').trim();
+    const dt = raw ? parseInTimezone(raw, tenant.timezone) : new Date();
+    if (!dt) {
       return res.status(400).json({ error: 'Invalid appointment date.' });
+    }
+    // A date with no time is a whole day, or a stay until the second date.
+    let endsAt: Date | null = null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      const last = /^\d{4}-\d{2}-\d{2}$/.test(String(end_date ?? '')) ? parseInTimezone(String(end_date), tenant.timezone) : null;
+      endsAt = last && last > dt ? last : new Date(dt.getTime() + 86_400_000);
     }
 
     const { data: service } = await serviceClient
       .from('services')
-      .select('id, name, duration_minutes')
+      .select('*')
       .eq('id', service_id)
       .eq('tenant_id', tenant.id)
       .eq('active', true)
@@ -212,6 +245,18 @@ publicBookingRouter.post(
 
     if (!service) {
       return res.status(404).json({ error: 'Selected service is no longer available.' });
+    }
+
+    if (service.online_meeting && !customer_email) {
+      return res.status(400).json({ error: 'This is an online meeting. Please give an email address so we can send you the link.' });
+    }
+
+    // Timed bookings only: rentals and stays can overlap, and an enquiry holds no slot.
+    const unit = bookingStyle((tenant.booking_site ?? {}) as Record<string, any>).booking_unit;
+    const holdsSlot = raw && !endsAt && service.booking_mode !== 'enquiry'
+      && ['time_slots', 'hours', 'sessions'].includes(unit);
+    if (holdsSlot && await slotTaken(tenant.id, dt, service.duration_minutes ?? 60)) {
+      return res.status(409).json({ error: 'That time is already taken. Please choose another.' });
     }
 
     const contact = [customer_phone, customer_email].filter(Boolean).join(' · ');
@@ -224,6 +269,7 @@ publicBookingRouter.post(
         channel_type: 'booking_website',
         service_name: service.name,
         starts_at: dt.toISOString(),
+        ...(endsAt ? { ends_at: endsAt.toISOString() } : {}),
         duration_minutes: service.duration_minutes ?? 60,
         status: 'scheduled',
         notes: notes ? String(notes).trim() : null,
@@ -242,10 +288,12 @@ publicBookingRouter.post(
       tenantId: tenant.id, bookingId: appointment.id, customer: String(customer_name).trim(),
       service: appointment.service_name, startsAt: appointment.starts_at,
     });
+    const calendar = await syncAppointment(tenant.id, appointment.id);
     const online = await takesOnline(tenant.id);
     const due = online ? await dueOn('booking', String(appointment.id)).catch(() => null) : null;
 
     res.status(201).json({
+      meet_link: calendar.meetLink,
       appointment: {
         id: appointment.id,
         service_name: appointment.service_name,

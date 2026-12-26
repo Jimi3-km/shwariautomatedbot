@@ -14,6 +14,7 @@ import { EmbedSnippetBlock } from '../components/EmbedSnippetBlock';
 import { TryAssistant } from '../components/TryAssistant';
 import { ConnectChannelDialog } from '../components/ConnectChannelDialog';
 import { FacebookPagePicker } from '../components/FacebookPagePicker';
+import { GoogleCalendarCard } from '../components/GoogleCalendarCard';
 import type { Channel, ChannelProviderInfo, EmbedSnippet, ProviderId } from '../types';
 import { useAsync, useMutation } from '../hooks';
 import { useSession } from '../app/SessionContext';
@@ -242,6 +243,8 @@ export function Integrations() {
           {/* The snippet is the whole of the setup, so it sits with the card. */}
           {liveEmbed && <EmbedSnippetBlock embed={liveEmbed} />}
           {liveEmbed && <TryAssistant />}
+
+          <GoogleCalendarCard isAdmin={isAdmin} />
         </div>
       </div>
 

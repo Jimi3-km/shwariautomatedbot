@@ -208,6 +208,7 @@ function ServiceEditor({ service, onClose, onSaved }: {
   const [duration, setDuration] = useState(service?.duration_minutes?.toString() ?? '');
   const [mode, setMode] = useState<BookingMode>(service?.booking_mode ?? 'enquiry');
   const [active, setActive] = useState(service?.active ?? true);
+  const [online, setOnline] = useState(Boolean(service?.online_meeting));
   const [imageUrl, setImageUrl] = useState(service?.image_url ?? '');
   const [videoUrl, setVideoUrl] = useState(service?.video_url ?? '');
   const [gallery, setGallery] = useState<Array<{ url: string; kind: 'image' | 'video' }>>(
@@ -228,6 +229,7 @@ function ServiceEditor({ service, onClose, onSaved }: {
       image_url: imageUrl.trim() || null,
       video_url: videoUrl.trim() || null,
       gallery,
+      ...(online === Boolean(service?.online_meeting) ? {} : { online_meeting: online }),
     } as any;
     if (service) await updateService(service.id, payload);
     else await createService(payload);
@@ -289,6 +291,16 @@ function ServiceEditor({ service, onClose, onSaved }: {
               .map((m) => ({ value: m, label: MODE_LABEL[m] }))}
           />
         </Field>
+
+        <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13 }}>
+          <input type="checkbox" checked={online} onChange={(e) => setOnline(e.target.checked)} style={{ marginTop: 3 }} />
+          <span>
+            Online meeting
+            <span className="field-hint" style={{ display: 'block' }}>
+              Bookings get a Google Meet link, once Google Calendar is connected under Integrations.
+            </span>
+          </span>
+        </label>
 
         <Field label="Service photo & video" hint="Optional. Shown on your booking website.">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

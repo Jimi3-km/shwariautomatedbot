@@ -403,6 +403,8 @@ function servicePayload(body: any, tenantId: string) {
     price_note: body.price_note ? String(body.price_note).slice(0, 200) : null,
     duration_minutes: duration == null ? null : Math.round(duration),
     booking_mode: mode,
+    // Only sent when set, so saving works before migration 0046 is applied.
+    ...(body.online_meeting === undefined ? {} : { online_meeting: Boolean(body.online_meeting) }),
     active: body.active === undefined ? true : Boolean(body.active),
     image_url: body.image_url ? String(body.image_url).trim().slice(0, 500) : null,
     video_url: body.video_url ? String(body.video_url).trim().slice(0, 500) : null,

@@ -523,6 +523,9 @@ export interface Appointment {
   notes: string | null;
   /** The agent role that booked it, or null when a person did. */
   booked_by_agent: string | null;
+  /** Google Meet link, for an online service with Google Calendar connected. */
+  meet_link?: string | null;
+  calendar_state?: 'synced' | 'failed' | null;
   created_at: string;
   updated_at: string;
 }
@@ -631,6 +634,7 @@ export interface Service {
   duration_minutes: number | null;
   booking_mode: BookingMode;
   active: boolean;
+  online_meeting?: boolean;
   image_url?: string | null;
   video_url?: string | null;
   created_at: string;
@@ -645,6 +649,7 @@ export interface ServiceInput {
   duration_minutes?: number | null;
   booking_mode?: BookingMode;
   active?: boolean;
+  online_meeting?: boolean;
 }
 
 // ---------------------------------------------------------------------------

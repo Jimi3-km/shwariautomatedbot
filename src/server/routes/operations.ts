@@ -3,6 +3,7 @@ import { requireAuth, requireWrite, handler } from '../auth.js';
 import { lastInboundAt, windowIsOpen } from '../channels/outbound.js';
 import { whatsappNumber } from '../../shared/phone.js';
 import { RefError, leadIdOrNull, conversationIdOrNull, customerIdOrNull, textOrNull } from './refs.js';
+import { syncAppointment } from '../services/google/sync.js';
 
 export const operationsRouter = Router();
 
@@ -100,7 +101,9 @@ operationsRouter.post(
       .single();
 
     if (error) return res.status(400).json({ error: error.message });
-    res.status(201).json(data);
+    // The booking is saved whatever Google says.
+    const calendar = await syncAppointment(ctx.tenantId, data.id);
+    res.status(201).json({ ...data, meet_link: calendar.meetLink ?? data.meet_link ?? null });
   })
 );
 
@@ -132,6 +135,7 @@ operationsRouter.patch(
 
     if (error) return res.status(400).json({ error: error.message });
     if (!data) return res.status(404).json({ error: 'Appointment not found' });
+    await syncAppointment(ctx.tenantId, data.id);
     res.json(data);
   })
 );

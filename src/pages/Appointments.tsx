@@ -195,6 +195,15 @@ export function Appointments() {
               <div><strong>Source:</strong> {selected.channel_type || (selected.booked_by_agent ? `AI (${selected.booked_by_agent})` : 'Manual')}</div>
               <div><strong>Status:</strong> <Pill tone={STATUS_TONE[selected.status]} dot>{STATUS_LABEL[selected.status]}</Pill></div>
               {selected.notes && <div><strong>Notes:</strong> {selected.notes}</div>}
+              {selected.meet_link && selected.status !== 'cancelled' && (
+                <div style={{ wordBreak: 'break-all' }}>
+                  <strong>Google Meet:</strong>{' '}
+                  <a href={selected.meet_link} target="_blank" rel="noreferrer">{selected.meet_link}</a>
+                </div>
+              )}
+              {selected.calendar_state === 'failed' && (
+                <div style={{ color: 'var(--text-2)' }}>Not in your Google Calendar yet. We are still trying.</div>
+              )}
             </div>
 
             <div style={{ display: 'grid', gap: 8 }}>
