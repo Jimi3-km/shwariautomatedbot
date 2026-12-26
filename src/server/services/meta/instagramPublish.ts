@@ -15,7 +15,7 @@ import { INSTAGRAM_GRAPH_URL } from '../../config/meta.js';
 
 export type PublishErrorCode =
   | 'not_connected' | 'permission' | 'token' | 'rate_limited'
-  | 'media' | 'processing' | 'rejected' | 'unreachable';
+  | 'media' | 'not_ready' | 'processing' | 'rejected' | 'unreachable';
 
 export class InstagramPublishError extends Error {
   readonly code: PublishErrorCode;
@@ -118,6 +118,12 @@ export function toPublishError(status: number, body: MetaErrorBody, fallback: st
   if (e.code === 4 || e.code === 17 || e.code === 32 || e.code === 613 || e.error_subcode === 2207042 || status === 429) {
     return new InstagramPublishError('rate_limited',
       'Instagram is not accepting more posts from this account right now (its own limit was reached). Try again later.', { detail });
+  }
+  // "Not ready, please wait" is a refusal for now, not a fault in the media:
+  // nothing was posted, and the same container can be tried again. It has to be
+  // told apart before the test below, which takes any mention of "media".
+  if (e.error_subcode === 2207027 || /not ready (for publishing|to be published)/i.test(text)) {
+    return new InstagramPublishError('not_ready', 'Instagram was still preparing this post. Nothing was posted.', { detail });
   }
   if (e.code === 9004 || e.error_subcode === 2207052 || e.error_subcode === 2207003 || e.error_subcode === 2207026 ||
       e.error_subcode === 2207004 || e.error_subcode === 2207005 || e.error_subcode === 2207009 || /media|image|video|aspect ratio|format/i.test(text)) {
@@ -246,14 +252,22 @@ async function carouselContainer(
 
   const params: Record<string, string> = { media_type: 'CAROUSEL', children: slides.join(',') };
   if (input.caption.trim()) params.caption = input.caption.slice(0, 2200);
-  return { ready: true, containerId: await createContainer(input, params) };
+  try {
+    return { ready: true, containerId: await createContainer(input, params) };
+  } catch (e) {
+    if (!isNotReady(e)) throw e;
+    return { ready: false, containerId: SLIDES + slides.join(',') };
+  }
 }
+
+const isNotReady = (e: unknown) => e instanceof InstagramPublishError && e.code === 'not_ready';
 
 /**
  * Publish one photo or video.
  *
- * Returns 'processing' rather than failing when a video is not ready within
- * the wait: the container is kept and the next call resumes from it.
+ * Returns 'processing' rather than failing when the media is not ready within
+ * the wait, or Instagram says so when asked to publish it: the container is
+ * kept and the next call resumes from it.
  */
 export async function publishToInstagram(input: PublishInput): Promise<PublishResult> {
   if (!input.accessToken) {
@@ -283,6 +297,7 @@ export async function publishToInstagram(input: PublishInput): Promise<PublishRe
     published = await call(`${account}/media_publish`, input.accessToken,
       { method: 'POST', params: { creation_id: containerId } }, 'Instagram rejected the post.');
   } catch (e) {
+    if (isNotReady(e)) return { state: 'processing', containerId };
     if (e instanceof InstagramPublishError && e.code !== 'unreachable') throw e;
     throw unreachable(e instanceof InstagramPublishError ? null : e, true);
   }

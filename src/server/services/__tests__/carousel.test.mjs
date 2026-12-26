@@ -90,6 +90,42 @@ await t('Instagram: a slide still processing is resumed, not uploaded again', as
   assert.equal(posts('/media')[0].params.children, 'c1,c2,c3');
 });
 
+// What Meta answers when a container it called FINISHED cannot be used yet.
+const notReady = () => new Response(JSON.stringify({ error: {
+  message: 'The media is not ready for publishing, please wait for a moment', code: 9007, error_subcode: 2207027,
+} }), { status: 400 });
+const refuseOnce = (matches) => {
+  const meta = globalThis.fetch;
+  let refused = false;
+  globalThis.fetch = async (input, init = {}) => {
+    if (!refused && matches(new URL(String(input)).pathname, Object.fromEntries(init.body ?? []))) {
+      refused = true;
+      return notReady();
+    }
+    return meta(input, init);
+  };
+};
+
+await t('Instagram: "not ready" at publish keeps the container and publishes it next run', async () => {
+  reset();
+  refuseOnce((path) => path.endsWith('/media_publish'));
+  const first = await publishToInstagram(ig);
+  assert.deepEqual(first, { state: 'processing', containerId: 'c4' });
+
+  reset();
+  const second = await publishToInstagram({ ...ig, containerId: first.containerId });
+  assert.equal(second.state, 'published');
+  assert.equal(posts('/media').length, 0);
+  assert.equal(posts('/media_publish')[0].params.creation_id, 'c4');
+});
+
+await t('Instagram: "not ready" when putting the carousel together keeps the slides', async () => {
+  reset();
+  refuseOnce((path, params) => params.media_type === 'CAROUSEL');
+  assert.deepEqual(await publishToInstagram(ig), { state: 'processing', containerId: 'slides:c1,c2,c3' });
+  assert.equal(posts('/media_publish').length, 0);
+});
+
 const fb = {
   accessToken: 'tok', pageId: 'page1', caption: 'Two cakes',
   mediaUrl: 'https://x.test/1.jpg', mediaType: 'image',
