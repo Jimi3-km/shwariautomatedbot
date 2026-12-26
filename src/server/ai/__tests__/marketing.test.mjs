@@ -507,13 +507,13 @@ await t('only an approved library item can be put on the calendar', async () => 
   await assert.rejects(() => schedulePost(TENANT, { contentItemId: uuid(2), scheduledFor: new Date(WED), now: NOW }), /already a post at that time/);
 });
 
-await t('a post can be set up to 200 days ahead and no further', async () => {
+await t('a post can be set up to 300 days ahead and no further', async () => {
   seed({ items: [item(2)] });
   const ahead = (days) => new Date(new Date(NOW).getTime() + days * 86_400_000);
-  const ok = await schedulePost(TENANT, { contentItemId: uuid(2), scheduledFor: ahead(200), now: NOW });
+  const ok = await schedulePost(TENANT, { contentItemId: uuid(2), scheduledFor: ahead(300), now: NOW });
   assert.equal(ok.status, 'proposed');
-  await assert.rejects(() => schedulePost(TENANT, { contentItemId: uuid(2), scheduledFor: ahead(201), now: NOW }), /within the next 200 days/);
-  await assert.rejects(() => updatePost(TENANT, ok.id, { scheduledFor: ahead(201) }, { by: 'u1', now: NOW }), /within the next 200 days/);
+  await assert.rejects(() => schedulePost(TENANT, { contentItemId: uuid(2), scheduledFor: ahead(301), now: NOW }), /within the next 300 days/);
+  await assert.rejects(() => updatePost(TENANT, ok.id, { scheduledFor: ahead(301) }, { by: 'u1', now: NOW }), /within the next 300 days/);
 });
 
 // ---------------------------------------------------------------------------
