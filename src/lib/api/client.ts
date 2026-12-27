@@ -59,14 +59,14 @@ export function initSupabase(): Promise<SupabaseClient> {
   return initPromise;
 }
 
-/** Is "Continue with Google" switched on in the sign-in service? */
-export async function googleSignInEnabled(): Promise<boolean> {
+/** Whether Google sign-in is switched on, and the client id for this domain. */
+export async function googleSignIn(): Promise<{ enabled: boolean; clientId: string }> {
   try {
     const cfg = await (await fetch('/api/public-config')).json();
     const r = await fetch(`${cfg.supabase_url}/auth/v1/settings`, { headers: { apikey: cfg.supabase_anon_key } });
-    return Boolean((await r.json())?.external?.google);
+    return { enabled: Boolean((await r.json())?.external?.google), clientId: cfg.google_signin_client_id || '' };
   } catch {
-    return false;
+    return { enabled: false, clientId: '' };
   }
 }
 

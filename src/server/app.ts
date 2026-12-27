@@ -134,6 +134,8 @@ export function createApp() {
     res.json({
       supabase_url: SUPABASE_URL,
       supabase_anon_key: SUPABASE_ANON_KEY,
+      // A public id. With it, Google sign-in runs on this domain.
+      google_signin_client_id: process.env.GOOGLE_SIGNIN_CLIENT_ID || '',
       // Who operates the service and how to reach them, for the public
       // privacy, terms and data-deletion pages. Not secrets.
       legal: {
