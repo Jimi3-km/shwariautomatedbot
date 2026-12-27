@@ -55,5 +55,5 @@ export function GoogleIdButton({ clientId, signUp, onToken, onUnavailable }: {
     return () => { gone = true; };
   }, [clientId, signUp]);
 
-  return <div ref={box} style={{ display: 'flex', justifyContent: 'center', minHeight: 40, width: '100%' }} />;
+  return <div ref={box} style={{ display: 'flex', justifyContent: 'center', minHeight: 40, width: '100%', colorScheme: 'light' }} />;
 }
