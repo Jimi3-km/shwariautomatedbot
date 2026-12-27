@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Circle } from 'lucide-react';
-import { getSupabase } from '../lib/api';
+import { getSupabase, googleSignInEnabled } from '../lib/api';
+import { detectInAppBrowser } from '../lib/inAppBrowser';
 import { BrandMark } from '../components/BrandMark';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { Button, Field, Input } from '../components/ui';
@@ -44,9 +45,26 @@ export function AuthScreen({ onSignedIn, start = 'login' }: { onSignedIn: () => 
   // Seconds until another code may be asked for. The service refuses sooner.
   const [wait, setWait] = useState(0);
   const codeRef = useRef<HTMLInputElement>(null);
+  const [google, setGoogle] = useState(false);
+
+  // Google refuses to sign anyone in from inside another app's browser.
+  useEffect(() => {
+    if (!detectInAppBrowser()) googleSignInEnabled().then(setGoogle);
+  }, []);
+
+  /** Signs in, or creates the account on the first visit. */
+  async function continueWithGoogle() {
+    setBusy(true); setError(null);
+    const { error } = await getSupabase().auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/`, queryParams: { prompt: 'select_account' } },
+    });
+    // On success the browser has already left for Google.
+    if (error) { setError(friendly(error)); setBusy(false); }
+  }
 
   // A sign-in handed back by an older Instagram sign-in link still completes;
-  // the button itself is gone. Accounts are created with an email and password.
+  // the button itself is gone.
   useEffect(() => {
     const params = readAuthCallbackParams();
     if (params.get('auth_error')) {
@@ -189,6 +207,15 @@ export function AuthScreen({ onSignedIn, start = 'login' }: { onSignedIn: () => 
           <h1 style={{ fontSize: 21, fontWeight: 600, letterSpacing: '-0.02em' }}>{copy.title}</h1>
           <p style={{ fontSize: 13.5, color: 'var(--text-2)', marginTop: 4 }}>{copy.subtitle}</p>
         </div>
+
+        {google && (mode === 'login' || mode === 'signup') && (
+          <div style={{ display: 'grid', gap: 10, marginBottom: 14 }}>
+            <Button type="button" size="lg" onClick={continueWithGoogle} disabled={busy} style={{ width: '100%' }}>
+              {mode === 'signup' ? 'Sign up with Google' : 'Sign in with Google'}
+            </Button>
+            <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-3)' }}>or use your email</div>
+          </div>
+        )}
 
         <form onSubmit={submit} style={{ display: 'grid', gap: 12 }}>
           {mode === 'verify' ? (

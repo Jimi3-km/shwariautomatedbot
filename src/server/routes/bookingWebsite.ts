@@ -5,6 +5,7 @@ import { requireAuth, requireAdmin, handler } from '../auth.js';
 import { serviceClient } from '../supabase.js';
 import { noteResult } from '../services/resultBilling.js';
 import { notify, notifyBooking } from '../services/notify.js';
+import { sendAppointmentConfirmation } from '../services/brevo.js';
 import { dueOn, payLink } from '../services/collect.js';
 import { takesOnline } from '../services/takesOnline.js';
 import { complete, sanitizeCompletionText } from '../ai/llm.js';
@@ -284,11 +285,31 @@ publicBookingRouter.post(
     }
 
     await noteResult({ tenantId: tenant.id, kind: 'booking', recordId: appointment.id, source: 'website' });
+    // The calendar first, so the owner's notice and the customer's email can carry the Meet link.
+    const calendar = await syncAppointment(tenant.id, appointment.id);
     await notifyBooking({
       tenantId: tenant.id, bookingId: appointment.id, customer: String(customer_name).trim(),
-      service: appointment.service_name, startsAt: appointment.starts_at,
+      service: appointment.service_name, startsAt: appointment.starts_at, meetLink: calendar.meetLink,
     });
-    const calendar = await syncAppointment(tenant.id, appointment.id);
+
+    // One email each: the meeting-link email already carries the booking. An
+    // enquiry is not a booking yet. Anyone can post this form, so the address is
+    // limited, and nothing the visitor typed but their name goes into the mail.
+    const to = String(customer_email ?? '').trim().toLowerCase();
+    if (to && !calendar.emailed && service.booking_mode !== 'enquiry'
+      && rateLimit(`booking-mail:${to}`, 3, 60 * 60_000).allowed) {
+      await sendAppointmentConfirmation({
+        customerEmail: to,
+        customerName: String(customer_name).trim().slice(0, 80),
+        serviceName: appointment.service_name,
+        startsAt: appointment.starts_at,
+        endsAt: endsAt?.toISOString(),
+        durationMinutes: service.duration_minutes ?? 60,
+        businessName: tenant.business_name || undefined,
+        meetLink: calendar.meetLink,
+        tenantId: tenant.id,
+      }).catch((e) => console.error('[public/booking] confirmation email failed:', e));
+    }
     const online = await takesOnline(tenant.id);
     const due = online ? await dueOn('booking', String(appointment.id)).catch(() => null) : null;
 

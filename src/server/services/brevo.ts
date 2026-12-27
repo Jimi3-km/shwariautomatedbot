@@ -394,6 +394,9 @@ export async function sendAppointmentConfirmation(opts: {
   businessName?: string;
   notes?: string;
   tenantId?: string | null;
+  meetLink?: string | null;
+  /** Set for whole days and stays, which have dates and no time of day. */
+  endsAt?: string | null;
 }): Promise<BrevoSendResult> {
   const bName = opts.businessName || 'Shwari Services';
   const cName = opts.customerName || 'Valued Customer';
@@ -418,6 +421,16 @@ export async function sendAppointmentConfirmation(opts: {
     });
   } catch {
     // Keep raw startsAt on format error
+  }
+
+  let length = `${opts.durationMinutes} minutes`;
+  if (opts.endsAt) {
+    const zone = safeTimezone(tenant?.timezone);
+    const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: zone,
+    });
+    formattedDate = day(opts.startsAt);
+    length = `Until ${day(opts.endsAt)}`;
   }
 
   const subject = `Confirmed: ${opts.serviceName} with ${bName}`;
@@ -463,7 +476,7 @@ export async function sendAppointmentConfirmation(opts: {
         </div>
         <div class="detail-row">
           <span class="label">Duration</span>
-          <span class="value">${esc(opts.durationMinutes)} minutes</span>
+          <span class="value">${esc(length)}</span>
         </div>
         ${opts.notes ? `
         <div class="detail-row">
@@ -471,6 +484,10 @@ export async function sendAppointmentConfirmation(opts: {
           <span class="value">${esc(opts.notes)}</span>
         </div>` : ''}
       </div>
+
+      ${opts.meetLink ? `
+      <p><a href="${esc(opts.meetLink)}" style="display:inline-block;background:#0f172a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px">Join on Google Meet</a></p>
+      <p style="font-size: 13px;">${esc(opts.meetLink)}</p>` : ''}
 
       <p style="margin: 20px 0 0; font-size: 13px; color: #64748b; line-height: 1.5;">
         Need to make a change or reschedule? Simply reply to this email or reach us through our chat assistant.
@@ -488,7 +505,7 @@ export async function sendAppointmentConfirmation(opts: {
     to: [{ email: opts.customerEmail, name: cName }],
     subject,
     htmlContent: html,
-    textContent: `Hi ${cName},\n\nYour appointment for ${opts.serviceName} is confirmed for ${formattedDate} (${opts.durationMinutes} mins).\n\nRegards,\n${bName}`,
+    textContent: `Hi ${cName},\n\nYour appointment for ${opts.serviceName} is confirmed for ${formattedDate} (${length}).${opts.meetLink ? `\n\nJoin on Google Meet: ${opts.meetLink}` : ''}\n\nRegards,\n${bName}`,
     tags: ['appointment-confirmation'],
     tenantId: opts.tenantId,
     senderName: opts.businessName,

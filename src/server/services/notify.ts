@@ -25,9 +25,10 @@ export type NotificationKind =
 /** A booking, however it was made, reads the same in the bell and on the phone. */
 export async function notifyBooking(input: {
   tenantId: string; bookingId: string; customer: string; service: string; startsAt: string;
+  meetLink?: string | null;
 }): Promise<boolean> {
   const format: Intl.DateTimeFormatOptions = {
-    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
     timeZone: 'Africa/Nairobi',
   };
   let when: string;
@@ -42,7 +43,7 @@ export async function notifyBooking(input: {
     tenantId: input.tenantId,
     kind: 'new_booking',
     title: `New booking: ${input.service}`,
-    body: `${input.customer || 'A customer'} booked ${input.service} for ${when}.`,
+    body: `${input.customer || 'A customer'} booked ${input.service} for ${when}.${input.meetLink ? ` Google Meet: ${input.meetLink}` : ''}`,
     link: '/appointments',
     refId: input.bookingId,
   });

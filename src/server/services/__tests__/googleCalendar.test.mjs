@@ -249,6 +249,40 @@ await t('an online service needs an email address', async () => {
   assert.equal(res.status, 400);
 });
 
+/** Book on the website with email switched on, and return what was mailed. */
+async function mailedBy(body, { online }) {
+  reset();
+  tables.appointments = [];
+  tables.services[0].online_meeting = online;
+  process.env.BREVO_API_KEY = 'brevo-key';
+  const stubbed = globalThis.fetch;
+  const mail = [];
+  globalThis.fetch = async (input, init = {}) => {
+    if (!String(input?.url ?? input).includes('api.brevo.com')) return stubbed(input, init);
+    if (String(input?.url ?? input).endsWith('/smtp/email')) mail.push(JSON.parse(init.body));
+    return json({ messageId: 'm1', senders: [{ email: 'hi@example.com', name: 'Shwari', active: true }] }, 201);
+  };
+  try {
+    assert.equal((await book(body)).status, 201);
+  } finally {
+    globalThis.fetch = stubbed;
+    delete process.env.BREVO_API_KEY;
+  }
+  return mail.filter((m) => m.to?.[0]?.email === body.customer_email);
+}
+
+await t('an online booking emails the customer once, with the Meet link', async () => {
+  const mail = await mailedBy({ customer_email: 'bo@example.com', appointment_date: `${nextYear}-03-11T10:00` }, { online: true });
+  assert.equal(mail.length, 1);
+  assert.match(mail[0].htmlContent, /meet\.google\.com\/abc-defg-hij/);
+});
+
+await t('any other booking still emails the customer a confirmation', async () => {
+  const mail = await mailedBy({ customer_email: 'cy@example.com', appointment_date: `${nextYear}-03-12T10:00` }, { online: false });
+  assert.equal(mail.length, 1);
+  assert.match(mail[0].subject, /^Confirmed: Consult with Glow/);
+});
+
 server.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

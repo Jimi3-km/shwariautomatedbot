@@ -59,6 +59,17 @@ export function initSupabase(): Promise<SupabaseClient> {
   return initPromise;
 }
 
+/** Is "Continue with Google" switched on in the sign-in service? */
+export async function googleSignInEnabled(): Promise<boolean> {
+  try {
+    const cfg = await (await fetch('/api/public-config')).json();
+    const r = await fetch(`${cfg.supabase_url}/auth/v1/settings`, { headers: { apikey: cfg.supabase_anon_key } });
+    return Boolean((await r.json())?.external?.google);
+  } catch {
+    return false;
+  }
+}
+
 export function getSupabase(): SupabaseClient {
   if (!supabase) throw new Error('Supabase has not been initialised');
   return supabase;

@@ -123,7 +123,7 @@ function Privacy({ info }: { info: LegalInfo }) {
       <h2>Information we handle</h2>
       <h3>From businesses and their staff</h3>
       <ul>
-        <li>Account details: email address and a password, which is stored only in hashed form by our sign-in provider.</li>
+        <li>Account details: email address and a password, which is stored only in hashed form by our sign-in provider. If you sign in with Google instead, your Google name, email address and profile picture.</li>
         <li>Business details you enter: name, description, address, contact details, opening hours, products, services, prices, payment instructions, and a logo or letterhead.</li>
         <li>Team details: the email addresses and roles of people you invite, and, if you provide one, a WhatsApp number to send an invitation or alerts to.</li>
         <li>A record of changes made in your business's account and who made them.</li>
