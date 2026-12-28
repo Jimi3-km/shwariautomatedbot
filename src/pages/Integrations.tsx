@@ -60,7 +60,7 @@ export function Integrations() {
     else if (status === 'whatsapp_no_account') toast.push('error', 'WhatsApp was approved, but no WhatsApp Business account was shared. In the signup, choose or create a WhatsApp Business account and add a phone number before finishing.');
     else if (status === 'whatsapp_no_number') toast.push('error', 'No WhatsApp number was set up. Finish adding a phone number in the WhatsApp signup, then try again.');
     else if (status === 'account_in_use') toast.push('error', 'That account is already connected to another business on this platform. Disconnect it there first, then connect it here.');
-    else if (status === 'instagram_access_refused') toast.push('error', "Instagram signed you in but has not opened this app to your account yet. Instagram is still reviewing the app, and until it approves, only accounts added as testers can connect. We've been notified and will tell you when it is open; meanwhile you can connect Telegram or web chat.");
+    else if (status === 'instagram_access_refused') toast.push('error', "Instagram signed you in but did not give access to this account. Check it is a Business or Creator account and try again. We've been notified; meanwhile you can connect Telegram or web chat.");
     else if (status === 'instagram_exchange_failed') toast.push('error', 'Instagram did not complete the sign-in. Try again; if it keeps happening, check that the account is a Business or Creator account.');
     else toast.push('error', "We couldn't finish connecting. Please try again.");
   }, []);
@@ -147,8 +147,8 @@ export function Integrations() {
 
       {FREE_BETA && (
         <p style={{ fontSize: 13, color: 'var(--text-2)', padding: '0 20px 10px' }}>
-          Instagram, Facebook and WhatsApp only work after we add your account as a tester with Meta.{' '}
-          <a href={BOOK_CALL_URL} target="_blank" rel="noreferrer">Book a call</a> first. Telegram and web chat need no approval.
+          Instagram and Facebook connect through Meta&rsquo;s own sign-in. Need help connecting them, or setting up WhatsApp?{' '}
+          <a href={BOOK_CALL_URL} target="_blank" rel="noreferrer">Book a call</a>. Telegram and web chat connect without Meta.
         </p>
       )}
 

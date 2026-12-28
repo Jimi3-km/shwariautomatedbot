@@ -47,7 +47,7 @@ const COPY: Partial<Record<ProviderId, Copy>> = {
     reassurance:
       'We only get permission to read and reply to your direct messages. We never see your password, and we cannot post to your account.',
     ifBlocked:
-      "If Instagram shows \"this page isn't available\" or says you don't have access, the Meta app is not open to your account yet. It is still in Development mode, so only accounts added as Instagram testers can connect. Ask the Shwari admin to add you under App roles, and accept the invite in Instagram (Settings > Website permissions > Apps and websites > Tester invites). The account must also be a Business or Creator account.",
+      "If Instagram shows \"this page isn't available\" or says you don't have access, check that you are signed in to your business's account and that it is a Business or Creator account, then try again. If it still fails, contact us.",
     cta: 'Continue to Instagram',
   },
   facebook: {
@@ -61,7 +61,7 @@ const COPY: Partial<Record<ProviderId, Copy>> = {
     reassurance:
       "Only a Page can be connected, never your personal profile. We get permission to answer the Page's messages and publish the posts you approve. We never see your password or your own timeline, and we never post anything you haven't approved.",
     ifBlocked:
-      "If Facebook says the page doesn't exist or you don't have access, the Meta app is not open to your account yet. It is still in Development mode, so only people with a role on the app (admin, developer or tester) can connect a Page. Ask the Shwari admin to add you under App roles. If you are the admin, check that the Facebook configuration ID and redirect address set on the server match the Meta app.",
+      "If Facebook says the page doesn't exist or you don't have access, check that you are signed in as someone who manages the Page, then try again and tick that Page. If it still fails, contact us.",
     cta: 'Continue to Facebook',
   },
 };
