@@ -70,7 +70,7 @@ const ALL_PAGES: PublicPage[] = [
   {
     path: '/how-it-works',
     nav: 'How it works',
-    title: 'WhatsApp, Instagram and Facebook in One Inbox | Shwari Agents',
+    title: 'WhatsApp, Instagram, Facebook in One Inbox | Shwari Agents',
     desc: 'See how one inbox for WhatsApp, Instagram, Messenger, Telegram and web chat takes a customer from first message to booking, order and receipt.',
     h1: 'One inbox for WhatsApp, Instagram and Facebook, from first message to receipt.',
     intro: 'Customers write wherever they already are. Every conversation lands in one inbox, and an agent takes it from the question to the booking or order.',
