@@ -26,7 +26,7 @@ export function Home({ onStart }: { onStart: () => void }) {
   return (
     <>
       <section className="lp-w lp-home-hero">
-        <p className="lp-approved"><BadgeCheck size={20} aria-hidden="true" /> Approved by Meta</p>
+        <p className="lp-approved"><BadgeCheck size={20} aria-hidden="true" /> Approved by Meta for WhatsApp, Instagram and Facebook</p>
         <div className="lp-home-head">
           <h1 className="lp-h1">An AI team that answers your customers, takes the order and gets you paid.</h1>
           <div className="lp-home-intro">
@@ -107,7 +107,8 @@ export function Home({ onStart }: { onStart: () => void }) {
           <div>
             <h2 className="lp-title">Approved by Meta. Open to your business.</h2>
             <p>
-              Create an account and connect your channels through Meta’s own sign-in. No tester invitation needed.
+              Create an account and connect WhatsApp, Instagram and Facebook through Meta’s own sign-in. No tester
+              invitation needed.
               {FREE_BETA && ` ${TEST_DATA_NOTICE}`}
             </p>
             {FREE_BETA && (

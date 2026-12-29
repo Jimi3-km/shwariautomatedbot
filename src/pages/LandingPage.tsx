@@ -229,7 +229,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                   ))}
                 </ul>
                 <p className="lp-small">
-                  Shwari is approved by Meta. WhatsApp, Instagram and Messenger connect through Meta&rsquo;s own sign-in, and you do not need to be added as a tester.
+                  Shwari is approved by Meta for WhatsApp, Instagram and Facebook. They connect through Meta&rsquo;s own sign-in, and you do not need to be added as a tester.
                 </p>
               </Reveal>
             </div>

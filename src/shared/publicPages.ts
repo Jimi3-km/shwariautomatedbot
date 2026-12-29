@@ -34,9 +34,9 @@ const ALL_PAGES: PublicPage[] = [
     path: '/',
     nav: 'Home',
     title: 'Shwari Agents: AI team for bookings, orders and customer chats',
-    desc: 'Approved by Meta. AI agents answer your customers on WhatsApp, Instagram, Messenger, Telegram and web chat, take bookings and orders, and send invoices. ' + (FREE_BETA ? 'Free beta.' : 'Pay per booking.'),
+    desc: 'Approved by Meta for WhatsApp, Instagram and Facebook. AI agents answer your customers on WhatsApp, Instagram, Messenger, Telegram and web chat, take bookings and orders, and send invoices. ' + (FREE_BETA ? 'Free beta.' : 'Pay per booking.'),
     h1: 'An AI team that answers your customers, takes the order and gets you paid.',
-    intro: 'Shwari Agents is six AI agents working from your own catalogue. They answer on WhatsApp, Instagram, Messenger, Telegram and web chat, record orders and bookings, and send invoices and receipts. Shwari is approved by Meta.',
+    intro: 'Shwari Agents is six AI agents working from your own catalogue. They answer on WhatsApp, Instagram, Messenger, Telegram and web chat, record orders and bookings, and send invoices and receipts. Shwari is approved by Meta for WhatsApp, Instagram and Facebook.',
     points: ['Answers from your own price list and services', 'Takes bookings and orders', FREE_BETA ? 'Free beta, first month free when paid plans open' : 'You pay per booking or order, with a monthly cap'],
   },
   {
