@@ -11,7 +11,8 @@ import { BrowserFrame, PhoneFrame, Shot, DemoVideo } from '../components/landing
 import { SaleExplainer } from '../components/landing/SaleExplainer';
 import { AlertsExplainer, MarketingExplainer } from '../components/landing/Explainers';
 import { Flow, ScreenTour } from '../components/landing/Visuals';
-import { HeroArt, HomeFloats, ChannelStrip } from '../components/landing/HeroArt';
+import { HeroArt } from '../components/landing/HeroArt';
+import { Home } from '../components/landing/Home';
 import { PricingTable } from '../components/landing/Pricing';
 import { PUBLIC_PAGES, publicPage, BOOK_CALL_URL, FREE_BETA, TEST_DATA_NOTICE, type PublicPage } from '../shared/publicPages';
 
@@ -168,43 +169,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
       </nav>
 
       <main id="main">
-        {/* ── Hero ───────────────────────────────────────────────── */}
-        {page.path === '/' && (
-        <section className="lp-hero">
-          <div className="lp-w lp-hero-grid">
-            <div className="lp-hero-copy">
-              <p className="lp-kicker">{FREE_BETA ? 'Free beta for businesses that sell in chats' : 'For businesses that sell in chats'}</p>
-              <h1 className="lp-h1">An AI team that <span className="lp-hl">answers</span> your customers, takes the order and gets you paid.</h1>
-              <p className="lp-sub">
-                Shwari Agents is six AI agents working from your own catalogue. They answer on WhatsApp,
-                Instagram, Messenger, Telegram and web chat, record orders and bookings, and send
-                invoices and receipts. Customers pay you directly.
-              </p>
-              {FREE_BETA && (
-                <p className="lp-sub">
-                  Invent a business and run it for 90 days. Free during the beta, and your first month is
-                  free when paid plans open. Made-up details only.
-                </p>
-              )}
-              <div className="lp-hero-actions">
-                <button type="button" onClick={go} className="lp-primary-btn lp-lg">Start Free <ArrowRight size={16} aria-hidden="true" /></button>
-                <a href="/how-it-works" className="lp-outline-btn lp-lg">See how a sale happens</a>
-              </div>
-              <ChannelStrip />
-            </div>
-            <div className="lp-hero-media">
-              <HomeFloats />
-              <BrowserFrame label="The dashboard">
-                <DemoVideo
-                  name="tour" w={960} h={452}
-                  label="A tour of the Shwari Agents dashboard: Overview, Inbox, Leads, Marketing, Analytics and the AI team"
-                />
-              </BrowserFrame>
-              <p className="lp-caption">The real dashboard, captured from a live business. Customer names, numbers and messages are replaced with demo values.</p>
-            </div>
-          </div>
-        </section>
-        )}
+        {page.path === '/' && <Home onStart={go} />}
         {page.path !== '/' && (
           <header className="lp-section lp-page-head">
             <div className="lp-w lp-head-grid">
@@ -226,22 +191,6 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
         )}
         {page.path !== '/' && (
           <section className="lp-flow-band"><div className="lp-w"><Flow path={page.path} /></div></section>
-        )}
-
-        {page.path === '/' && (
-          <section className="lp-section lp-section-alt">
-            <div className="lp-w">
-              <h2 className="lp-h2">See how it works.</h2>
-              <ul className="lp-team">
-                {PUBLIC_PAGES.slice(1).map((p) => (
-                  <li key={p.path} className="lp-agent">
-                    <h3><a href={p.path}>{p.nav}</a></h3>
-                    <p>{p.desc}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
         )}
 
         {page.path === '/pricing' && <PricingTable />}
@@ -280,7 +229,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                   ))}
                 </ul>
                 <p className="lp-small">
-                  WhatsApp, Instagram and Messenger connect through Meta&rsquo;s own sign-in, so they depend on Meta approving the account.
+                  Shwari is approved by Meta. WhatsApp, Instagram and Messenger connect through Meta&rsquo;s own sign-in, and you do not need to be added as a tester.
                 </p>
               </Reveal>
             </div>
@@ -575,6 +524,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
         )}
 
         {/* ── CTA ────────────────────────────────────────────────── */}
+        {page.path !== '/' && (
         <section className="lp-cta">
           <div className="lp-w">
             <Reveal>
@@ -592,6 +542,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
             </Reveal>
           </div>
         </section>
+        )}
       </main>
 
       {/* ── Footer ───────────────────────────────────────────────── */}

@@ -93,7 +93,7 @@ Rules of thumb:
 
 | Workflow | Asset | Kind |
 |---|---|---|
-| The product at a glance | `tour.webm` / `tour.mp4` | Video from real screens |
+| The product at a glance | `app/inbox.webp` (home page); spare `tour.webm` / `tour.mp4` | Screenshot |
 | Message to receipt (the whole sale) | `src/components/landing/SaleExplainer.tsx` | Explainer in code |
 | One inbox across channels; Take over | `inbox.webp` | Screenshot |
 | Leads board | `leads.webp` | Screenshot |
@@ -249,8 +249,10 @@ Rules:
 - Delivery tracking, stock reservation, a daily brief, campaigns, reviews
   requests. On the roadmap, not built.
 - A native Android or iOS app. It is the dashboard in a phone browser.
-- That WhatsApp, Instagram or Messenger are guaranteed to work for a new
-  business. They depend on Meta approving the account; say so.
+- Which Meta channels or permissions were approved, until someone has checked
+  the Meta dashboard. What may be said (the owner, 28 Dec 2026): Shwari is
+  approved by Meta, and a business can connect through Meta's sign-in without
+  being added as a tester. No Meta logo, and never "Meta partner".
 - Response times, uptime, "24/7", conversion rates, time saved, number of
   customers or messages, or any other figure nobody measured.
 - Testimonials, customer logos, case studies or awards. Prices only as the

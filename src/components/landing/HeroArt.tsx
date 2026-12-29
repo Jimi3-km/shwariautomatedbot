@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  MessageCircle, Instagram, Facebook, Send, Globe, CalendarCheck, Receipt, Wallet, ShieldCheck,
+  Instagram, CalendarCheck, Receipt, Wallet, ShieldCheck,
   Sparkles, ShoppingBag, LifeBuoy, CalendarDays, Megaphone, Bell, ThumbsUp, Image as ImageIcon,
   Users, PlusCircle, Gauge,
 } from 'lucide-react';
@@ -72,10 +72,6 @@ const SCENES: Record<string, Scene> = {
   },
 };
 
-const CHANNELS: [Icon, string][] = [
-  [MessageCircle, 'WhatsApp'], [Instagram, 'Instagram'], [Facebook, 'Messenger'], [Send, 'Telegram'], [Globe, 'Web chat'],
-];
-
 const AGENTS: [Icon, string][] = [
   [ShoppingBag, 'Sales'], [LifeBuoy, 'Support'], [CalendarDays, 'Bookings'], [Receipt, 'Orders'], [Megaphone, 'Marketing'],
 ];
@@ -137,23 +133,5 @@ export function HeroArt({ path }: { path: string }) {
       </div>
       {s.cards.map((c, i) => <FloatCard key={c[1]} card={c} className={`lp-pos-${i} lp-delay-${i}`} />)}
     </div>
-  );
-}
-
-/** Cards that sit over the corners of the dashboard video on the home page. */
-export function HomeFloats() {
-  return (
-    <div aria-hidden="true">
-      <FloatCard card={[MessageCircle, 'New enquiry', '"Can I book Saturday?"', 'info']} className="lp-home-a lp-delay-0" />
-      <FloatCard card={[Wallet, 'KES 3,500 confirmed', 'Receipt sent', 'ok']} className="lp-home-b lp-delay-2" />
-    </div>
-  );
-}
-
-export function ChannelStrip() {
-  return (
-    <ul className="lp-strip" aria-label="Channels">
-      {CHANNELS.map(([I, name]) => <li key={name}><I size={16} /> {name}</li>)}
-    </ul>
   );
 }
