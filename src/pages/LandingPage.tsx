@@ -536,7 +536,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                 <h2>Start with your own catalogue.</h2>
                 <p>
                   Create an account, tell Shwari about your business and connect a channel.
-                  {FREE_BETA ? TEST_DATA_NOTICE : ''}
+                  {FREE_BETA && ` ${TEST_DATA_NOTICE}`}
                 </p>
                 <button type="button" onClick={go} className="lp-primary-btn lp-lg">Start Free <ArrowRight size={16} aria-hidden="true" /></button>
                 {FREE_BETA && (
