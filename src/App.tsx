@@ -12,7 +12,15 @@ import {
 
 // Signed-in users never need the marketing page, and a finished workspace
 // never needs the wizard, so neither is in the main bundle.
-const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })));
+const loadLanding = () => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage }));
+const LazyLanding = lazy(loadLanding);
+let readyLanding: Awaited<ReturnType<typeof loadLanding>>['default'] | null = null;
+/** Fetch the landing page before the app starts, so it replaces the ready-made HTML without a spinner. */
+export const preloadLanding = () => loadLanding().then((m) => { readyLanding = m.default; });
+function LandingPage(props: React.ComponentProps<typeof LazyLanding>) {
+  const Page = readyLanding ?? LazyLanding;
+  return <Page {...props} />;
+}
 const Onboarding = lazy(() => import('./pages/Onboarding').then((m) => ({ default: m.Onboarding })));
 const Platform = lazy(() => import('./pages/Platform').then((m) => ({ default: m.Platform })));
 const ConnectResult = lazy(() => import('./components/ConnectHelp').then((m) => ({ default: m.ConnectResult })));
@@ -55,6 +63,16 @@ function clearInvite(): void {
   try { localStorage.removeItem(INVITE_KEY); } catch { /* nothing to clear */ }
 }
 captureInvite();
+
+/**
+ * A plain visit to the home page with nobody signed in on this browser. The
+ * landing page can be shown at once: checking for a session will find none.
+ */
+function plainHomeVisit(): boolean {
+  const { pathname, search, hash } = window.location;
+  if (pathname !== '/' || search || hash || pendingInvite()) return false;
+  try { return !localStorage.getItem('shwari-dashboard-auth'); } catch { return false; }
+}
 import type { Me } from './types';
 import { legalRoute } from './pages/legalRoute';
 import { publicPage } from './shared/publicPages';
@@ -86,6 +104,7 @@ export default function App() {
   const [inviteNote, setInviteNote] = useState<{ tone: 'info' | 'error'; text: string } | null>(null);
   // Read once, before anything rewrites the address bar.
   const [returned, setReturned] = useState(connectReturn);
+  const [plainHome] = useState(plainHomeVisit);
 
   // Say what the invitation is for before the person has signed in.
   useEffect(() => {
@@ -240,6 +259,8 @@ export default function App() {
     content = <PublicBooking slug={decodeURIComponent(bookingMatch[1])} />;
   } else if (marketing && marketing.path !== '/') {
     content = <LandingPage onSignedIn={loadSession} signedIn={status !== 'signed-out' && status !== 'booting'} />;
+  } else if (status === 'booting' && plainHome) {
+    content = <LandingPage onSignedIn={loadSession} />;
   } else if (status === 'booting') {
     content = <Centered><LoadingState label="Starting…" /></Centered>;
   } else if (status === 'error') {
