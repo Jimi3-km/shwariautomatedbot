@@ -60,6 +60,18 @@ export async function resolveChannel(
   };
 }
 
+/** Whether a business here has connected this Instagram account. Throws if it cannot tell. */
+export async function isClientAccount(accountId: string): Promise<boolean> {
+  const { data, error } = await serviceClient
+    .from('channels')
+    .select('id')
+    .eq('channel_type', 'instagram')
+    .eq('channel_account_id', accountId)
+    .limit(1);
+  if (error) throw new Error('channel lookup failed');
+  return (data?.length ?? 0) > 0;
+}
+
 /**
  * What webhook_events records about an event beyond the claim itself.
  *

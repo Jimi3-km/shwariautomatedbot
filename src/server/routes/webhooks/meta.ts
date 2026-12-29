@@ -5,8 +5,8 @@ import { parseMetaWebhook, parseWhatsAppReceipts } from '../../channels/meta/par
 import { recordAlertReceipts } from '../../services/alerts.js';
 import { parseMetaComments } from '../../channels/meta/comments.js';
 import { handleComment } from '../../services/comments.js';
-import { forwardReels } from '../../channels/meta/forwardReels.js';
-import { resolveChannel, normalize } from '../../services/inbound.js';
+import { splitReels } from '../../channels/meta/forwardReels.js';
+import { resolveChannel, normalize, isClientAccount } from '../../services/inbound.js';
 import { processInbound } from '../../services/pipeline.js';
 import { runInBackground } from '../../services/background.js';
 import { housekeeping } from '../../services/followUps.js';
@@ -78,7 +78,12 @@ metaWebhookRouter.post('/webhooks/meta', (req: Request, res: Response) => {
   res.sendStatus(200);
 
   void runInBackground('webhooks/meta', async () => {
-    await handleEvents(await forwardReels(payload));
+    const { rest, sending } = await splitReels(payload, isClientAccount);
+    try {
+      await handleEvents(rest);
+    } finally {
+      await sending;
+    }
     await housekeeping();
   });
 });

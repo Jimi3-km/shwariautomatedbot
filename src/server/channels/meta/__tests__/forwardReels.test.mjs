@@ -9,7 +9,15 @@
 
 import assert from 'node:assert';
 
-const { forwardReels } = await import('../forwardReels.ts');
+const { splitReels } = await import('../forwardReels.ts');
+
+let isClient;
+/** Split, then wait for delivery, as one step for the tests that need both. */
+async function forwardReels(body) {
+  const { rest, sending } = await splitReels(body, async () => isClient());
+  await sending;
+  return rest;
+}
 
 let pass = 0;
 let fail = 0;
@@ -27,6 +35,7 @@ async function t(name, fn) {
   sent = [];
   warnings = [];
   answer = ok;
+  isClient = () => false;
   Object.assign(process.env, {
     REEL_AGENT_IG_ID: 'agent-account',
     REEL_AGENT_URL: 'https://agent.example/private-path',
@@ -112,6 +121,29 @@ await t('never logs the address or the secret', async () => {
   await forwardReels(both);
   assert.ok(warnings.length > 0);
   assert.ok(!/private-path|agent-secret/.test(warnings.join(' ')));
+});
+
+await t('never sends on an account a business has connected', async () => {
+  isClient = () => true;
+  assert.strictEqual(await forwardReels(both), both);
+  assert.strictEqual(sent.length, 0);
+});
+
+await t('sends nothing when the account cannot be checked', async () => {
+  isClient = () => {
+    throw new Error('database down');
+  };
+  assert.strictEqual(await forwardReels(both), both);
+  assert.strictEqual(sent.length, 0);
+});
+
+await t('does not make the other accounts wait for the agent', async () => {
+  let release;
+  answer = () => new Promise((resolve) => (release = () => resolve(ok())));
+  const { rest, sending } = await splitReels(both, async () => false);
+  assert.deepStrictEqual(rest, { object: 'instagram', entry: [SHOP] });
+  release();
+  await sending;
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

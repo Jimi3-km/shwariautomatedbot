@@ -3,7 +3,8 @@
  *
  * A Meta app delivers every Instagram message to one address: this server.
  * One account on the app belongs to a personal agent rather than to a business
- * here, so its entries are sent on and removed, and never reach a tenant.
+ * here, so its entries are sent on and removed, and never reach a tenant. An
+ * account a business has connected is never sent on, whatever the settings say.
  *
  * Off unless all three REEL_AGENT_* settings are present. Call it only after
  * the signature check: it trusts the body it is given.
@@ -13,20 +14,43 @@ const ATTEMPTS = 2;
 /** Two tries must fit well inside the 60-second function limit. */
 const TIMEOUT_MS = 20_000;
 
-/** Returns the body without the forwarded entries; the same object when there are none. Never throws. */
-export async function forwardReels(body: unknown): Promise<unknown> {
+export interface Split {
+  /** The body this server should handle: the same object when nothing is sent on. */
+  rest: unknown;
+  /** Delivery to the agent. Never rejects. Run it beside the handling of `rest`, not before. */
+  sending: Promise<void>;
+}
+
+/** Never throws. When it cannot tell whether the account is a client's, nothing is sent on. */
+export async function splitReels(
+  body: unknown,
+  isClientAccount: (accountId: string) => Promise<boolean>
+): Promise<Split> {
+  const keep: Split = { rest: body, sending: Promise.resolve() };
   const id = (process.env.REEL_AGENT_IG_ID ?? '').trim();
   const url = (process.env.REEL_AGENT_URL ?? '').trim();
   const secret = (process.env.REEL_AGENT_SECRET ?? '').trim();
   const root = body as { object?: unknown; entry?: unknown } | null;
-  if (!id || !url || !secret || root?.object !== 'instagram' || !Array.isArray(root.entry)) return body;
+  if (!id || !url || !secret || root?.object !== 'instagram' || !Array.isArray(root.entry)) return keep;
 
   const isMine = (entry: { id?: unknown } | null) => String(entry?.id) === id;
   const mine = root.entry.filter(isMine);
-  if (!mine.length) return body;
+  if (!mine.length) return keep;
 
-  await send(url, JSON.stringify({ secret, event: { entry: mine } }));
-  return { ...root, entry: root.entry.filter((entry) => !isMine(entry)) };
+  try {
+    if (await isClientAccount(id)) {
+      console.warn('[webhooks/meta] REEL_AGENT_IG_ID is a connected business account; nothing was sent on');
+      return keep;
+    }
+  } catch {
+    console.warn('[webhooks/meta] could not check the reel agent account; nothing was sent on');
+    return keep;
+  }
+
+  return {
+    rest: { ...root, entry: root.entry.filter((entry) => !isMine(entry)) },
+    sending: send(url, JSON.stringify({ secret, event: { entry: mine } })),
+  };
 }
 
 async function send(url: string, body: string): Promise<void> {
