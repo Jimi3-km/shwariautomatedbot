@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { build } from 'vite';
+import react from '@vitejs/plugin-react';
 import { PUBLIC_PAGES, FREE_BETA, TEST_DATA_NOTICE } from '../src/shared/publicPages.ts';
 
 const ORIGIN = 'https://ai.tryavora.space';
@@ -22,6 +25,8 @@ const ORG_LD = {
   name: 'Shwari Agents',
   url: ORIGIN,
   logo: `${ORIGIN}/icon-512.png`,
+  description: 'AI agents that answer customers on WhatsApp, Instagram and Facebook, and take bookings and orders for small businesses.',
+  address: { '@type': 'PostalAddress', addressLocality: 'Nairobi', addressCountry: 'KE' },
   sameAs: ['https://www.instagram.com/shwari.agents/'],
 };
 
@@ -38,48 +43,38 @@ const APP_LD = {
   '@type': 'SoftwareApplication',
   name: 'Shwari Agents',
   applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Web, iOS, Android',
+  operatingSystem: 'Web browser',
   url: ORIGIN,
+  ...(FREE_BETA ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'KES' } } : {}),
 };
 
-const FAQ_LD = {
+const faqLd = (faq) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'What channels does Shwari Agents support?',
-      acceptedAnswer: { '@type': 'Answer', text: 'WhatsApp Business, Instagram DMs, Telegram, Email (Brevo), and Webchat.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'How does the booking website work?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Each business gets a customizable public page at /b/your-slug with services, products, galleries, and embedded AI webchat.' },
-    },
+  mainEntity: faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+});
+
+const crumbLd = (p) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` },
+    { '@type': 'ListItem', position: 2, name: p.nav, item: `${ORIGIN}${p.path}` },
   ],
-};
+});
 
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const nav = PUBLIC_PAGES.map((p) => `<a href="${p.path}">${p.nav}</a>`).join(' ');
-
 const PAGES = [
   ...PUBLIC_PAGES.map((p) => ({
     route: p.path,
     title: esc(p.title),
     desc: esc(p.desc),
-    h1: esc(p.h1),
-    body: `<p>${esc(p.intro)}</p><ul>${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><nav>${nav}</nav>`,
-    ld: [SITE_LD, ORG_LD, APP_LD],
+    landing: true,
+    ld: [SITE_LD, ORG_LD, APP_LD, ...(p.path === '/' ? [] : [crumbLd(p)]), ...(p.path === '/faq' ? [faqLd(p.faq)] : [])],
   })),
   {
-    route: '/faq',
-    title: 'FAQ — Shwari Agents',
-    desc: 'Frequently asked questions about Shwari Agents.',
-    h1: 'Frequently Asked Questions',
-    body: '<p>Find answers on channels, booking websites, AI agents, and data protection.</p>',
-    ld: [ORG_LD, FAQ_LD],
-  },
-  {
+    // The app shows its home page here, so search engines are kept out.
+    noindex: true,
     route: '/about',
     title: 'About — Shwari Agents',
     desc: `About Shwari Agents, operated by ${LEGAL_OPERATOR}.`,
@@ -88,6 +83,7 @@ const PAGES = [
     ld: [ORG_LD],
   },
   {
+    noindex: true,
     route: '/contact',
     title: 'Contact — Shwari Agents',
     desc: 'Contact Shwari Agents support and privacy team.',
@@ -138,13 +134,41 @@ const PAGES = [
 ];
 
 // Generate sitemap.xml
-const listed = PAGES.filter((p) => !/PLACEHOLDER|DRAFT/.test(p.title + p.body));
+const listed = PAGES.filter((p) => !p.noindex && !/PLACEHOLDER|DRAFT/.test(p.title + (p.body ?? '')));
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(
   (p) => `  <url><loc>${ORIGIN}${p.route}</loc></url>`
 ).join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'), sitemap);
 
+/**
+ * Render the real landing page, so search engines read what people read.
+ * The page asks the browser where it is, so give it the little it needs.
+ */
+async function landingRenderer() {
+  const outDir = path.resolve(process.cwd(), 'node_modules/.cache/landing-ssr');
+  await build({
+    configFile: false,
+    logLevel: 'warn',
+    plugins: [react()],
+    build: { ssr: 'src/landing-ssr.tsx', outDir, emptyOutDir: true, copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'landing.mjs' } } },
+  });
+  globalThis.document = { documentElement: { setAttribute() {} }, querySelector: () => null };
+  globalThis.window = { location: { pathname: '/', search: '', hash: '', origin: ORIGIN } };
+  const { renderLanding } = await import(pathToFileURL(path.join(outDir, 'landing.mjs')).href);
+  return (route) => {
+    window.location.pathname = route;
+    const html = renderLanding();
+    if (!html.includes('<h1')) throw new Error(`Landing page ${route} rendered without a heading`);
+    return html;
+  };
+}
+
+// The home page's file also answers every dashboard address, so hide the
+// ready-made page from people who are signed in or going somewhere else.
+const HIDE_STATIC = `<script>try{if(location.pathname!=='/'||localStorage.getItem('shwari-dashboard-auth'))document.documentElement.classList.add('no-static')}catch(e){}</script><style>.no-static [data-static]{display:none}</style>`;
+
 if (fs.existsSync(path.join(DIST, 'index.html'))) {
+  const renderRoute = await landingRenderer();
   const baseHtml = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap);
 
@@ -165,17 +189,19 @@ if (fs.existsSync(path.join(DIST, 'index.html'))) {
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="${ORIGIN}/og-image.png" />
-    ${ldScripts}`;
+    ${ldScripts}${p.route === '/' ? `\n    ${HIDE_STATIC}` : ''}`;
 
     let html = baseHtml
       .replace(/<meta\s+name="description"[^>]*>/gi, '')
       .replace(/<meta\s+(?:property|name)="(?:og|twitter):[^"]*"[^>]*>/gi, '')
       .replace(/<link\s+rel="canonical"[^>]*>/gi, '')
       .replace(/<noscript>\s*<main[\s\S]*?<\/noscript>/i, '')
-      .replace(/<title>.*?<\/title>/i, headInject);
+      .replace(/<title>.*?<\/title>/i, () => headInject);
     html = html.replace(
       '<div id="root"></div>',
-      `<div id="root"><main style="max-width:780px;margin:0 auto;padding:40px 20px;font-family:sans-serif"><h1>${p.h1}</h1>${p.body}</main></div>`
+      () => p.landing
+        ? `<div id="root"><div data-static>${renderRoute(p.route)}</div></div>`
+        : `<div id="root"><main style="max-width:780px;margin:0 auto;padding:40px 20px;font-family:sans-serif"><h1>${p.h1}</h1>${p.body}</main></div>`
     );
 
     const outDir = p.route === '/' ? DIST : path.join(DIST, p.route.slice(1));

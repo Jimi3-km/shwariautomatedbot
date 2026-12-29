@@ -1,6 +1,7 @@
 import React from 'react';
 import { BadgeCheck } from 'lucide-react';
-import { BOOK_CALL_URL, FREE_BETA, TEST_DATA_NOTICE } from '../../shared/publicPages';
+import { BOOK_CALL_URL, FREE_BETA, HOME_FAQ, TEST_DATA_NOTICE, publicPage } from '../../shared/publicPages';
+import { FaqList } from './Sections';
 
 /**
  * The home page, from the hero to the closing call. Every picture is a real
@@ -28,7 +29,7 @@ export function Home({ onStart }: { onStart: () => void }) {
       <section className="lp-w lp-home-hero">
         <p className="lp-approved"><BadgeCheck size={20} aria-hidden="true" /> Approved by Meta for WhatsApp, Instagram and Facebook</p>
         <div className="lp-home-head">
-          <h1 className="lp-h1">An AI team that answers your customers, takes the order and gets you paid.</h1>
+          <h1 className="lp-h1">{publicPage('/')!.h1}</h1>
           <div className="lp-home-intro">
             <p className="lp-sub">
               Six agents work from your own catalogue, on WhatsApp, Instagram, Messenger, Telegram and
@@ -101,6 +102,27 @@ export function Home({ onStart }: { onStart: () => void }) {
           <a href="/your-staff">Staff roles, alerts and your phone</a>
         </div>
       </section>
+
+      <section className="lp-w lp-home-block lp-home-team">
+        <div>
+          <h2 className="lp-title">WhatsApp automation that knows when to stop</h2>
+        </div>
+        <div className="lp-home-text">
+          <p>
+            Most WhatsApp chatbots send menus and fixed replies. Shwari’s agents read what the customer wrote, look it
+            up in your catalogue and diary, and record the booking or order. When someone is upset, wants a refund or
+            asks for a person, you or your staff take over.
+          </p>
+          <p>
+            They are set to reply in the customer’s own language, including Swahili, and customers can pay online by
+            M-Pesa or card.
+          </p>
+          <a href="/whatsapp-automation">WhatsApp automation for small businesses</a>
+          <a href="/whatsapp-chatbot-kenya">WhatsApp chatbot for Kenyan businesses</a>
+        </div>
+      </section>
+
+      <FaqList faq={HOME_FAQ} title="Common questions" />
 
       <section className="lp-w lp-home-end">
         <div className="lp-home-end-box">

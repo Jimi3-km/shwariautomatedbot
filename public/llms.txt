@@ -1,15 +1,14 @@
 # Shwari Agents (ai.tryavora.space)
 
-> Multi-tenant AI sales, booking, and customer operations platform for WhatsApp, Instagram, Telegram, Email, and Webchat.
+> AI agents for small businesses. They answer customers on WhatsApp, Instagram, Messenger, Telegram and web chat, take bookings and orders, and send invoices and receipts. Approved by Meta for WhatsApp, Instagram and Facebook. Run from Nairobi, Kenya. Not related to M-Shwari, the savings and loan service.
 
-## Public Pages
-- [Home](https://ai.tryavora.space/): Platform overview and live product tour.
-- [Features](https://ai.tryavora.space/features): Omnichannel AI agents, booking websites, product catalogues, invoices, and payments.
-- [FAQ](https://ai.tryavora.space/faq): Frequently asked questions.
-- [About](https://ai.tryavora.space/about): Company information.
-- [Contact](https://ai.tryavora.space/contact): Support and privacy contact.
-- [Privacy Policy](https://ai.tryavora.space/privacy): DRAFT for lawyer review.
-- [Terms of Service](https://ai.tryavora.space/terms): DRAFT for lawyer review.
-- [Cookie Policy](https://ai.tryavora.space/cookies): DRAFT for lawyer review.
-- [DPA](https://ai.tryavora.space/dpa): Data Processing Addendum (DRAFT for lawyer review).
-- [Subprocessors](https://ai.tryavora.space/subprocessors): Authorized subprocessors (DRAFT for lawyer review).
+## Public pages
+- [Home](https://ai.tryavora.space/): What Shwari does.
+- [WhatsApp automation](https://ai.tryavora.space/whatsapp-automation): What can be automated, what stays with a person, and how to set it up.
+- [WhatsApp chatbot in Kenya](https://ai.tryavora.space/whatsapp-chatbot-kenya): Swahili and English replies, and M-Pesa payments.
+- [How it works](https://ai.tryavora.space/how-it-works): From first message to receipt, and the five channels.
+- [Getting paid](https://ai.tryavora.space/getting-paid): M-Pesa and card payments, invoices and receipts.
+- [The team](https://ai.tryavora.space/ai-team): The six agents and their rules.
+- [Marketing](https://ai.tryavora.space/social-media): Scheduled Instagram and Facebook posts, with approval.
+- [Your staff](https://ai.tryavora.space/your-staff): Roles, alerts and the phone dashboard.
+- [Questions](https://ai.tryavora.space/faq): Answers on setup, languages, payments and cost.

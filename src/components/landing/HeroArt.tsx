@@ -30,6 +30,26 @@ const SCENES: Record<string, Scene> = {
       [Receipt, 'Receipt sent', 'PDF on your letterhead', 'ok'],
     ],
   },
+  '/whatsapp-automation': {
+    label: 'A customer orders on WhatsApp, the agent records the order and sends an invoice',
+    who: 'Peter Kamau', status: 'WhatsApp · agent replying',
+    lines: [['in', 'How much is the large frame?'], ['out', 'KES 2,500. Would you like one?'], ['in', 'Yes, two please'], ['out', 'Order recorded. Here is your invoice.']],
+    cards: [
+      [ShoppingBag, 'Order recorded', 'Two items', 'accent'],
+      [Receipt, 'Invoice sent', 'PDF in the chat', 'info'],
+      [Users, 'Take over', 'You or your staff, any time', 'ok'],
+    ],
+  },
+  '/whatsapp-chatbot-kenya': {
+    label: 'A customer writes in Swahili and the agent books a slot in Swahili',
+    who: 'Jane Wanjiru', status: 'WhatsApp · agent replying',
+    lines: [['in', 'Habari, mna nafasi Jumamosi?'], ['out', 'Ndiyo, saa 4 asubuhi au saa 8 mchana. Ipi inakufaa?'], ['in', 'Saa 4 asubuhi'], ['out', 'Sawa, nimekuwekea Jumamosi saa 4 asubuhi.']],
+    cards: [
+      [CalendarCheck, 'Booking recorded', 'Saturday, 10:00', 'accent'],
+      [Wallet, 'M-Pesa or card', 'By payment link', 'ok'],
+      [Receipt, 'Receipt sent', 'PDF on your letterhead', 'info'],
+    ],
+  },
   '/getting-paid': {
     label: 'A customer pays the business directly and gets a receipt',
     who: 'Amani Home Studio', status: 'Payment request',

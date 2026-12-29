@@ -15,6 +15,13 @@
             "schedule": "30 2 * * *"
         }
     ],
+    "redirects": [
+        {
+            "source": "/pricing",
+            "destination": "/",
+            "permanent": false
+        }
+    ],
     "rewrites": [
         {
             "source": "/api/(.*)",

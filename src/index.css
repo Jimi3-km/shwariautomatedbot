@@ -1929,6 +1929,20 @@ select.field.board-move {
   .lp-sub { max-width: none; }
 }
 
+/* Written sections and questions: heading on the left, answer on the right. */
+.lp-prose { padding-top: clamp(32px, 4vw, 56px); }
+.lp-prose > section { display: flex; flex-wrap: wrap; gap: 8px 72px; padding: clamp(32px, 4vw, 48px) 0; border-top: 1px solid var(--lp-border); }
+.lp-prose > section > h2 { flex: 1 1 300px; min-width: 0; }
+.lp-prose > section > div { flex: 2 1 460px; min-width: 0; }
+.lp .lp-prose p, .lp .lp-home-text p { font-size: 17px; color: var(--lp-t2); max-width: 66ch; margin-bottom: 16px; }
+.lp .lp-prose li { position: relative; padding: 6px 0 6px 22px; color: var(--lp-t2); max-width: 66ch; }
+.lp-prose li::before { content: ''; position: absolute; left: 4px; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--lp-accent-hi); }
+.lp .lp-prose a, .lp .lp-home-text a { display: block; font-weight: 600; padding: 8px 0; color: var(--lp-accent-hi); }
+.lp .lp-home-team > .lp-home-text { flex: 2 1 520px; }
+.lp-faq { padding-bottom: clamp(32px, 4vw, 56px); }
+.lp-faq > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px 72px; margin-top: 24px; }
+.lp .lp-faq p { color: var(--lp-t2); max-width: 60ch; }
+
 /* ── Sections ────────────────────────────────────────────────────── */
 .lp-section { padding: clamp(72px, 9vw, 128px) 0; }
 /* A page's own heading sits close to what it introduces. */

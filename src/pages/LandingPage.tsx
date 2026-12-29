@@ -13,6 +13,7 @@ import { AlertsExplainer, MarketingExplainer } from '../components/landing/Expla
 import { Flow, ScreenTour } from '../components/landing/Visuals';
 import { HeroArt } from '../components/landing/HeroArt';
 import { Home } from '../components/landing/Home';
+import { FaqList, Sections } from '../components/landing/Sections';
 import { PricingTable } from '../components/landing/Pricing';
 import { PUBLIC_PAGES, publicPage, BOOK_CALL_URL, FREE_BETA, TEST_DATA_NOTICE, type PublicPage } from '../shared/publicPages';
 
@@ -69,7 +70,8 @@ function hasPendingInvite(): boolean {
   try { return Boolean(localStorage.getItem('shwari.pending_invite')); } catch { return false; }
 }
 
-const NAV = PUBLIC_PAGES.slice(1).map((p) => ({ href: p.path, label: p.nav }));
+const LINKS = PUBLIC_PAGES.slice(1).map((p) => ({ href: p.path, label: p.nav, footerOnly: p.footerOnly }));
+const NAV = LINKS.filter((l) => !l.footerOnly);
 
 const CHANNELS = [
   { icon: MessageCircle, name: 'WhatsApp Business', how: 'Approve access with Meta and your number is set up for you.' },
@@ -177,7 +179,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
                 <p className="lp-label">{page.nav}</p>
                 <h1 className="lp-h2">{page.h1}</h1>
                 <p className="lp-desc">{page.intro}</p>
-                <Ticks items={page.points} />
+                {page.points.length > 0 && <Ticks items={page.points} />}
                 <div className="lp-hero-actions">
                   <button type="button" onClick={go} className="lp-primary-btn lp-lg">Start Free <ArrowRight size={16} aria-hidden="true" /></button>
                   {FREE_BETA
@@ -189,12 +191,14 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
             </div>
           </header>
         )}
-        {page.path !== '/' && (
+        {page.path !== '/' && !page.footerOnly && (
           <section className="lp-flow-band"><div className="lp-w"><Flow path={page.path} /></div></section>
         )}
 
         {page.path === '/pricing' && <PricingTable />}
         <ScreenTour path={page.path} />
+        {page.sections && <Sections sections={page.sections} />}
+        {page.faq && <FaqList faq={page.faq} title={page.sections && 'Common questions'} />}
 
 
         {/* ── How a sale happens ─────────────────────────────────── */}
@@ -550,7 +554,7 @@ export function LandingPage({ onSignedIn, signedIn }: LandingPageProps) {
         <div className="lp-w lp-footer-row">
           <div className="lp-brand"><BrandMark size={24} /><span>Shwari Agents</span></div>
           <nav className="lp-footer-links" aria-label="Footer">
-            {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+            {LINKS.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
             <a href="/data-deletion">Delete your data</a>
