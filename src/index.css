@@ -1885,8 +1885,8 @@ select.field.board-move {
 .lp .lp-approved { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 20px; }
 .lp-approved svg { color: var(--highlight); }
 .lp-home-head { display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-end; }
-.lp .lp-home-head .lp-h1 { flex: 999 1 560px; min-width: 0; font-size: clamp(36px, 5.6vw, 66px); line-height: 1.04; letter-spacing: -0.035em; margin: 0; }
-.lp-home-intro { flex: 1 1 390px; min-width: 0; }
+.lp .lp-home-head .lp-h1 { flex: 999 1 560px; min-width: 0; font-size: clamp(36px, 4.6vw, 58px); line-height: 1.08; letter-spacing: -0.035em; margin: 0; }
+.lp-home-intro { flex: 1 1 340px; min-width: 0; }
 .lp .lp-home-intro .lp-sub { margin-bottom: 24px; }
 .lp .lp-home-screen { margin-top: clamp(32px, 4vw, 56px); }
 /* The capture is dark in both themes, so its box is too. */
