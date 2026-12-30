@@ -1,0 +1,44 @@
+{
+ "about": "a free setup call to get started",
+ "caption": "Not sure where to start? Book a free setup call and we set up Shwari with you, using your own catalogue.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "You like the idea but do not know where to start.",
+   "caption": "Where to start?",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "owner",
+     "text": "How do I set this up?"
+    }
+   ]
+  },
+  {
+   "say": "Book a free setup call.",
+   "caption": "Free setup call",
+   "mode": "badge",
+   "label": "Free setup call"
+  },
+  {
+   "say": "We set it up with you.",
+   "caption": "Set up with you",
+   "mode": "points",
+   "points": [
+    "Your catalogue",
+    "Your channels",
+    "Your team"
+   ]
+  },
+  {
+   "say": "Then talk to Shwari in plain language to change anything.",
+   "caption": "Change it any time",
+   "mode": "points",
+   "points": [
+    "Plain language",
+    "In the dashboard",
+    "On Telegram"
+   ]
+  }
+ ]
+}

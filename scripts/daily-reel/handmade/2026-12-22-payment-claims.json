@@ -1,0 +1,46 @@
+{
+ "about": "a customer says they have paid, and you check it in one place",
+ "caption": "No more digging through your phone to check a payment. When a customer says they have paid, Shwari turns it into a payment claim. You verify it, and they get a PDF receipt.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "A customer says they have paid. Now you are scrolling through your phone to check.",
+   "caption": "I have paid. Now what?",
+   "mode": "chat",
+   "bubbles": [
+    {"who": "customer", "text": "Hi, I have paid for my order"}
+   ]
+  },
+  {
+   "say": "With Shwari, that message becomes a payment claim on your dashboard.",
+   "caption": "It becomes a payment claim",
+   "mode": "chat",
+   "bubbles": [
+    {"who": "customer", "text": "Hi, I have paid for my order"},
+    {"who": "agent", "text": "Thank you. I have passed this to the team to check."}
+   ]
+  },
+  {
+   "say": "A person on your side checks it. That step stays with you.",
+   "caption": "You check it yourself",
+   "mode": "badge",
+   "label": "Checked by your team"
+  },
+  {
+   "say": "Then the customer gets a confirmation and a PDF receipt.",
+   "caption": "Confirmation and PDF receipt",
+   "mode": "chat",
+   "bubbles": [
+    {"who": "customer", "text": "Hi, I have paid for my order"},
+    {"who": "owner", "text": "All checked on our side."},
+    {"who": "agent", "text": "Here is your receipt as a PDF. Thank you."}
+   ]
+  },
+  {
+   "say": "Every payment claim in one place, and your staff can help without your phone.",
+   "caption": "One place for every claim",
+   "mode": "points",
+   "points": ["Payment claims in one place", "Your team verifies every payment", "Staff roles, no shared phone"]
+  }
+ ]
+}

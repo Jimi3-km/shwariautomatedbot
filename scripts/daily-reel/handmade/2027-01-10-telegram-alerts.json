@@ -1,0 +1,45 @@
+{
+ "about": "alerts on your own Telegram bot",
+ "caption": "Away from the dashboard? Shwari can send alerts to your own Telegram bot, so you know when something needs you.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "You are away from the dashboard when something needs you.",
+   "caption": "Away from your desk",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "I have paid for my order."
+    }
+   ]
+  },
+  {
+   "say": "Shwari sends an alert to your own Telegram bot.",
+   "caption": "Alert on Telegram",
+   "mode": "badge",
+   "label": "New payment claim"
+  },
+  {
+   "say": "In the dashboard you get pop-ups and a bell too.",
+   "caption": "In the dashboard too",
+   "mode": "points",
+   "points": [
+    "Pop-ups",
+    "A bell",
+    "Your own Telegram bot"
+   ]
+  },
+  {
+   "say": "You open it and deal with it.",
+   "caption": "You deal with it",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "owner",
+     "text": "Thanks, I am checking it now."
+    }
+   ]
+  }
+ ]
+}

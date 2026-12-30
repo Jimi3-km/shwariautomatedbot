@@ -1,0 +1,39 @@
+{
+ "about": "which channels work today and which need Meta",
+ "caption": "Web chat and Telegram work today. WhatsApp, Instagram and Messenger join once Meta approves your account.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "Where can Shwari answer?",
+   "caption": "Which channels",
+   "mode": "points",
+   "points": [
+    "Web chat",
+    "Telegram",
+    "WhatsApp, Instagram, Messenger"
+   ]
+  },
+  {
+   "say": "Web chat and Telegram work today.",
+   "caption": "Working today",
+   "mode": "badge",
+   "label": "Web chat and Telegram"
+  },
+  {
+   "say": "WhatsApp, Instagram and Messenger join once Meta approves your account.",
+   "caption": "Once Meta approves",
+   "mode": "badge",
+   "label": "Meta approval"
+  },
+  {
+   "say": "Every channel lands in one inbox.",
+   "caption": "One inbox",
+   "mode": "points",
+   "points": [
+    "Every channel",
+    "One place",
+    "You can take over any chat"
+   ]
+  }
+ ]
+}

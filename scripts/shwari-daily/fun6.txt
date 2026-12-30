@@ -1,0 +1,230 @@
+#09-01
+@September speaks at the staff meeting|I am a serious month. Please sit down.
+c *September* has the floor|Please sit down.
+b "I am *not* August"|There will be no more bananas on the till.
+b "I have *a folder*"|Nobody knows what is in it. It has tabs.
+b "There are *four of us* left"|October, November, December and me. December is not listening. December is wearing a hat.
+b "We will *count things*"|Who said "why"?
+e Meeting closed|There were biscuits. August ate them before he left.|Good morning, September
+@Excuses from a parcel that is late|I can explain.
+c "I *can explain*"|Says the late parcel.
+b "I was *early*, actually"|Then I went for a small walk.
+b "There was *a goat*"|I do not want to say more. The goat has family.
+b "I met *another parcel*"|Same tape. Same town. We talked.
+b "The rider *stopped for tea*"|I was in the bag. I could smell the mandazi. I am the victim here.
+e I am here now|You are welcome.|What was its excuse?
+@The group that plans the end of year party|It is September. There are already 94 messages.
+c The *party group*|It is September. There are 94 messages.
+t Message 3|The Date|Let us all choose a day|That was the last time everyone agreed.
+t Message 31|The Menu|Who eats goat?;;Who does not eat goat?;;What happened to the goat?|Do not ask.
+t Message 58|The Money|Send 1,500 to Beatrice;;~Beatrice has left the group|She came back. She was only changing her phone. We think.
+t Message 94|The Photo|~Someone has sent a chair|Ordered by accident. It is KSh 4,500.
+e See you in December|Bring a chair.|Tag Beatrice
+@If your body was a small shop|Open late. Understaffed.
+c Your *body* is a small shop|Open late. Understaffed.
+b *Knees:* need repair|The sign has said "back in five minutes" since 2024.
+b *Stomach:* deliveries at odd hours|Only biscuits. Who is ordering these?
+b *Brain:* 60 tabs, one worker|She is on her break. She has been on her break since two.
+b *Heart:* still open|Gives too many discounts. We love her.
+e Close for stock taking|Eight hours. With a pillow.|Which department is on strike?
+@The very honest job advert|We are looking for somebody. Anybody.
+c We are *hiring*|This time we will be honest.
+l You must|Find the end of the tape;;Lift things and say "it is light";;Know where the cat is;;Like people, until 3 pm
+b *Hours:* yes|All of them. Then some of the others.
+b *Pay:* also yes|Real money, on the day we said. That part is not a joke.
+b *Benefits*|Tea. Boxes. A view of a wall, but a good wall.
+e Apply inside|Mind the step. Everyone minds it after.|Tag who should apply
+@Sounds that make a seller stand up|Even in their sleep.
+c You are *asleep*|Then you hear this.
+b *A motorbike* slowing down|You are at the gate. You are in one slipper.
+b *Tape* in another room|"WHO IS USING THE GOOD TAPE?"
+b *Rain* on a tin roof|The washing. The boxes. The banner. In that order.
+b A *very quiet child*|There is glitter. You know there is glitter.
+b *Ping.* 5:58 am|"Hi dear, is this available?"
+e Go back to bed|You will not. But it is a nice idea.|What wakes you?
+@If your products wrote their own captions|We gave them the phone.
+c We gave them *the phone*|Your products write their own captions.
+b The candle: *"I am going out tonight"*|One like. It was the matches.
+b The mug: *"Full of myself"*|He is not wrong.
+b The mirror: *"I see you"*|We have asked it to delete this.
+b The rug: *"People walk all over me"*|Fourteen people sent a hug.
+b The umbrella: *"It is my month soon"*|It is stretching.
+e We have taken the phone back|The mug is upset.|Write one for yours
+#09-08
+@A dictionary of customer spelling|Happy Literacy Day. We understood every one.
+c *We understood you*|Every single time.
+b "Is this *aveilabo*"|Yes. In three colours.
+b "I want *the shoe with a hill*"|Size?
+b "Do you have *a chester drawers*"|Four drawers. Oak.
+b "*How match*"|It matches everything. It is also 1,900.
+b "*Kindly revert*"|Into what?
+e Spell it how you like|We are here for you, not for the exam.|Your best one below
+@How each person carries one small bag|From the shop to the car.
+c One small *bag*|From the shop to the car.
+b The *Swinger*|It is a cake. It was a cake.
+b The *Hugger*|It is a kettle. He loves it already.
+b The *Hanger*|On one finger. The finger is now blue. It is fine.
+b The *Hider*|Under the jacket. "If my wife asks, we have always had it."
+b The *Professional*|Six bags on one arm, phone on the shoulder, opens the door with a foot. Mother of three.
+e Which one are you?|Look at your finger.|Tag a hider
+@Fortune cookies for small business|Break one. Do not eat the paper.
+c Fortune *cookies*|For small shops. Break one.
+b "A tall stranger will ask *for a discount*"|He will also ask for a bag for it.
+b "You will find *what you lost*"|After you buy a new one.
+b "*Money* is coming"|It has taken the bus. It will change at Naivasha.
+b "A *great change* is near"|It is a fifty shilling note. You were looking for change.
+b "*Help!* I am in a cookie factory"|This one is not for you.
+e Lucky number: 38|Out of stock.|Which one is yours?
+@The world's shortest shop plays|Curtain up. Curtain down.
+c *Very short* plays|From very small shops.
+b *Play one*|"Is it washable?" "Yes." "Is it washed?" Silence. The lights go off.
+b *Play two*|A man lifts a vase. He looks at the price. He becomes very, very careful.
+b *Play three*|"I will pay tomorrow," said Tomorrow's customer. Tomorrow never came. It was a lovely set.
+b *Play four*|A woman says, "Just the bag." She leaves with a lamp, a rug and a friend.
+e Applause|The cat takes a bow. It was not in any of them.|Write one. Two lines
+@Texts between your two phones|The work one and the other one.
+c Your *two phones* text each other|They share a pocket.
+b Work: *"She took me to bed again"*|Home: "I know. I was there. On the floor."
+b Work: *"I have 41 hi's"*|Home: "I have one photo of a sunset and a dentist reminder."
+b Work: *"Do you ever ring?"*|Home: "Once. It was you."
+b Work: *"I am at 3%"*|Home: "She has the charger in you. I am at one."
+e They are both on silent now|Good night, both of you.|How many phones?
+@An apology from the snooze button|I only wanted to help.
+c "I only wanted *to help*"|The snooze button would like to speak.
+b "You *pressed me*"|Nobody mentions that.
+b "I gave you *nine minutes*"|You used them to dream you were already up. You had even had a shower.
+b "Then *I gave you nine more*"|I am generous. It is a sickness.
+b "I heard you *shout at the kettle*"|It was not the kettle's fault. It was us.
+e Same time tomorrow|You know where I am. Your thumb does too.|How many times today?
+@Your ideas board, explained by a detective|There is string. Why is there string?
+c The *ideas board*|Our detective has questions.
+b "There is *string*"|It goes from "Tote bags" to "Goats". Then to a photo of the moon.
+b "This note says *YES!!!*"|Yes to what? It is dated April. It is circled.
+b "This one is *a receipt for pins*"|For the board. The board is the business now.
+b "And in the middle, *a leaf*"|Fell in through the window. She has built the plan around it.
+e Case closed|It is actually quite a good plan.|What is in your middle?
+@Customers, by how they say goodbye|The sale is over. They are not.
+c How they *say goodbye*|The sale is over. They are not.
+b *"Ok bye"*|Gone. Clean. A professional.
+b *"Ok... bye... oh, one thing"*|There are four things. Sit down again.
+b *"Let me not keep you"*|She is keeping you.
+b The *walk backwards*|Still talking. Hits the mop. Buys the mop.
+b *"I will come back"*|He came back. He had forgotten his keys. He bought socks.
+e Bye. Bye bye. Ok. Bye|You hang up. No, you.|Tag a slow goodbye
+@Your shop explained by a five-year-old|She has been here for a morning.
+c *"This is mummy's shop"*|By someone aged five.
+b "People come and *say how much*"|Then they make this face.
+b "Mummy *makes a noise* with the tape"|I am not allowed the tape. I had the tape on Sunday.
+b "This is *the good chair*"|It is for people who are thinking.
+b "She says *thank you* and then she sits on the floor"|She is happy. She is counting.
+b "When I am big I will have *a shop for cats*"|You can come. But do not say last price.
+e Best tour we have had|She has asked for a salary.|Tag a small boss
+@Movie extras in a small shop|They have no lines. They are always there.
+c The *extras*|No lines. Always there.
+b The man who *leans*|Not a customer. Not staff. He leans.
+b The woman who *smells candles*|All of them. Every Thursday. Eyes closed.
+b The boy who *only wants a bag*|"Just an empty one." It is for a frog.
+b The *hand*|Comes round the door, puts down KSh 50, takes a soda, leaves. We have never seen a face.
+e And you, in the lead role|With a pen in your hair.|Who is your extra?
+@Instructions for leaving on time|Nobody has ever got past step three.
+c How to *leave on time*|Nobody has passed step three.
+n 1|Turn off the big light|This tells people you are open.
+n 2|Pick up your bag|You put it down to answer one thing.
+n 3|Do not look at the shelf|You looked at the shelf. It is crooked.
+n 4|It is now 8:40|The shelf is worse.
+n 5|Leave|Go back. You left the bag.
+e Try again tomorrow|Do not look at the shelf.|Which step stops you?
+@Museum guide: the counter|Please do not touch. It is sticky.
+c Exhibit A: *the counter*|Please do not touch. It is sticky.
+b A cup, *half full*|Late morning period. Artist unknown. Tea unknown.
+b Eleven *hair ties*|A mystery. She has short hair.
+b A calculator *with a face drawn on it*|His name is Mr Sums. He has seen dark days.
+b The *good* pen|On a string. On a nail. On a lock. It is gone.
+b A drawing of *a cat*|Signed by a cousin. August school.
+e Exit through the boxes|Take one. Please.|What is on your counter?
+@Signs your customer is now your friend|You did not plan this.
+c She was *a customer*|Then it happened.
+b She sends *a photo of a cloud*|It looks like your logo.
+b She knows *your mother's knee*|She asks about it. By name.
+b She came to *buy a scarf*|She has peeled your potatoes.
+b She said *"full price, stop it"*|You cried a little, behind the good handbags.
+b You have saved her as *a name,* not "Blue dress 2"|It is official.
+e Tag her|Not with a price. Just say hi.|Tag your Blue Dress 2
+@Announcements from the back room|Do not come in yet.
+c "*Do not come in*"|Announcements from the back room.
+b "It is *under control*"|There is a sound like forty plates.
+b "How do you *turn off water?*"|We do not have water back there.
+b "I found *your sister's bicycle*"|She has been in Canada for six years.
+b "It is *not that heavy*"|Then a long silence. Then "ow", but quietly, with dignity.
+b "You can *come in now*"|It looks exactly the same.
+e Do not ask|There was no water.|What did you hear?
+@The five hats of one person|Actual hats would help.
+c You wear *five hats*|Actual hats would help.
+b 9 am: *the director*|Signs things. There is nothing to sign. Signs the box.
+b 10 am: *the photographer*|"Give me sad. Give me autumn." It is a stool.
+b 1 pm: *the lawyer*|"As I said on the 4th..."
+b 4 pm: *the driver*|Lost. In your own estate.
+b 9 pm: *the cleaner*|Finds the photographer's lunch. Eats the director's biscuit.
+e Hat number six: a person|Try it on Sunday.|Which hat right now?
+@Your phone's autobiography, chapter one|I was born in a box, like all great things.
+c *My life,* by your phone|Chapter one.
+b "I was *born in a box*"|It was clean. There was a little plastic on my face. She took it off slowly. We both felt it.
+b "She bought me *a cover*"|On day nine. After day eight.
+b "I have been *in flour*"|I have been in soup. I do not say this for pity.
+b "I know *everyone*"|3,100 people. Nine are called Mama Brian.
+e Chapter two: the cracks|Bring a tissue.|Zoom in on yours
+@Parallel parking your business idea|A little left. Stop. STOP.
+c *Parking* a business idea|A little left. Stop. STOP.
+b You *look at the space*|It is small. Somebody else has a lorry in the next one.
+b You go in *too fast*|400 T-shirts. All say "Septemper".
+b Everyone *is watching*|A man you do not know is doing hand signals.
+b You come out. *You try again*|Slowly. 20 T-shirts. You spell it aloud.
+b You are *in*|It is not straight. It is in. Turn off the engine.
+e The man with the signals nods|It means a lot.|Tag a good reverser
+@Things that are not in stock but are in the photo|Please stop asking about the dog.
+c It is *not for sale*|It was just in the photo.
+b The *dog*|Eleven enquiries. He is a neighbour. He is flattered.
+b The *hand*|"Where can I get this hand?" It is Joyce's. She is using it.
+b The *plant*|It is plastic. It has died anyway.
+b The *lovely light*|It was 7 am, in April, for four minutes.
+b The *floor*|Three people want the floor. We are thinking about it.
+e The bag is 1,900|Nobody has asked about the bag.|What do they ask you for?
+@Rain is coming. A message from your shoes|Please. We have discussed this.
+c A message from *your shoes*|It is about October.
+b "We are *suede*"|You knew this. There was a label. You nodded.
+b "Last year you said *'it will pass'*"|It did pass. Through us.
+b "There are *boots*"|In the cupboard. With a spider. He is ready. He has been training.
+b "We do not want *a plastic bag*"|On the outside. In town. Again. In front of the bank.
+e Please choose with love|Signed, Left. Right is still wet.|Tag someone with wet shoes
+@Your outfit was in the order bag|A crime in one act.
+c Whose *jumper* is that?|A crime in one act.
+b 9 am. *You were cold*|There was a jumper. It was near you.
+b 11 am. *A customer says "lovely"*|You turn round. You do a small spin.
+b Noon. *The rider arrives*|"One jumper, green, size M?"
+b 12:01. *You look down*|Green. Size M. There is some egg.
+b 12:02. *"It leaves tomorrow"*|A true sentence. So warm. So very guilty.
+e Wash it. Send a new one|You own a jumper now.|Confess here
+@What your bags would pack for a trip|Finally. It is our turn.
+c The *bags* are going on holiday|Finally. It is our turn.
+b The tote packs *everything*|And a melon. "In case."
+b The clutch packs *one lipstick*|And a look.
+b The backpack packs *for everyone else*|Snacks, a jumper, plasters. It is a mother.
+b The laptop bag packs *a laptop*|"I will not open it." It has opened it.
+b The carrier bag packs *forty carrier bags*|You know that cupboard. It is a reunion.
+e Send us a postcard|Not on the melon.|Which bag are you?
+@Notes from a very small protest|Outside the stock room. Four people. One sign.
+c A *very small* protest|Outside the stock room.
+b *"WHAT DO WE WANT?"*|"A chair!"
+b *"WHEN DO WE WANT IT?"*|"After this customer!"
+b The *sign* says "TEA BREKA"|There was not enough space. We respect it.
+b The *owner* came out to listen|The owner is also in the protest. The owner is holding the sign.
+b It ended *peacefully*|There is a chair now. It is the good chair. There is a list for it.
+e Power to the small|You, with the marker.|What is on your sign?
+#09-30
+@September clears its desk|Everything in the folder has been filed. Under "Other".
+c September is *leaving the building*|With a box and a plant.
+b In the box: *a folder with tabs*|You may finally look. It is recipes.
+b In the box: *a list called "By the end of September"*|Two of nine. Both good ones.
+b In the box: *the good pen*|IT WAS SEPTEMBER.
+b On the desk: *a note*|"You counted. You sent. You were tired and you were kind to people. Three things. Put them on the list."
+e October is at the door|It is wet. It has suede shoes.|Say goodbye

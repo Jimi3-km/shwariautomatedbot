@@ -1,0 +1,228 @@
+#11-01
+@November tries to get a word in|Everyone is talking to December already.
+c *November* would like to speak|Everyone is already talking to December.
+b "Hello. I am *also a month*"|"I have thirty days. I brought them with me."
+b "He has *bells on*"|"It is the first of the month. He is standing in my kitchen. With bells."
+b "I have *good weather, sometimes*"|"I have mangoes starting. Nobody claps."
+b "Just *look at me*"|"For two weeks. Then you can put up the lights."
+e Give November a chair|Not that chair. It is a stool now.|Say hi to November
+@The first Christmas song of the year|You know exactly where you were.
+c You heard *the song*|You know exactly where you were.
+t 10:14|The Bells|~Ding|No. It is only the second of November.
+t 10:15|The Denial|It is an ad;;It is the fridge|It is not the fridge.
+t 10:16|The Voice|~A man is dreaming of snow;;~It is 27 degrees|He has never been to Kisumu.
+t 10:18|The Fall|~You are humming|It is over. See you in January.
+e How long did you last?|Be honest.|Tell us the shop and the hour
+@How everyone writes a list|Show me your list, I will tell you who you are.
+c Show me *your list*|I will tell you who you are.
+b The *back of a receipt*|You have lost it. It was in your hand.
+b The *beautiful notebook*|There is one word in it. "Notebook".
+b The *phone note*|"milk. blue?? call M. 4. YES. goat"
+b The *hand*|Smudged. It says either "tape" or "tap". You bought a tap.
+b The *person who remembers everything*|She does not write. She looks at you. She knows you forgot the milk.
+e What does yours say?|The fourth line. Only that.|Type line four
+@Your shop light has been flickering|It is trying to tell you something.
+c The *light* is flickering|It is trying to say something.
+b One flicker: *"Hello"*|It is polite.
+b Two: *"There is a moth"*|He is called Peter. He pays no rent.
+b Three: *"I was put in by a cousin"*|With a spoon. We all remember.
+b Four: *"Is it still Tuesday?"*|It has been Tuesday for some time.
+b *Dark*|It has said what it came to say. Somebody get the stool.
+e Moth still here|He is watching the torch now. He has moved on.|Tag your electrician cousin
+@An ordinary mug applies to be a gift|It wants to be chosen this year.
+c A *mug* writes to you|It wants to be a gift this year.
+b "I know what they say. *'Not another mug'*"|"It hurts. I have an ear."
+b "But who is there *at 6 am?*"|"Not the perfume. The perfume is asleep."
+b "I have held *soup*, flowers, a fish"|"It was only for a night. We do not talk."
+b "Put *a small thing in me*"|"Sweets. A note. I will hold it until they find it. It is all I am for."
+e Regards, The Mug|Third shelf. Slightly to the left.|Tag someone who has too many
+@Small talk between two riders|At the red light. Forty seconds.
+c Two *riders,* one red light|Forty seconds.
+b "What do *you* have?"|"A cake." "Shape?" "Not any more."
+b "I have *a mirror*"|"Whole?" "I have not looked."
+b "I went to *a blue gate*"|"It was green?" "It was a wall."
+b "Mine said *'second floor'*"|"And?" "There is no lift. It is a fridge." They are quiet for a moment.
+b *Green*|"Good road, my brother." "Good road."
+e Wave next time|They have seen a lot today.|Tag a rider
+@Phone numbers you should not have deleted|"I will never need this again."
+c You *deleted* a number|"I will never need this again."
+b *"Plumber (rude)"*|There is water in the good handbags.
+b *"Lady who knows about zips"*|It is a wedding. It is today. It is the zip.
+b *"James 4"*|He was the one with the van.
+b *"DO NOT ANSWER"*|You answered. You do not know why it said that. Oh. Now you know.
+e Go and look in the old phone|It is in the drawer. That drawer.|Who do you miss?
+@A small argument between two calendars|The wall one and the phone one.
+c Two *calendars* are fighting|The wall one and the phone one.
+b Wall: *"I have a picture of a waterfall"*|Phone: "I have an alarm."
+b Wall: *"She writes on me with her own hand"*|Phone: "She writes 'dentist' on me every six months. She has never gone."
+b Wall: *"I am from the butcher"*|Phone: "What does that mean?" Wall: "It means somebody gave me to her."
+b Phone: *"You have one page left"*|It goes very quiet.
+b Phone: *"...I could remind her to keep the waterfall"*|"You would do that?" "Every year. At nine."
+e Look at your wall|What is the picture?|Tell us
+@Dress code for doing your accounts|Something loose. Something you can cry in.
+c What to *wear* for accounts|Something loose.
+b *On the head*|A towel. It says "I have just washed" and "do not speak to me".
+b *On top*|The big jumper. For hiding in, at February.
+b *Below*|Nobody can see. Nobody is here. Rent is here.
+b *Shoes*|None. You need to feel the ground.
+b *Jewellery*|One calculator. Worn close. He is called Mr Sums, and tonight he is with you.
+e You look good|You look like someone who knows how much she spent on tape.|What do you wear?
+@Five ways a shop door can open|You can tell who it is without looking up.
+c The *door* opens|You know who it is without looking up.
+b *Slowly, with a creak*|"Are you open?" She is already inside. She is holding a cushion.
+b *Fast*|A child. He wants "a thing for mum" and he has KSh 45 and a button.
+b *With an elbow*|The rider. Four parcels and a helmet. Get up.
+b *Half way, then closed again*|He saw a price. He is outside now, thinking about his choices.
+b *By itself*|The wind. The cat. The 9 pm mop. We have stopped asking.
+e Listen today|What did the door say?|Who just came in?
+@The secret society of people with exact change|They meet on Thursdays. They bring coins.
+c There is *a society*|They have the exact change.
+b *They know each other*|By the sound. A small, neat sound.
+b *They meet on Thursdays*|Everyone pays their own tea. It takes four seconds. Someone weeps.
+b *There is a handshake*|You will find KSh 20 in your palm.
+b *To join*|You must have paid KSh 1,870, once, without anyone saying "let me look for change".
+b *They walk among us*|One of them bought soap from you last week. You said "wow". She put on her hood and left.
+e We are not members|We have a thousand. It is always a thousand.|Do you know one?
+@A phone call with your aunt, transcribed|She called to ask one thing.
+c Your aunt *called*|To ask one thing.
+b *0:00* "I will not keep you"|You sit down. You take off a shoe.
+b *4:10* Somebody has died|You did not know her. You did. She had a green car.
+b *11:30* "Are you eating?"|There is no right answer. "Yes" is wrong.
+b *19:02* The goat|It has been sold. It has come back.
+b *31:45* "What I wanted to ask you..."|It has gone. She will call again. She will not keep you.
+e Total: 32 minutes|You feel better. You cannot say why.|Tag your aunt
+@Your stock room gives birth to a chair|We did not order a chair.
+c There is *a chair* in the stock room|We did not order a chair.
+b *It was dark*|There was the stool, and an old curtain. We respect their privacy.
+b *It is small*|It is a bit like the stool. It has the old chair's back. Grandmother cried.
+b *It cannot stand yet*|One leg is still deciding.
+b *The mop is the godmother*|She has not left its side.
+e Name suggestions, please|Not Susan.|Name the chair
+@Shop owner reads the weather|"It is a good day for soup and bad for cushions."
+c The *weather,* for shops|With your presenter. She is packing.
+b *In the west*|Heavy enquiries, with a chance of one sale in the late afternoon.
+b *At the coast*|Hot. Somebody will send you a photo of the sea. Do not open it.
+b *In the city*|Slow traffic, moving in from every direction. The rider is under it.
+b *In the shop*|A cool wind from the door. It is a customer. She is "just looking". It may clear by four.
+b *And tonight*|A calm spell. Take it. It will not be here tomorrow.
+e Good night|Take a jumper. It is for the umbrella.|How is it where you are?
+@Famous last words before opening the cupboard|"It is only the lid I need."
+c Before you *opened the cupboard*|These were your last words.
+b *"I only need the lid"*|There are 31 lids. There are four boxes. They have not met.
+b *"I know exactly where it is"*|You did. In 2022. It has a life now.
+b *"Hold this"*|He is holding it. He has been holding it since the news.
+b *"It is only Tupperware"*|It came like water. It came with a sound. The neighbour called.
+e Close it with your back|Quickly. Walk away. Do not look at each other.|What fell out?
+@Kinds of people in the wrapping paper aisle|One of them has scissors already.
+c The *wrapping paper* aisle|Walk slowly. Do not make eye contact.
+b The *Mathematician*|She is holding up a football. She is holding up a roll. She is moving her lips.
+b The *One More*|He has eleven at home. This one has small dogs in hats. He is not made of stone.
+b The *Purist*|Brown paper. String. A leaf. She is not even buying it. She is only sad for us.
+b The *Late*|It is the 24th. For him it is always the 24th. He will take foil.
+e You are holding the dogs in hats|Give them to him. He needs them.|Which one are you?
+@Your house plant writes a business plan|It has had time to think.
+c The *plant* has a business plan|It has had time.
+b *Mission*|"To be near the window. To be nearer the window."
+b *Staff*|"One. She comes on Sundays. Sometimes she brings water. Sometimes she only says sorry."
+b *Growth*|"One leaf. It took all of June. We are not going to rush the market."
+b *Risks*|"The cat. The heater. A song she plays, when she is sad, that goes on for a long time."
+b *Where do we see ourselves?*|"There is a tree outside. I have seen it. She has seen it too, once, when the phone died."
+e Send investment|One cup. Warm. On Sunday.|Show us your plant
+@Customers and their "small favour"|It has wheels.
+c "One *small favour*"|Listen to the wheels.
+b "Keep *this* for me"|It is a suitcase. She has gone to Uganda.
+b "Just *watch him* for a minute"|He is four. He is up the ladder. He has the pen.
+b "Do you know *how to do ties?*"|There are three of them. They are all grown. They are going to court.
+b "Can you *tell him* I was here?"|He came. You told him. You are now part of it.
+b "Can you *taste this?*"|This one is fine. You may come any time.
+e You said yes to all of them|The suitcase is a very good table.|What was yours?
+@Your handwriting on parcels: a scandal|The post office has opened a file.
+c There is *a file* on your handwriting|At the parcel office.
+b *Exhibit A:* "Nakuru"|It went to Nakumatt. Nakumatt closed.
+b *Exhibit B:* a 4, or a chair|They sent it to chair, Moi Avenue.
+b *Exhibit C:* "FRAGILE"|They read "Fragrance". Somebody sniffed it. There was a long talk about it.
+b *Exhibit D:* a heart|You did not mean to. You were tired. A man in Meru kept the label.
+e They have offered you a course|On Wednesdays. Somebody has to be there on Wednesdays.|Write your name badly. Show us
+@Zodiac signs for tools|Your hammer is a very difficult person.
+c Your *tools* have star signs|It explains a lot.
+b *Hammer:* Aries|Believes that everything is a nail. Has been wrong about glass.
+b *Tape measure:* Virgo|Snaps back.
+b *Scissors:* Gemini|You need both of them. They are not speaking.
+b *Glue:* Cancer|Does not let go. Has been through your sleeves.
+b *Marker with no lid:* Pisces|Gave everything. Too early. To a piece of cardboard.
+e The mop is a Leo|You did not know. Nobody asked her.|Which tool are you?
+@The rehearsal for being on holiday|You will need to practise.
+c You are going to *rest* in December|Let us rehearse.
+n 1|Lie down|You have brought the tape. Give me the tape.
+n 2|Look at something far away|That is a price tag. Further.
+n 3|Say "I do not know"|"What time is it?" "I do not... it is 2:40." Again. From the beginning.
+n 4|Eat with two hands|You keep one free. Nobody is going to ring. There. Look at you. You have found out what a fork is for.
+e Same time tomorrow|We will do "a nap". It is advanced.|Tag someone who needs the lesson
+@Conversations with an onion|You are not crying. It is the onion.
+c You and *an onion*|11 pm. The kitchen. Nobody else.
+b "Is it *work?*"|"It is the onion," you say. "I am the onion," says the onion.
+b "Did somebody say *something?*"|She said it was "fine". You made it for nine nights.
+b "I have *layers* too"|"People only ever stop at the second one."
+b "Shall I *be soup?*"|You say yes. You say it with your sleeve on your face.
+e It was very good soup|You had two bowls. You wrote to her in the morning. She meant fine, like fine silk.|Tag your onion
+@Black Friday, from the shelf's point of view|I am a shelf. I hold things. That is all.
+c The *shelf* is worried|It has heard about Friday.
+b "Last year *I held nine kettles*"|"Then a man said 'all'. I still do not know if he was well."
+b "Someone *climbed* me"|"She was a size 38. So was the box. I understand it now."
+b "They put *a red star* on me"|"I am not reduced. I am oak."
+b "On Saturday *I was empty*"|"There was so much light. I could hear the fridge. I thought: is this it? Then she put a kettle on me."
+e Be gentle on Friday|He is not as young as he was.|Hug a shelf
+@Things you will say on Friday, in order|A forecast.
+c *Friday,* in quotes|A forecast.
+b 8:00 *"I think we are ready"*|There is a pen behind each ear. There is a third pen.
+b 10:30 *"One at a time, please"*|To the phones.
+b 1:15 *"Who is holding the 24th tote?"*|It is you. It is on your shoulder. It has your lunch in it.
+b 4:40 *"No, that is a wall. The wall is not on offer"*|He has asked twice.
+b 6:01 *"..."*|You are lying on the floor. The cat has come to check. The cat has brought you a sock.
+e It is only Wednesday|Sleep.|Add a line
+@The night before the sale|Nobody can sleep. Not even the shelf.
+c Nobody *can sleep*|It is the night before the sale.
+b The *phone* is at 100%|It has never seen 100. "Is this what it is like?" it whispers.
+b The *tape* has its end folded over|You did that. It is a small, kind thing to do. It has noticed.
+b The *mop* has put her hair up|She says it is not for tomorrow. It is for tomorrow.
+b *You* have checked the door twice|You check it again. You look at all of it, in the dark, with your hand on the light. You made this.
+e Goodnight, everyone|Goodnight, moth.|Tag someone who is awake
+#11-26
+@Black Friday, live from under the table|We are fine. Send tea.
+c *Live* from under the table|We are fine. Send tea.
+t 9:02|The Doors|Is it true?;;Is it TRUE?|It is true. They are 1,500. Breathe.
+t 11:40|The Haggler|It says 1,500. What is your last price?|He is an artist. You have to respect it.
+t 3:15|The Aunt|I am not here for the sale;;~She has nine|She is here for the sale.
+t 5:58|The Man|Am I late?|He has come for the wall.
+e We did it|Somebody is sitting on the good handbags. It is us.|How is it where you are?
+@Awards from yesterday|You are still wearing a price tag.
+c *Yesterday's* awards|You are still wearing a price tag.
+b *Fastest hands*|The lady with the baby. She paid, packed and burped someone. In that order.
+b *Best line*|"I am only here with her." He bought four.
+b *Best supporting role*|The mop. She held the door. She held a coat. She held a small queue together.
+b *Lifetime achievement*|The shelf. He has asked us not to make a fuss. He is holding a kettle. He is shaking a little.
+e And you|For saying "of course" 61 times, and meaning about fifty.|Who gets one?
+@Sunday, after a big week|A nature film. Very quiet.
+c *Sunday,* after the big week|A nature film. Very quiet.
+b Here we see *the owner*|She is on her side. She is not hurt. This is how they rest.
+b A *phone* calls, far away|One ear moves. Then nothing. It is a good sign.
+b The young *cousin* comes with food|He puts it down. He goes back slowly. He is learning.
+b She *eats*|With two hands. We have waited a long time to film this.
+b She *looks at the light*|On the wall. It is moving. She has not looked at a wall like this since March.
+e We will leave her here|Turn off the camera. Close the door. Softly.|Tag someone who should be lying down
+@Your December self has sent a voice note|It is mostly wind.
+c A *voice note* from December you|It is mostly wind.
+b "Hi. *Buy the tape*"|"All of it. I am not joking. Go now. I will wait."
+b "The *lights* are in the box called 'NOT LIGHTS'"|"I do not know. You did it."
+b "Your aunt is going to *call on the 12th*"|"Take it sitting down. It is about the goat."
+b "On the 19th *you will want to say yes*"|"To the cake. The big one. Say no. I have flour in my ears."
+b "And, *hey*"|There is a long bit here with only wind in it. "We get there," she says. "Bring socks."
+e Play it again|It is nice to hear from her.|What will yours say?
+#11-30
+@November gets one minute at the end|He asked for two weeks. We gave him bells.
+c November's *last minute*|He asked for two weeks. We gave him bells.
+b "I *held the door*"|"All of you went through. Nobody said thank you. One man said 'Merry Christmas'."
+b "I had *a Friday*"|"You remember it. You were under a table. It was me. That was me."
+b "I brought *the mangoes*"|"Try one now. Over the sink, with your sleeves up. That is what I am like."
+b "He may *come in*"|"He has been outside all month, with those bells. He is cold. He is only small, really. Let him in."
+e Goodbye, November|You were a very good month. We should have looked.|Say it to November

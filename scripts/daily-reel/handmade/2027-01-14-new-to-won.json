@@ -1,0 +1,44 @@
+{
+ "about": "follow every lead from New to Won",
+ "caption": "Interested customers forgotten in your chats? Shwari's leads board shows each one from New to Won.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "Someone is interested, then the chat scrolls away.",
+   "caption": "Leads get lost",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "I might order next week."
+    }
+   ]
+  },
+  {
+   "say": "Shwari puts them on a leads board.",
+   "caption": "On the leads board",
+   "mode": "badge",
+   "label": "New lead"
+  },
+  {
+   "say": "You follow each lead from New to Won.",
+   "caption": "From New to Won",
+   "mode": "points",
+   "points": [
+    "New",
+    "Followed up",
+    "Won"
+   ]
+  },
+  {
+   "say": "Your team sees the same board.",
+   "caption": "One board for the team",
+   "mode": "points",
+   "points": [
+    "Leads from chats",
+    "Shared with your team",
+    "In your phone browser"
+   ]
+  }
+ ]
+}

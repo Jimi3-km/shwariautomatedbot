@@ -1,0 +1,49 @@
+{
+ "about": "bookings recorded while you work",
+ "caption": "A customer asks for a booking while your hands are full. Shwari's Bookings agent records it, and you see it on your dashboard.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "A customer wants a booking while your hands are full.",
+   "caption": "Busy when they ask",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Can I book for Saturday morning?"
+    }
+   ]
+  },
+  {
+   "say": "Shwari's Bookings agent takes the details and records the booking.",
+   "caption": "The booking is recorded",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Can I book for Saturday morning?"
+    },
+    {
+     "who": "agent",
+     "text": "Yes. I have recorded your booking for Saturday morning."
+    }
+   ]
+  },
+  {
+   "say": "You see every booking on your dashboard.",
+   "caption": "On your dashboard",
+   "mode": "badge",
+   "label": "Booking recorded"
+  },
+  {
+   "say": "Your team sees the same bookings, without your phone.",
+   "caption": "Your team sees it too",
+   "mode": "points",
+   "points": [
+    "Bookings from chats",
+    "Staff roles, no shared phone",
+    "You can take over any chat"
+   ]
+  }
+ ]
+}

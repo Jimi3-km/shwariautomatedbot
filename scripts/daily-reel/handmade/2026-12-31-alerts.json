@@ -1,0 +1,44 @@
+{
+ "about": "alerts where you already look",
+ "caption": "You can't watch the dashboard all day. Shwari sends alerts to chosen WhatsApp numbers or your own Telegram bot.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "You cannot sit watching a dashboard all day.",
+   "caption": "Away from the dashboard",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Hi, I have paid for my order"
+    }
+   ]
+  },
+  {
+   "say": "Shwari alerts you where you already look.",
+   "caption": "Alerts where you look",
+   "mode": "points",
+   "points": [
+    "Pop-ups and a bell",
+    "Chosen WhatsApp numbers",
+    "Your own Telegram bot"
+   ]
+  },
+  {
+   "say": "A payment claim waits for you to check it.",
+   "caption": "You check it",
+   "mode": "badge",
+   "label": "New payment claim"
+  },
+  {
+   "say": "You choose who gets which alert.",
+   "caption": "You choose who hears",
+   "mode": "points",
+   "points": [
+    "Alerts for you",
+    "Alerts for your team",
+    "Check it from your phone"
+   ]
+  }
+ ]
+}

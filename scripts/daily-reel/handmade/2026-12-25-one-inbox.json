@@ -1,0 +1,53 @@
+{
+ "about": "every chat channel in one inbox",
+ "caption": "Web chat, Telegram and, once Meta approves your account, WhatsApp, Instagram and Messenger. One inbox for all of them.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "Customers write from everywhere. You check five apps to keep up.",
+   "caption": "Five apps to check",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Hello, are you open today?"
+    }
+   ]
+  },
+  {
+   "say": "Shwari puts every channel in one inbox.",
+   "caption": "One inbox",
+   "mode": "points",
+   "points": [
+    "Web chat",
+    "Telegram",
+    "WhatsApp, Instagram, Messenger once Meta approves"
+   ]
+  },
+  {
+   "say": "The agents reply, and you can step into any chat.",
+   "caption": "Step in any time",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Hello, are you open today?"
+    },
+    {
+     "who": "agent",
+     "text": "Yes, we are open. Would you like to book a time?"
+    },
+    {
+     "who": "owner",
+     "text": "Hi, this is the owner. I can help you myself."
+    }
+   ]
+  },
+  {
+   "say": "One place to see every customer conversation.",
+   "caption": "Nothing lost between apps",
+   "mode": "badge",
+   "label": "Every chat in one place"
+  }
+ ]
+}

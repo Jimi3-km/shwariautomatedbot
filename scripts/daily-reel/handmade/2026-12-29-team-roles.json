@@ -1,0 +1,49 @@
+{
+ "about": "staff help without the owner's phone",
+ "caption": "Can't hand your staff your phone? With Shwari's team roles, each person gets their own login: Owner, Manager, Staff or Viewer.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "Your phone is the business. You cannot hand it to your staff.",
+   "caption": "Your phone is the business",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Hi, is my order ready?"
+    }
+   ]
+  },
+  {
+   "say": "Shwari gives each person their own role.",
+   "caption": "A role for each person",
+   "mode": "points",
+   "points": [
+    "Owner",
+    "Manager",
+    "Staff and Viewer"
+   ]
+  },
+  {
+   "say": "Staff answer from their own login, in the same inbox.",
+   "caption": "Same inbox, own login",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Hi, is my order ready?"
+    },
+    {
+     "who": "owner",
+     "text": "Hi, it is ready. You can collect it today."
+    }
+   ]
+  },
+  {
+   "say": "Your phone stays with you.",
+   "caption": "Your phone stays yours",
+   "mode": "badge",
+   "label": "No shared phone"
+  }
+ ]
+}

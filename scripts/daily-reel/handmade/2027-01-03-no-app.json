@@ -1,0 +1,48 @@
+{
+ "about": "it works in a phone browser",
+ "caption": "There is no app to install. Shwari works in your phone browser, so you can check orders and chats from anywhere.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "Nothing to download.",
+   "caption": "No app to install",
+   "mode": "points",
+   "points": [
+    "Open your phone browser",
+    "Sign in",
+    "That is it"
+   ]
+  },
+  {
+   "say": "Your inbox, orders and bookings, right in the browser.",
+   "caption": "Right in the browser",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Can I collect my order today?"
+    },
+    {
+     "who": "agent",
+     "text": "Yes, it is ready for collection today."
+    }
+   ]
+  },
+  {
+   "say": "Check in from wherever you are.",
+   "caption": "From wherever you are",
+   "mode": "badge",
+   "label": "Works in a phone browser"
+  },
+  {
+   "say": "Your team signs in the same way.",
+   "caption": "Your team too",
+   "mode": "points",
+   "points": [
+    "Own login each",
+    "Same inbox",
+    "No shared phone"
+   ]
+  }
+ ]
+}

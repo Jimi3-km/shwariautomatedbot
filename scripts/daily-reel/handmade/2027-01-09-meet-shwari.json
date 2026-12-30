@@ -1,0 +1,48 @@
+{
+ "about": "Shwari, the manager agent you talk to",
+ "caption": "Shwari is the manager of six agents. You talk to it in plain language, in the dashboard or on Telegram, and it passes the work on.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "Shwari is a team of six agents.",
+   "caption": "Six agents",
+   "mode": "points",
+   "points": [
+    "Shwari, the manager",
+    "Sales, Support, Bookings",
+    "Orders and Payments, Marketing"
+   ]
+  },
+  {
+   "say": "You talk to the manager in plain language.",
+   "caption": "Plain language",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "owner",
+     "text": "Add the new red bag to the catalogue."
+    },
+    {
+     "who": "agent",
+     "text": "Done. The red bag is in your catalogue."
+    }
+   ]
+  },
+  {
+   "say": "You can do it on Telegram too.",
+   "caption": "Also on Telegram",
+   "mode": "badge",
+   "label": "Talk to Shwari"
+  },
+  {
+   "say": "No settings maze. Just say what you need.",
+   "caption": "Just say it",
+   "mode": "points",
+   "points": [
+    "In the dashboard",
+    "On Telegram",
+    "In plain language"
+   ]
+  }
+ ]
+}

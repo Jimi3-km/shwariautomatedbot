@@ -1,0 +1,217 @@
+#09-01
+@The four-month plan that fits on one card|One card. Four lines. December will thank you.
+c Four months, *one card*|Write it by hand.
+l On the card|September: tidy;;October: test;;November: tell;;December: deliver
+b *Tidy* first|Old prices, dead photos, sold out things. Take them down this week.
+b *Test* small|Five of a new item, not fifty.
+b *Tell* early|People plan their money before they plan their gifts.
+b *Deliver* with a plan|Boxes, riders and your last order date, all decided before the rush.
+e Write the card|Put it where you make tea.|Save this
+@Count what you have before you buy more|You own three of those already. They are behind the fan.
+c Count *before you buy*|There are three behind the fan.
+n 1|Count one kind|Only cups. Or only size M.
+n 2|Write it by the door|You will need it when the supplier calls.
+n 3|Circle anything over ten|Those need a photo, not a new box.
+b Stock is *money sitting down*|Some of it has been sitting since last year.
+e Do cups today|Tomorrow, plates.|Save this
+@Make a gift list by price|People choose a gift with a number in their head.
+c "I have *KSh 1,000*"|What can they buy?
+b Most gift buyers start with *a budget*|Then a person. Then an item. In that order.
+l Make three groups|Under 500;;Around 1,000;;Around 2,500
+b Three things *in each*|Nine photos. You already have most of them.
+s Then this is easy|I need a gift, not too expensive|Check our page|For around KSh 1,000 I have the mug set, the scarf and the small basket. Who is it for?|Three choices, one question.
+e Make the first group|Start with "under 500".|Save this
+@How to describe a taste|"Delicious" tells them nothing. Try these.
+c "*Delicious*"|Everyone says that.
+b Say what it is *like*|"Like the edge of a brownie." Now they are hungry.
+l Useful words|Crunchy;;Soft in the middle;;Not too sweet;;Smells of cardamom;;Good with black tea
+s Try it|How is the banana bread?|Very yummy|Soft, not too sweet, with a crust on top. It is best on day two with butter.|They can taste it.
+b And say what *it is not*|"It is not a dessert. It is breakfast."
+e Describe one thing now|No yummy allowed.|Write it below
+@A folder for the taxman, and for you|Not advice. Just a tidy box.
+c One *folder* for money papers|Future you will cry, in a good way.
+l Put in it|Every receipt you give;;Every receipt you get;;Bank and mobile money statements;;A list of what is owed
+b One folder *per month*|Even an envelope. Write the month on it.
+b Ask *a real accountant* the hard parts|We make carousels. They know the rules.
+b In Shwari|Invoices and receipts go out as PDFs, so there is a copy to keep.
+e Start with this month|Do not start with 2023.|Save this
+@Let the customer finish|They are still typing. Take your hand off the keyboard.
+c They are *still typing*|Take your hand off the keyboard.
+t It goes like this|The Interrupter|Hi, I wanted to ask about the;;>Hello! We have offers on bags!;;fridge I bought last week|Oh.
+b Read the *whole thing*|Then answer the last line first. That is usually the question.
+b If they send *five short messages*|Wait a minute. Answer once. All five.
+b In a voice note too|The point is always in the last ten seconds.
+e Count to twenty|Then reply.|Save this
+@Turn a customer's words into your headline|They describe it better than you do.
+c They wrote *your headline*|You did not notice.
+b You: *"Premium leather tote"*|Correct. A bit asleep.
+b Her: *"It carried two laptops and a chicken"*|Use that. Ask her first.
+l Where to find them|Thank you messages;;Comments;;What people say at the counter;;Voice notes to a friend
+x Ask like this|What you said about the bag made me smile. May I use it in a post? I can leave your name out.|If she says no, it was still a nice message.
+e Find one good line today|It is in there.|Save this
+#09-08
+@Write it so a ten-year-old can order|Today is Literacy Day. Try one post in plain words.
+c *Plain words* sell|Try it for one post.
+s Swap|~|Kindly note that purchases are subject to availability|If it is finished, I will tell you.|Shorter, and kinder.
+s Swap|~|Our establishment operates from 0900 hours|We open at 9.|Nobody says hundred hours.
+s Swap|~|We regret any inconvenience|Sorry about that. Here is what I am doing.|Say it as you would say it.
+b Big words *hide things*|Plain ones show you know what you are doing.
+e Fix one line on your page|The most serious one.|Save this
+@Never argue about facts in a chat|Send the receipt, not an essay.
+c "I *paid you* already"|Do not argue. Look it up.
+b Memory is *not a record*|Yours is not. Theirs is not.
+s Calm and clear|I paid you 2,000 on Monday!|No you did not|Let me check that with you. I have KSh 1,000 on Monday. Can you send me the message for the other one?|You are both looking at the same thing now.
+b If *you* are wrong|"You are right. I have found it. Sorry." Eight words.
+b In Shwari|A payment claim waits for a person to check it. An agent never marks it as paid.
+e Keep the record the same day|Not on Sunday, from memory.|Save this
+@Sell what goes together at the end|The best time to suggest is after yes.
+c Wait for *the yes*|Then suggest.
+t Too early|The Pile|How much is the kettle?;;>2,400. Also cups, also a tray, also a sofa|They asked about a kettle.
+t Better|The Right Time|I will take the kettle;;>Great. Do you need the small tray for it? KSh 450|One thing. It fits. After yes.
+b If they say *no*|"No problem." And on to the address.
+q When do you suggest the tray?|Before the price;;After "I will take it";;When they are leaving angrily|2|They have stopped deciding. Now it is easy.
+e What goes with your best seller?|One thing. Write it down.|Save this
+@Check your page's oldest promise|You said you would open a second shop in 2024.
+c What did you *promise?*|Scroll to the bottom.
+l Look for|"Coming soon";;"New website loading";;"Open on Sundays";;"Free delivery this week"
+b It is *all still there*|A stranger does not know it is from last year.
+b Delete it, or *do it*|Either is honest.
+b Then look at *your bio*|It has at least one lie in it. A small one. A phone number, maybe.
+e Ten minutes of scrolling|Bring tea.|Save this
+@Have one place for the truth|One price list. One stock list. Everything else copies it.
+c Three *price lists?*|Then you have none.
+b One in the *notebook*|One in your phone. One in your sister's head.
+b Choose *the real one*|Write REAL on it. We mean it.
+n 1|Change it there first|Then on the page. Then tell people.
+n 2|Look there before you answer|Even if you are sure. Especially if you are sure.
+b In Shwari|The agents answer from one catalogue: yours. Change it once and they use the new price.
+e Which one is the real one?|Decide tonight.|Save this
+@Sort out the "can you deliver now?" question|A yes, a no, or a price. Decide before they ask.
+c "Can you deliver *now?*"|Now now?
+b Decide *in advance*|At 7 pm, tired, you will say yes to anything.
+l Choose one|Yes, for an extra fee;;Yes, until 5 pm;;No, but first thing tomorrow
+s Then it is easy|Can I get it now now?|Let me see if I can find someone|I can do it tonight for KSh 600, or tomorrow morning for 300. Which one?|The hurry has a price. They choose.
+b Pay the rider *for the hurry too*|He is the one in the dark.
+e Write your answer down|Before 7 pm.|Save this
+@Take a photo of the problem|One picture saves eleven messages.
+c "It is *broken*"|Show me.
+s Ask nicely|It came broken|Are you sure?|I am sorry about that. Can you send me a photo of it, and one of the box? I will tell you today what we can do.|Two photos and a promise with a day in it.
+b Take *your own* too|Before you close the parcel. Four seconds.
+b Then there is *no story*|Only two photos and a fix.
+b Even when it is *your fault*|You will know where it broke, and pack it better.
+e Start with the next parcel|One photo, before the tape.|Save this
+@Say your busiest day out loud|If Saturday is mad, tell people about Thursday.
+c Saturday is *full*|Tell them about Thursday.
+b People come on Saturday because *you never said*|That Thursday is empty and has tea.
+x Say this|Saturdays fill up fast. If you can come on Thursday, I will have more time for you and you will not wait.|It is an invitation, not a rule.
+l Thursday can also have|The first look at new stock;;A longer fitting;;A chair
+b Do not give *a discount* yet|Try being nice about it first.
+e What is your quiet day?|Post it.|Save this
+@Find out what they almost bought|The most useful question after a no.
+c They said *no*|Ask one more thing.
+x Ask|No problem at all. So I can learn, was it the price, the colour or the timing?|Then thank them. Do not sell again.
+b Ten answers *are a map*|If seven say "timing", stop changing your prices.
+b Do not *defend it*|"But it is good quality" ends the lesson.
+b Some will *come back*|Because you asked like a person.
+e Ask the next no|You will not enjoy it. You will use it.|Save this
+@Plan for the item everyone will want|You can guess it already. Buy tape for it too.
+c You *already know* which one|The thing that will run out in December.
+n 1|How many last year?|Find the number. If you do not have one, guess, and write the guess.
+n 2|How long to get more?|Two days or two weeks? This decides everything.
+n 3|What is second best?|When it is finished, you need an answer that is not "sorry".
+b Buy *a little early*|Not all of it. Enough to sleep.
+e Call the supplier this week|Before everyone else remembers.|Save this
+@Let people say how they want updates|Some want five messages. Some want one.
+c How many *updates?*|Ask. It is different for everyone.
+s Ask once|I have paid|You will hear from us|Thank you. Shall I message you when it leaves, or only when the rider is near you?|They choose. You stop guessing.
+b Some people *worry*|Give them two messages. It is cheaper than nine questions.
+b Some people are *in meetings*|One message. At the end.
+b Write it *next to the name*|You will look like you remember everything.
+e Try it on the next order|Then keep the note.|Save this
+@Open the box like they will|Order from yourself. Watch your own face.
+c Open *your own parcel*|Like you have never seen it.
+n 1|Is it easy to open?|Or do you need a knife and an uncle?
+n 2|What do you see first?|The dress, or the back of an old cereal box?
+n 3|Is there anything to read?|A name. A thank you. How to wash it.
+n 4|What does it smell of?|Honestly.
+b Fix *one thing*|The cheapest one. Usually it is the first thing they see.
+e Post one to a friend|Ask for a video.|Save this
+@The reply when you truly cannot help|A good no is still a sale. Just not yours.
+c You *do not have it*|And you will not have it.
+s Be useful anyway|Do you fix phone screens?|No|I do not, sorry. Mary on the second floor of the same building does, and she is good.|You sold nothing. They will remember.
+b Know *three neighbours*|Someone who fixes, someone who sews, someone who prints.
+b They will send people *back*|Not always. Enough.
+m Never send a customer to someone else|MYTH|They were not your customer. Now they might be.
+e Who are your three?|Go and tell them.|Save this
+@Look at your shop's first ten seconds|Someone says hi. Count.
+c The first *ten seconds*|Someone says hi. Count.
+b What do they *see?*|A tick. Two ticks. Then what?
+l A good start|A hello;;What you can help with;;One question
+x Try this|Hi, welcome to Ada's. We make school bags and repair old ones. Which one do you need?|It says what you do and asks.
+b In Shwari|An agent can say hello while your hands are busy, and call you when it needs you.
+e Send "hi" to your own shop|From another phone. Count.|Save this
+@Know what each day costs you|Rent does not close on Sunday.
+c What does *one day* cost?|Even an empty one.
+n 1|Add the month|Rent, power, data, help. The things you pay anyway.
+n 2|Divide by the days you open|Not by 30. You are not open for 30.
+n 3|Write it on the wall|KSh 1,150 a day, for example. Now you know when you start to earn.
+b It is not to *scare you*|It is so a "small discount" has something to stand next to.
+b Some days will be *under it*|Some will be far over. Look at the week.
+e Do the sum|Three lines.|Save this
+@Take the photo you are avoiding|Your face. Or the shop. Or the workshop floor.
+c You are *avoiding a photo*|We know which one.
+b It is *you*, isn't it|People like to know who is packing their things.
+l Easy ways|From behind, working;;Only your hands and the smile;;In the doorway, squinting;;With someone who makes you laugh
+b Not a *passport photo*|You are not crossing a border.
+b Post it with *one line*|"I am Esther. I make the bags. Hi."
+e Ask someone to take six|Choose the second one.|Save this
+@Look at your shop from the road|Walk past it. Do not go in.
+c Walk *past* your own shop|Do not go in.
+l Can you see|What it sells;;If it is open;;One price;;Which door
+b Now do it on *your phone*|Open your page. Count to three. Close it.
+b What do you *remember?*|If the answer is "a lot of colours", start there.
+b Change *one thing outside*|The sign, the first photo, the light.
+e Do the walk today|Buy an avocado on the way back.|Save this
+@Ask for the deposit without blushing|It is not rude. It is how you buy the flour.
+c "Half now, *please*"|Say it without blushing.
+b The deposit *buys the flour*|Or the wood. Or your Saturday.
+s Say what it is for|I will pay when it is ready|I need trust issues solved first|I start when I have half, KSh 2,000, because I buy the fabric for your order. You pay the rest when you see it.|Reason, number, when.
+b Say it *early*|In the first price message. Not after you have drawn the cake.
+b Then *thank them and start*|And write the date you received it.
+e Read it aloud twice|You will stop blushing by the second time.|Save this
+@Do less, but on time|People forget small. They do not forget late.
+c Smaller. *On time*|It beats bigger and late.
+b You promised *six colours by Friday*|You could do three. Say three.
+s Offer the smaller thing|Can you do all of it by Friday?|We will try|I can do 20 by Friday, and the other 20 on Tuesday. Would that work?|They get something real on Friday.
+b "We will try" means *no*|Everyone knows. Even you.
+b Then finish *one day early*|If you can. Do not mention it. Just send the photo.
+e What did you promise this week?|Make it smaller today.|Save this
+@Get your shop ready for the rains|October is wet. Paper is not brave.
+c The *rains* are coming|Paper is not brave.
+l This week|Plastic inside every box;;Things off the floor;;One dry spot for parcels;;Ask riders what they do when it pours
+b Think about *your roof*|You know the corner. Move the good stock out of it.
+b And *what people buy*|Boots, covers, soup, umbrellas, things that arrive.
+x For the wet days|It is raining hard here, so deliveries may be an hour late today. Your parcel is wrapped in plastic and dry.|Say it before they look out of the window.
+e Check the corner today|With a torch.|Save this
+@Use the word "because"|It is short and it does a lot of work.
+c One small word: *because*|It explains, so you do not have to defend.
+s Price|Why is it 3,000?|That is the price|It is 3,000 because it is lined and sewn by hand.|They may still say no. But they understand.
+s Time|Why so long?|We are busy|It takes five days because the paint has to dry twice.|Nobody argues with paint.
+s A rule|Why no swaps on earrings?|Policy|We do not swap earrings, because they have been near ears.|Fair enough.
+b Use it for *yes* too|"I kept one for you because you asked last month."
+e Add one "because" today|To the thing you explain the most.|Save this
+@What three good weeks look like|You do not need a great year. You need this, again.
+c Find your *three best weeks*|They are in your records.
+b What was *the same?*|The item? The weather? Did you post on Tuesday? Was it payday?
+b It is rarely *luck* three times|Something was the same. Go and find it.
+l Then plan it|The same item in stock;;The same kind of post;;The same day of the month
+b Do it *once in October*|If it works, you have found something. If not, it was only a week.
+e Look for the three|Start in March.|Save this
+#09-30
+@Close September in fifteen minutes|Then go home.
+c September, *closed*|In fifteen minutes.
+n 1|Five minutes: money|In. Out. Owed.
+n 2|Five minutes: stock|What ran out. What did not move an inch.
+n 3|Five minutes: people|Who came back? Who did you never answer? Answer them.
+b Write one line for *October*|"More of the brown bag. Less of me at midnight."
+e Lock the door|From the outside this time.|Save this

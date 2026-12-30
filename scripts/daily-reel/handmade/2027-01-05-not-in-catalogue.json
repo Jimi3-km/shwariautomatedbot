@@ -1,0 +1,54 @@
+{
+ "about": "what happens when the answer is not in your catalogue",
+ "caption": "Asked something that is not in your catalogue? Shwari's agents do not make it up. They pass it to you instead.",
+ "cta": "Comment SAMPLE",
+ "scenes": [
+  {
+   "say": "A customer asks for something you do not sell.",
+   "caption": "Something you do not sell",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Do you have it in gold?"
+    }
+   ]
+  },
+  {
+   "say": "The agent does not invent an answer.",
+   "caption": "No made up answers",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Do you have it in gold?"
+    },
+    {
+     "who": "agent",
+     "text": "I do not see that in our catalogue. Let me ask the team."
+    }
+   ]
+  },
+  {
+   "say": "You step in and answer yourself.",
+   "caption": "You answer it",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "customer",
+     "text": "Do you have it in gold?"
+    },
+    {
+     "who": "owner",
+     "text": "Not yet, but silver is in stock."
+    }
+   ]
+  },
+  {
+   "say": "Your customers only hear what is true.",
+   "caption": "Only what is true",
+   "mode": "badge",
+   "label": "From your catalogue"
+  }
+ ]
+}

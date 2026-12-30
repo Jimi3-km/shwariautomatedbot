@@ -1,0 +1,214 @@
+#06-02
+@The first line of your reply does the work|People read one line on a locked screen. Make it the useful one.
+c Your *first line* is all they see|The rest is behind a locked screen.|1 new message
+s They asked for a price|How much is the kettle?|Hello dear, thank you for contacting us today|KSh 2,400, and it is in stock. Black or silver?|The answer is now on the lock screen.
+s They asked if you are open|Are you open?|Good morning, we hope you are well|Yes, until 6 pm today. Are you coming by or ordering?|Greet after the answer, if you like.
+b Manners still *count*|Put them second. Nobody minds a warm second line.
+x A shape to copy|Yes, we have it in size 40. It is KSh 3,100. Shall I keep it for you today?|Answer, price, question.
+e Read your last five replies|Only the first line of each. Did it answer?|Save this
+@Five jobs for a quiet Thursday|A slow day is time you did not have to pay for.
+c Nobody is buying. *Good.*|Five jobs for a slow day.
+n 1|Retake one bad photo|You know which one. You have always known.
+n 2|Answer the oldest chat|Even if it is late. Even if it is a no.
+n 3|Count one shelf|Only one. Write the number down.
+n 4|Say hello to one regular|No offer. Ask how the last order is doing.
+n 5|Fix one price|The one you keep explaining in private.
+e Pick two|Then go and sit in the sun, if there is any.|Save for a slow day
+@Wrap with what you already have|Good packing does not have to be new packing.
+c Before you buy *more boxes*|Look around the shop.
+l Things that work twice|Clean cartons, turned inside out;;Paper from your own deliveries;;Fabric offcuts as ribbon;;Jars with a new label
+b Say it *on the parcel*|"This box is on its second trip." People like knowing.
+l Do not reuse|-Anything that smells;;-Anything with an old address;;-Anything that held food, for clothes
+s If someone complains|The box is old|Sorry, we are trying to save|It is a second-life box, yes. The dress inside is new. Did it arrive well?|Proud, not sorry.
+e Start with one box|Save it from the bin tonight.|Save the idea
+@How to sell the same thing to three people|One bag. Three buyers. Three different sentences.
+c One bag, *three buyers*|Same bag. Different reason.
+s She travels|I move around a lot|It is a very nice bag|It fits under a bus seat and the zip closes fully.|She buys safety.
+s He needs a gift|It is for my sister|It is a very nice bag|It comes wrapped, and she can swap the colour within a week.|He buys calm.
+s She is careful with money|Is it worth it?|It is a very nice bag|The handles are stitched twice. That is where cheap ones break.|She buys years.
+b Ask *who it is for*|Then choose the sentence.
+e Try it on your best seller|Write three reasons for three people.|Save this
+@The Sunday price check|Costs move quietly. Check yours before they eat your profit.
+c Did your cost *go up?*|Your price may not have noticed.
+l Look at three things|What you paid last time;;What you paid this time;;What delivery costs you now
+g 1|product a week|Check one each Sunday. In two months you have done the shop.
+q Your cost rose by KSh 150. What now?|Pretend you did not see;;Decide on purpose;;Cry, then pretend|2|You can keep the price. But choose it, do not discover it.
+b Change it on the *page* too|Two prices for one item start arguments.
+e Do the first one today|The one you sell most.|Save this
+@Tell people how to look after it|A care note saves you a complaint in three weeks.
+c One small note, *fewer complaints*|Tell them how to look after it.
+s Leather|How do I clean it?|Just wipe it|Dry cloth only. Keep it out of the sun. Stuff it with paper when you store it.|Three short facts.
+s Prints|Will the colour run?|No|Wash it in cold water the first time, on its own. Dry it in the shade.|Honest beats fast.
+s Cakes|How do I keep it?|In the fridge|In the fridge, covered, for three days. Take it out an hour before you eat it.|Give the number of days.
+b Send it *with the receipt*|They will look for it there.
+e Write one for your best seller|Three lines. That is all.|Save this
+@What to do with "I will think about it"|It is not a no. It is a question they have not asked.
+c "I will *think about it*"|Think about what?|I will think about it
+b There is usually *one thing*|The price, the size, the delivery, or a person at home.
+s Find it kindly|I will think about it|Ok|Of course. Is it the price or the size you are not sure about? I can help with either.|Give them two doors.
+s Then leave the door open|Let me ask first|This offer ends today|No problem. I will send you one photo you can show them.|Now you are helping.
+b And then *wait*|One message, two days later. Then let it be.
+e Try the two doors|You may be surprised which one they open.|Save the reply
+@Make an order form out of a chat|You do not need a website to take a clean order.
+c The order form *is a message*|Send it. They fill it in.
+x Copy and send|Please send me: 1. Item and colour. 2. Size. 3. Your name and phone. 4. Where to deliver. 5. The day you need it.|Numbers make people answer in order.
+t It comes back like this|The Dream|1. Wrap skirt, green;;2. M;;3. Njeri, 07...;;4. Ruaka, near the mall;;5. Friday|Read it back once. Then write it down.
+b If one line is *missing*|Ask only for that line. Not the whole list again.
+b In Shwari|The agent asks for what is missing and records the order for you.
+e Save it as a quick reply|You will use it today.|Save the form
+@Your photos in the wrong order|The third photo is doing all the work. Move it.
+c Your best photo is *number three*|Nobody got that far.
+n 1|The thing, clearly|Whole item, plain background, good light.
+n 2|On a person or in a room|So they know how big it is.
+n 3|The detail|Stitching, label, texture. One close photo.
+n 4|The back|Someone always asks for the back.
+l Leave out|-The same angle, twice;;-The box it came in;;-Your thumb
+e Swap two photos today|You do not need new ones.|Save the order
+@Saying "I do not know" well|Three honest words that make people trust you more.
+c You are allowed *not to know*|Just do not stop there.
+s A question about fabric|Is it 100% cotton?|Yes I think so|I am not sure, so I will not guess. Let me check the label and tell you by 3.|A time makes it real.
+b A guess is *expensive*|If it is wrong, you pay for it twice. Once in money, once in trust.
+b Then do *check*|"By 3" means by 3. Not by next week.
+m Customers want you to know everything|MYTH|They want you to tell them the truth, and then find out.
+b That is Shwari's rule too|If it is not in your catalogue, the agent does not make it up.
+e Say it once this week|It gets easier.|Save this
+@Turn a photo into a price list|Six items, one picture, no design skills.
+c A price list *in one photo*|No design skills needed.
+n 1|Lay out six things|On a plain sheet, with space between them.
+n 2|Stand on a chair|Shoot straight down. Ask someone to hold the chair.
+n 3|Type the prices on it|Next to each item, in big letters.
+n 4|Add the date|So an old one cannot surprise you in October.
+b Six is *enough*|If you need sixty, that is ten photos.
+e Make one this weekend|Pin it to the top of your page.|Save this
+@Who answers when you are driving?|Decide before you start the engine.
+c You are *driving*|Someone is asking for a size 38.|Hello? Are you there?
+b No reply is worth *a crash*|Put the phone in the bag. In the back.
+l Before you leave|Say when you will be back;;Hand the chats to someone;;Or set a message that answers for you
+x A good away line|I am out delivering until 2 pm. Leave your size and colour and I will answer you first thing after.|It gives them something to do.
+b In Shwari|Agents answer from your catalogue while you are out, and pass on what needs you.
+e Set it up while you are parked|Only while you are parked.|Save this
+@Sell the pair, not the piece|Two things that belong together are easier to choose.
+c They wanted *a cup*|They needed a cup and a saucer.
+b Things already *come in pairs*|Shoes and polish. Cake and candles. Dress and belt.
+s Offer it once|I will take the lamp|Buy a bulb too please|Good choice. It takes a small bulb, KSh 250. Shall I add one so it works tonight?|Give the reason, not the push.
+l Rules for pairs|It must be useful;;It must cost less than the first thing;;Say it once
+b Take the *no*|"No problem" and carry on with the order.
+e Write three pairs|From things you already have.|Save this
+@Is your price in the photo or in the caption?|Both. Here is why.
+c Put the price *in both*|Photo and caption.
+b Photos travel *alone*|Someone saves it, sends it to a friend, and your caption stays behind.
+b Captions get *searched*|People type "school bag Nairobi price". Words can be found. Pictures, less so.
+l On the photo|Price;;Your shop name, small;;Nothing else
+l In the caption|Price again;;Sizes;;Where you deliver
+e Check your last three posts|Photo and caption. Both?|Save this
+@Plan a week when the power goes|Charge, print, warn. A small plan for a dark afternoon.
+c The *lights* went off|So did the shop. It does not have to.
+l Keep ready|A charged power bank;;Your price list on paper;;Today's orders on paper;;A torch that works
+x Tell people early|Our power is off, so replies are slow until this evening. Your order is safe and still leaves tomorrow.|Say what is still true.
+b Do not *apologise for the sky*|Give the new time. That is what they need.
+b Know what can *still happen*|You can pack by a window. You can count. You can call.
+e Put the list by the door|You will not find it in the dark otherwise.|Save this
+@Before you print a thousand cards|Check these five things. Then check the phone number again.
+c Printing *cards?*|Stop. Read it aloud.
+l Check|Phone number, digit by digit;;Name of the page, exactly;;What you sell, in words;;Where you are;;One way to order
+b Ask someone else to *dial it*|From the paper. Not from memory.
+b Leave some *empty space*|You will want to write a size, a price or a name on it.
+g 50|first|Print a few. Hand them out. You will find the mistake on number three.
+e Send this to the person printing|Before they press the button.|Save this
+@The two-day-before message|One text now saves a missed appointment later.
+c They forgot. *Again.*|One message, two days before.
+x Send this|Hi Faith, a reminder of your fitting on Thursday at 11 am. Does that still work for you?|A question gets a reply. A reminder gets ignored.
+s If they cancel|Sorry, something came up|You should have told me earlier|Thank you for telling me. I have Friday at 2 or Saturday at 10. Which one?|You just saved a slot.
+b Two days is *enough time*|To fill the gap with someone else.
+b Do not send *five*|One two days before. One in the morning, if you must.
+e Look at Thursday|Who needs a message today?|Save the message
+#06-19
+@Father's Day is tomorrow: finish it calmly|Last orders, last riders, one clear answer.
+c It is *tomorrow*|Breathe. Then do these.
+n 1|Post the last order time|"Orders before 2 pm go out today." Then keep to it.
+n 2|Show only what is ready|Not what you could make with a miracle.
+n 3|Offer to write the card|Ask for the name. Spell it back to them.
+s When it is too late|Can it come by tonight?|We will try our best|Not tonight, I am sorry. I can send you a photo to show him, and deliver on Monday.|A photo is a good promise.
+e Close when you said you would|You may also have a dad.|Save this
+#06-20
+@To the dads who run small shops|Happy Father's Day. This one is not a sales tip. It is almost not.
+c Happy Father's Day, *shop dads*|This is a thank you.
+b For the *deliveries at dawn*|And being back in time for the school run.
+b For fixing the *shelf*|It leans. It has always leaned. It holds.
+b For teaching someone *to count change*|On a stool, behind the counter, on a Saturday.
+l Today you may|Close early;;Answer nobody after lunch;;Accept socks with grace
+e Tag a shop dad|Tell him what he taught you.|Tag him
+@What to ask after "how did you find us?"|The second question is where the money is.
+c They said *"Instagram"*|Do not stop there.
+s Ask the next thing|I saw you on Instagram|Ok great|Nice. Do you remember which post? It helps me know what to do more of.|People like being asked.
+l Write down|The post, not just the app;;The friend, by name;;What they searched for
+b After ten answers you will see *a shape*|It is usually one post, one friend and one surprise.
+b Then do more of *that*|And a little less of the thing nobody mentioned.
+e Ask your next customer|Keep the note somewhere you will see it.|Save this
+@Reply to "send me more photos"|Which ones? Ask, and send two instead of twenty.
+c "Send me *more photos*"|How many is more?|More please
+b They want *one answer*|They do not know how to ask for it.
+s Ask what they want to see|Send more photos|*sends 26 photos*|Sure. Do you want to see the inside, the back, or how it looks on someone?|Now you need two photos.
+l Keep ready for each item|Front;;Back;;On a person;;One close detail
+b Then *stop and ask*|"Is this the one?" A photo without a question is just a photo.
+e Make the folder now|Four photos. One product.|Save this
+@Handle a late payer, day by day|A calm calendar for money that is not here yet.
+c They still *owe you*|Here is a calm calendar.
+n 1|The day before|"A reminder that KSh 3,000 is due tomorrow. Thank you."
+n 2|The day after|"I have not seen it yet. Is everything all right?"
+n 3|One week|"Can we agree on a date? I can also take it in two parts."
+n 4|Two weeks|Call. Kindly. Voices solve what texts cannot.
+b Never do it *in public*|Not in the group, not in a story. You will get the money and lose the street.
+e Send number one to somebody|You already know who.|Save the calendar
+@Your page has three visitors|The new one, the unsure one and the one ready to pay.
+c *Three people* are on your page|They need different things.
+b The *new* one|"What is this?" Show what you sell and where, right at the top.
+b The *unsure* one|"Can I trust them?" Show parcels, faces, kind messages, with permission.
+b The *ready* one|"How do I pay?" Show how to order in one line.
+q Who does your page forget?|The new one;;The unsure one;;The ready one|3|Most pages do a lot of showing and very little telling how to buy.
+e Add one line for that person|Today. It takes a minute.|Save this
+@Stop promising "today"|One small word causes most of your bad evenings.
+c "You will get it *today*"|Will they, though?
+b "Today" is *three people's job*|You, the rider, and the traffic.
+s Say what you control|When will I get it?|Today|It leaves my shop at 2 pm today. The rider usually needs a few hours to get to you.|You promised your part only.
+b If it gets there early, *good*|If it gets there tomorrow, you did not lie.
+l Safe words|Leaves at;;By Thursday;;I will message you when it goes
+e Find "today" in your last chats|How many were true?|Save this
+@Decide your smallest order|Some orders cost you money to say yes to.
+c Too small *to send?*|Do the sum once.
+l What one parcel costs you|The bag and the tape;;Your fifteen minutes;;The trip to the stage;;The four messages
+b If it costs more than you *make*|You are paying for the pleasure of packing.
+s Say it kindly|Can you deliver one pair of earrings?|No, too small|I deliver from KSh 1,000. Would you like a second pair, or would you rather collect?|Two ways to yes.
+b Write it *on the page*|Then it is a rule, not a mood.
+e Pick your number|Write it down tonight.|Save this
+@Read your page like a detective|Look for the thing that is missing.
+c Something is *missing*|Look at your page like a detective.
+q What do people ask you most?|The price;;The size;;Where you are|1|Whatever you just thought, it is the thing missing from your posts.
+b Every repeated question is *a clue*|Ten people asked. Forty people left without asking.
+b Put the answer *where they looked*|If they asked under the photo, the answer goes on the photo.
+n 1|Take one question|Fix it on your top three posts. Come back next week.
+e Case closed|For now. There is always another one.|Save this
+@Pack an order while someone waits|A small routine that makes a queue feel short.
+c They are *standing there*|And you cannot find the scissors.
+n 1|Say how long|"Four minutes." It feels shorter when it has a number.
+n 2|Keep one packing corner|Tape, scissors, bags, pen. They live there. They do not travel.
+n 3|Read the order aloud|"Two mugs, one blue, one white." They will catch the mistake for you.
+n 4|Hand it over with one sentence|"The receipt is inside. Tell me how they like it."
+b Then clean the *corner*|The next person is already at the door.
+e Tie the scissors to the table|We are serious.|Save this
+@Halfway: keep, fix, stop|Three lists. Ten minutes. Half a year.
+c Half the year is *nearly done*|Three short lists.
+b *Keep*|What made people come back? Do not get bored of it before they do.
+b *Fix*|What do you apologise for most? That is the one.
+b *Stop*|What takes hours and brings nothing? You are allowed to stop.
+l An honest example|Keep: Friday stories;;Fix: slow replies on Sunday;;-Stop: the giveaway nobody wanted
+e Write yours|One line in each list. That is enough.|Save this
+#06-30
+@Close June properly|Money in, money out, who owes, what to order.
+c Close *June* properly|Four numbers and a cup of tea.
+n 1|What came in|All of it. Phone, cash, bank.
+n 2|What went out|Stock, transport, data, lunch. Yes, lunch.
+n 3|Who still owes you|Names and amounts. Message them tomorrow morning.
+n 4|What sold out|Order that before you order anything pretty.
+b If the number is *small*|It is still better than not knowing it.
+e Then rest|July starts tomorrow whether you worry or not.|Save this

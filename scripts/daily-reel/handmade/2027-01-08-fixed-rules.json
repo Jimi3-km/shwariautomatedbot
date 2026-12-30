@@ -1,0 +1,48 @@
+{
+ "about": "each agent has a fixed job and rules it always follows",
+ "caption": "Worried an AI will say the wrong thing? Each Shwari agent has a fixed job and rules it always follows, and it takes your instructions.",
+ "cta": "Book a free setup call",
+ "scenes": [
+  {
+   "say": "Each agent has one job.",
+   "caption": "One job each",
+   "mode": "points",
+   "points": [
+    "Sales answers questions",
+    "Bookings records bookings",
+    "Support helps customers"
+   ]
+  },
+  {
+   "say": "Each one follows fixed rules, every time.",
+   "caption": "Fixed rules",
+   "mode": "badge",
+   "label": "Rules it always follows"
+  },
+  {
+   "say": "And it takes your instructions.",
+   "caption": "Your instructions",
+   "mode": "chat",
+   "bubbles": [
+    {
+     "who": "owner",
+     "text": "Always offer delivery on Saturdays."
+    },
+    {
+     "who": "agent",
+     "text": "Noted. I will offer Saturday delivery."
+    }
+   ]
+  },
+  {
+   "say": "You stay in charge of what it says.",
+   "caption": "You stay in charge",
+   "mode": "points",
+   "points": [
+    "Answers from your catalogue",
+    "Your instructions",
+    "You can take over any chat"
+   ]
+  }
+ ]
+}
