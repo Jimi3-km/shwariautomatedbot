@@ -15,6 +15,7 @@ import { TryAssistant } from '../components/TryAssistant';
 import { ConnectChannelDialog } from '../components/ConnectChannelDialog';
 import { FacebookPagePicker } from '../components/FacebookPagePicker';
 import { GoogleCalendarCard } from '../components/GoogleCalendarCard';
+import { TikTokCard } from '../components/TikTokCard';
 import type { Channel, ChannelProviderInfo, EmbedSnippet, ProviderId } from '../types';
 import { useAsync, useMutation } from '../hooks';
 import { useSession } from '../app/SessionContext';
@@ -245,6 +246,7 @@ export function Integrations() {
           {liveEmbed && <TryAssistant />}
 
           <GoogleCalendarCard isAdmin={isAdmin} />
+          <TikTokCard isAdmin={isAdmin} />
         </div>
       </div>
 
