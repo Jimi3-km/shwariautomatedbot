@@ -878,7 +878,10 @@ export const approvePosts = (body: { ids?: string[]; week_start?: string }) =>
 
 export const updatePost = (
   id: string,
-  body: { caption?: string; scheduled_for?: string; status?: 'rejected' | 'cancelled'; content_item_id?: string }
+  body: {
+    caption?: string; scheduled_for?: string; status?: 'rejected' | 'cancelled'; content_item_id?: string;
+    tiktok?: import('./tiktok').TikTokChoices;
+  }
 ) => request<ScheduledPost>(`/posts/${id}`, { method: 'PATCH', body });
 
 export const publishPostNow = (id: string) =>

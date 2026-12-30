@@ -24,6 +24,10 @@
     ],
     "rewrites": [
         {
+            "source": "/media/(.*)",
+            "destination": "https://dmhqqfxlmvaeeyxdlthd.supabase.co/storage/v1/object/public/post-media/$1"
+        },
+        {
             "source": "/api/(.*)",
             "destination": "/api/index.ts"
         },

@@ -3,7 +3,7 @@ import { requireAuth, requireAdmin, handler } from '../auth.js';
 import { safeReturnOrigin, requestOrigin } from '../config/origins.js';
 import { OFFICIAL_APP_URL } from '../services/authEmail.js';
 import {
-  tiktokConfigured, createState, readState, connectUrl,
+  tiktokConfigured, createState, readState, connectUrl, accessTokenFor, creatorInfo,
   connectionStatus, completeConnection, disconnect, TikTokConnectError,
 } from '../services/tiktok/connection.js';
 
@@ -76,6 +76,21 @@ tiktokRouter.post(
         error: e instanceof TikTokConnectError ? e.message : 'TikTok did not finish connecting. Please try again.',
       });
     }
+  })
+);
+
+/** What the post settings screen may offer for the connected account. */
+tiktokRouter.get(
+  '/tiktok/creator',
+  requireAuth,
+  requireAdmin,
+  handler(async (req, res) => {
+    const token = await accessTokenFor(req.ctx!.tenantId);
+    const creator = token ? await creatorInfo(token) : null;
+    if (!creator) {
+      return res.status(409).json({ error: 'TikTok did not return your posting options. Reconnect TikTok, or try again later.' });
+    }
+    res.json(creator);
   })
 );
 

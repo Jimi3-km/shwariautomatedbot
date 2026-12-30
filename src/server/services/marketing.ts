@@ -6,6 +6,9 @@ import { InstagramPublishError, publishToInstagram } from './meta/instagramPubli
 import { FacebookPublishError, publishToFacebookPage } from './meta/facebookPublish.js';
 import { loadConnectedPage, pageCanPublish } from './meta/facebook.js';
 import { parseInTimezone, safeTimezone, wallClock } from '../ai/time.js';
+import { tiktokConnected } from './tiktok/connection.js';
+import { TikTokPublishError, type TikTokChoices } from './tiktok/publish.js';
+import { TikTokPostError, choicesProblem, cleanChoices, mediaProblem, sendToTikTok, tiktokMessage } from './tiktok/post.js';
 
 /**
  * Marketing: the posting calendar.
@@ -25,7 +28,7 @@ import { parseInTimezone, safeTimezone, wallClock } from '../ai/time.js';
  * empty and writes say plainly that posting is not set up yet.
  */
 
-export type Platform = 'instagram' | 'facebook';
+export type Platform = 'instagram' | 'facebook' | 'tiktok';
 export type ApprovalMode = 'week' | 'each' | 'autopilot';
 export type PostStatus =
   | 'proposed' | 'approved' | 'publishing' | 'published' | 'failed' | 'rejected' | 'cancelled';
@@ -112,6 +115,8 @@ export interface ScheduledPost {
   approved_at: string | null;
   published_at: string | null;
   container_id: string | null;
+  /** What the owner chose for a TikTok post. Absent before migration 0050. */
+  tiktok_choices?: TikTokChoices | null;
   external_post_id: string | null;
   external_permalink: string | null;
   failure_reason: string | null;
@@ -133,11 +138,12 @@ export const DEFAULT_SLOTS: Slot[] = [
   { day: 1, time: '18:00' }, { day: 3, time: '18:00' }, { day: 5, time: '18:00' },
 ];
 
-export const PLATFORMS: Platform[] = ['instagram', 'facebook'];
+export const PLATFORMS: Platform[] = ['instagram', 'facebook', 'tiktok'];
 
-export const isPlatform = (v: unknown): v is Platform => v === 'instagram' || v === 'facebook';
+export const isPlatform = (v: unknown): v is Platform => PLATFORMS.includes(v as Platform);
 
-export const platformName = (p: string | null | undefined): string => (p === 'facebook' ? 'Facebook' : 'Instagram');
+export const platformName = (p: string | null | undefined): string =>
+  p === 'facebook' ? 'Facebook' : p === 'tiktok' ? 'TikTok' : 'Instagram';
 
 /**
  * May this library item be posted on this platform?
@@ -158,17 +164,29 @@ export function itemAllows(item: Pick<ContentItem, 'platforms'>, platform: Platf
  * Instagram too if the business has it.
  */
 export async function postingPlatforms(tenantId: string): Promise<Platform[]> {
+  const [meta, tiktok] = await Promise.all([metaPlatforms(tenantId), tiktokConnected(tenantId)]);
+  if (!tiktok) return meta;
+  // Instagram alone is also the answer when nothing of Meta's is connected.
+  if (meta.length === 1 && meta[0] === 'instagram' && !(await hasInstagram(tenantId))) return ['tiktok'];
+  return [...meta, 'tiktok'];
+}
+
+async function hasInstagram(tenantId: string): Promise<boolean> {
+  const { data } = await serviceClient
+    .from('meta_tokens').select('platform')
+    .eq('tenant_id', tenantId).eq('platform', 'instagram')
+    .limit(1);
+  return Array.isArray(data) && data.length > 0;
+}
+
+async function metaPlatforms(tenantId: string): Promise<Platform[]> {
   const { data: pages, error } = await serviceClient
     .from('channels').select('id')
     .eq('tenant_id', tenantId).eq('channel_type', 'facebook').eq('status', 'active')
     .limit(1);
   if (error || !Array.isArray(pages) || !pages.length) return ['instagram'];
 
-  const { data: ig } = await serviceClient
-    .from('meta_tokens').select('platform')
-    .eq('tenant_id', tenantId).eq('platform', 'instagram')
-    .limit(1);
-  return Array.isArray(ig) && ig.length ? ['instagram', 'facebook'] : ['facebook'];
+  return (await hasInstagram(tenantId)) ? ['instagram', 'facebook'] : ['facebook'];
 }
 
 /** Our own ceiling, well under Instagram's. A calendar never needs more. */
@@ -632,7 +650,7 @@ export async function planWeek(
     if (existingQ.error) throw new Error(existingQ.error.message);
 
     const existing = (existingQ.data ?? []) as Array<Pick<ScheduledPost, 'id' | 'content_item_id' | 'scheduled_for' | 'status' | 'about'>>;
-    const approved = everyApproved.filter((i) => itemAllows(i, platform));
+    const approved = everyApproved.filter((i) => itemAllows(i, platform) && (platform !== 'tiktok' || !mediaProblem(i)));
     for (const i of approved) approvedAnywhere.add(i.id);
 
     // Least recently posted first, so the library rotates.
@@ -695,7 +713,8 @@ export async function planWeek(
       grounding ??= await loadGrounding(tenantId);
       const check = checkCaption(grounding, pick.caption ?? '', pick);
       // Autopilot posts approved items unprompted - except one a person should read first.
-      const auto = settings.approval_mode === 'autopilot' && check.ok;
+      // TikTok settings have to be chosen by a person, post by post.
+      const auto = settings.approval_mode === 'autopilot' && check.ok && platform !== 'tiktok';
 
       const { data: created, error } = await serviceClient
         .from('scheduled_posts')
@@ -943,6 +962,8 @@ export async function approvePosts(
       out.skipped.push({ id: post.id, why: `It was ${post.status}. Reschedule it to put it back on the calendar.` });
     } else if (Date.parse(post.scheduled_for) <= now.getTime()) {
       out.skipped.push({ id: post.id, why: 'Its time has already passed. Give it a new time first.' });
+    } else if (post.platform === 'tiktok' && choicesProblem(cleanChoices(post.tiktok_choices))) {
+      out.skipped.push({ id: post.id, why: choicesProblem(cleanChoices(post.tiktok_choices))! });
     } else {
       ready.push(post);
     }
@@ -968,6 +989,8 @@ export interface PostPatch {
   status?: 'rejected' | 'cancelled';
   /** Swap the photo or video for another approved library item. */
   contentItemId?: string;
+  /** The owner's TikTok settings for this post. Never set by Shwari. */
+  tiktok?: unknown;
 }
 
 /**
@@ -991,6 +1014,10 @@ export async function updatePost(
         : 'That post is being published right now.',
       409
     );
+  }
+
+  if (post.platform === 'tiktok' && post.status === 'approved' && post.container_id) {
+    throw new MarketingError('TikTok is already processing this post, so it cannot be changed here.', 409);
   }
 
   const change: Record<string, unknown> = { updated_at: now.toISOString() };
@@ -1024,6 +1051,13 @@ export async function updatePost(
       linked = item;
     }
     if (patch.caption !== undefined) caption = String(patch.caption).slice(0, 2200);
+    if (patch.tiktok !== undefined) {
+      if (post.platform !== 'tiktok') throw new MarketingError('TikTok settings only apply to a TikTok post.');
+      const choices = cleanChoices(patch.tiktok);
+      const problem = choicesProblem(choices);
+      if (problem) throw new MarketingError(problem);
+      change.tiktok_choices = choices;
+    }
 
     const captionChanged = caption !== post.caption;
     if (captionChanged || patch.contentItemId) {
@@ -1101,7 +1135,7 @@ export async function schedulePost(
 
   let platform: Platform;
   if (input.platform) {
-    if (!isPlatform(input.platform)) throw new MarketingError('The platform must be instagram or facebook.');
+    if (!isPlatform(input.platform)) throw new MarketingError('The platform must be instagram, facebook or tiktok.');
     if (!itemAllows(item, input.platform)) {
       throw new MarketingError(`That item is not marked for ${platformName(input.platform)}. Mark it in the library first.`, 409);
     }
@@ -1114,10 +1148,13 @@ export async function schedulePost(
     platform = allowed;
   }
 
+  const unfit = platform === 'tiktok' ? mediaProblem(item) : null;
+  if (unfit) throw new MarketingError(unfit, 409);
+
   const [settings, tenant, check] = await Promise.all([
     getSettings(tenantId), tenantInfo(tenantId), captionCheck(tenantId, item.caption ?? '', item),
   ]);
-  const auto = settings.approval_mode === 'autopilot' && check.ok;
+  const auto = settings.approval_mode === 'autopilot' && check.ok && platform !== 'tiktok';
 
   const { data: created, error } = await serviceClient
     .from('scheduled_posts')
@@ -1165,9 +1202,6 @@ export interface PublishSummary {
 
 type Outcome = 'published' | 'failed' | 'processing' | 'not_claimed';
 
-/** What both publishers raise: a sentence for the owner, and whether it may have gone out anyway. */
-type PublishFailure = InstagramPublishError | FacebookPublishError;
-
 /**
  * Hand one claimed post to the platform it is for.
  *
@@ -1178,6 +1212,13 @@ async function sendToPlatform(
   post: ScheduledPost,
   waitMs: number
 ): Promise<{ state: 'published'; postId: string; permalink: string | null; containerId: string | null } | { state: 'processing'; containerId: string }> {
+  if (post.platform === 'tiktok') {
+    const sent = await sendToTikTok(post, waitMs);
+    return sent.state === 'processing'
+      ? { state: 'processing', containerId: sent.publishId }
+      : { state: 'published', postId: sent.postId ?? sent.publishId, permalink: null, containerId: sent.publishId };
+  }
+
   if (post.platform === 'facebook') {
     let page: Awaited<ReturnType<typeof loadConnectedPage>> = null;
     try {
@@ -1275,13 +1316,15 @@ async function publishOne(post: ScheduledPost, waitMs: number): Promise<Outcome>
   if (!Array.isArray(claimed) || !claimed.length) return 'not_claimed';
 
   const where = platformName(post.platform);
-  let failure: PublishFailure;
+  let failure: { userMessage: string };
   try {
     const result = await sendToPlatform(post, waitMs);
 
     if (result.state === 'processing') {
       if ((post.attempt_count ?? 0) + 1 >= MAX_VIDEO_ATTEMPTS) {
-        await failPost(post, 'publishing', 'Instagram did not finish processing this post. Nothing was posted.');
+        await failPost(post, 'publishing', post.platform === 'tiktok'
+          ? 'TikTok did not finish processing this post in time. Check TikTok before posting it again.'
+          : 'Instagram did not finish processing this post. Nothing was posted.');
         return 'failed';
       }
       // Not published yet, and nothing has been sent to the feed: hand it back
@@ -1340,8 +1383,18 @@ async function publishOne(post: ScheduledPost, waitMs: number): Promise<Outcome>
     });
     return 'published';
   } catch (e) {
+    // TikTok said the fault is a passing one and nothing was posted: try again later.
+    if (e instanceof TikTokPublishError && e.retry && (post.attempt_count ?? 0) + 1 < MAX_VIDEO_ATTEMPTS) {
+      await serviceClient
+        .from('scheduled_posts')
+        .update({ status: 'approved', container_id: null, updated_at: new Date().toISOString() })
+        .eq('id', post.id).eq('status', 'publishing');
+      return 'processing';
+    }
     failure = e instanceof InstagramPublishError || e instanceof FacebookPublishError
       ? e
+      : e instanceof TikTokPostError ? { userMessage: e.message }
+      : e instanceof TikTokPublishError ? { userMessage: tiktokMessage(e.reason, e.uncertain) }
       : new InstagramPublishError('unreachable', `Something went wrong while posting. It may or may not have gone out - check ${where} before posting it again.`, { uncertain: true });
     console.error(`[marketing] publish failed for ${post.id}:`, e instanceof Error ? e.message : e);
   }
@@ -1428,7 +1481,9 @@ export async function publishDuePosts(
     // platform publishes nothing. Held, so it goes out once it is live again.
     if (!(await tenantLiveness(post.tenant_id)).live) { summary.held++; continue; }
 
-    if (now.getTime() - Date.parse(post.scheduled_for) > MISSED_AFTER_MS) {
+    // One already handed to TikTok is asked after, however late.
+    const handedOver = post.platform === 'tiktok' && Boolean(post.container_id);
+    if (!handedOver && now.getTime() - Date.parse(post.scheduled_for) > MISSED_AFTER_MS) {
       const done = await failPost(post, 'approved',
         'This post missed its time by more than a day, so it was not published late. Reschedule it to post it.');
       if (done) summary.failed++;
@@ -1477,6 +1532,11 @@ export async function publishNow(
   }
   if ((await publishedInLastDay(tenantId, now)) >= DAILY_POST_CAP) {
     throw new MarketingError(`This business has already posted ${DAILY_POST_CAP} times in the last day. Try again tomorrow.`, 429);
+  }
+
+  if (post.platform === 'tiktok' && !post.container_id) {
+    const problem = choicesProblem(cleanChoices(post.tiktok_choices));
+    if (problem) throw new MarketingError(problem);
   }
 
   let ready = post;
