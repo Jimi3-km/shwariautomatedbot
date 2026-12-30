@@ -66,6 +66,8 @@ function render(shell: string, head: Head, bodyHtml: string): string {
     .replace(/<meta\s+name="robots"[^>]*>/gi, '')
     .replace(/<link\s+rel="canonical"[^>]*>/gi, '')
     .replace(/<meta\s+(?:property|name)="(?:og|twitter):[^"]*"[^>]*>/gi, '')
+    // Shwari's own no-script text and links do not belong on a business's page.
+    .replace(/<noscript>\s*<main[\s\S]*?<\/noscript>/gi, '')
     .replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/gi, '');
   const tags = [
     `<title>${esc(head.title)}</title>`,

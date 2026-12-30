@@ -20,6 +20,11 @@
             "source": "/pricing",
             "destination": "/",
             "permanent": false
+        },
+        {
+            "source": "/features",
+            "destination": "/how-it-works",
+            "permanent": true
         }
     ],
     "rewrites": [
