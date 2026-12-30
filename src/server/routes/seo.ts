@@ -91,8 +91,9 @@ export function buildBookingHead(args: {
   businessName: string;
   site: Record<string, any>;
   serviceNames: string[];
+  productNames?: string[];
 }): { head: Head; body: string } {
-  const { slug, businessName, site, serviceNames } = args;
+  const { slug, businessName, site, serviceNames, productNames = [] } = args;
   const name = squash(site.business_name) || squash(businessName) || 'Booking page';
   const headline = squash(site.headline);
   const tagline = squash(site.tagline);
@@ -105,7 +106,8 @@ export function buildBookingHead(args: {
   const title = clip(headline && headline.toLowerCase() !== name.toLowerCase() ? `${headline} | ${label}` : `${label} – book online`, 70);
   // The tagline is the description. Services are added only when the whole sentence fits,
   // so the snippet never ends mid-word.
-  const servicesLine = serviceNames.length ? `Services: ${serviceNames.slice(0, 5).join(', ')}.` : '';
+  const servicesLine = serviceNames.length ? `Services: ${serviceNames.slice(0, 5).join(', ')}.`
+    : productNames.length ? `Products: ${productNames.slice(0, 5).join(', ')}.` : '';
   const withServices = [tagline, servicesLine].filter(Boolean).join(' ');
   const desc = withServices && withServices.length <= 155
     ? withServices
@@ -132,6 +134,7 @@ export function buildBookingHead(args: {
     + (address || city ? `<p>${esc([address, city].filter(Boolean).join(', '))}</p>` : '')
     + (squash(site.contact_phone) ? `<p>${esc(site.contact_phone)}</p>` : '')
     + (serviceNames.length ? `<h2>Services</h2><ul>${serviceNames.slice(0, 20).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
+    + (productNames.length ? `<h2>Products</h2><ul>${productNames.slice(0, 20).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
     + `</main>`;
 
   return { head: { title, description: desc, canonical, image, ld: [ld] }, body };
@@ -160,6 +163,28 @@ async function findTenant(slug: string) {
   return data?.booking_slug ? data : null;
 }
 
+/** The line a site shows until its owner writes one, so it says nothing about the business. */
+const DEFAULT_TAGLINE = 'Choose a service and pick a time that works for you.';
+
+/** What a business offers, and whether its page says enough to be worth a search result. */
+async function offerings(tenantId: string, site: Record<string, any>) {
+  const [s, p] = await Promise.all([
+    serviceClient.from('services').select('name').eq('tenant_id', tenantId).eq('active', true).order('name', { ascending: true }).limit(20),
+    serviceClient.from('products').select('name').eq('tenant_id', tenantId).eq('in_stock', true).order('name', { ascending: true }).limit(20),
+  ]);
+  const names = (rows: { name: string }[] | null) => (rows ?? []).map((r) => squash(r.name)).filter(Boolean);
+  const serviceNames = names(s.data);
+  const productNames = names(p.data);
+  const tagline = squash(site.tagline);
+  // A failed lookup must not drop a real business out of search results.
+  const indexable = Boolean(s.error || p.error || serviceNames.length || productNames.length
+    || squash(site.headline) || (tagline && tagline !== DEFAULT_TAGLINE));
+  return { serviceNames, productNames, indexable };
+}
+
+const siteOf = (tenant: { booking_site?: unknown }) =>
+  (tenant.booking_site && typeof tenant.booking_site === 'object' ? tenant.booking_site : {}) as Record<string, any>;
+
 /** A business's page: its own head and readable body inside the app shell. */
 async function sendBusinessPage(res: Response, shell: string, slug: string, onSubdomain: boolean) {
   const tenant = await findTenant(slug);
@@ -183,26 +208,19 @@ async function sendBusinessPage(res: Response, shell: string, slug: string, onSu
     }, '<main style="max-width:780px;margin:0 auto;padding:40px 20px;font-family:sans-serif"><h1>Page not found</h1></main>'));
   }
 
-  const site = (tenant.booking_site && typeof tenant.booking_site === 'object') ? tenant.booking_site as Record<string, any> : {};
-  const { data: services } = await serviceClient
-    .from('services')
-    .select('name')
-    .eq('tenant_id', tenant.id)
-    .eq('active', true)
-    .order('name', { ascending: true })
-    .limit(20);
-  const serviceNames = (services ?? []).map((s: { name: string }) => squash(s.name)).filter(Boolean);
+  const site = siteOf(tenant);
+  const { serviceNames, productNames, indexable } = await offerings(tenant.id, site);
 
   const { head, body } = buildBookingHead({
     slug: tenant.booking_slug!,
     businessName: tenant.business_name || '',
     site,
     serviceNames,
+    productNames,
   });
   // An empty shell of a site would count against the whole domain: keep it out
   // of search results until it has something to say.
-  if (!serviceNames.length && !squash(site.headline) && !squash(site.tagline)) head.robots = 'noindex';
-  else head.robots = 'index, follow, max-image-preview:large';
+  head.robots = indexable ? 'index, follow, max-image-preview:large' : 'noindex';
 
   // Fresh enough for a change to show within minutes, cheap enough for a crawler to hit.
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600');
@@ -239,7 +257,7 @@ seoRouter.get('/api/site/:slug/robots.txt', (req, res) => {
 
 seoRouter.get('/api/site/:slug/sitemap.xml', async (req, res) => {
   const tenant = await findTenant(sanitizeSlug(req.params.slug || ''));
-  if (!tenant) return res.status(404).type('text/plain').send('Not found');
+  if (!tenant || !(await offerings(tenant.id, siteOf(tenant))).indexable) return res.status(404).type('text/plain').send('Not found');
   res.type('application/xml').send(sitemap([publicSiteUrl(sanitizeSlug(tenant.booking_slug!))]));
 });
 
@@ -253,14 +271,16 @@ seoRouter.get(['/api/site/:slug/:file', '/:file'], (req, res, next) => {
 seoRouter.get('/sitemap-booking.xml', async (_req, res) => {
   const { data } = await serviceClient
     .from('tenants')
-    .select('booking_slug')
+    .select('id, booking_slug, booking_site')
     .not('booking_slug', 'is', null)
     .order('booking_slug', { ascending: true })
     .limit(5000);
-  const urls = (data ?? [])
-    .map((t: { booking_slug: string | null }) => sanitizeSlug(t.booking_slug || ''))
-    .filter(Boolean)
-    .map(publicSiteUrl);
+  // List only pages that ask to be indexed: a listed page marked noindex is
+  // reported as an error in Search Console.
+  const urls = (await Promise.all((data ?? []).map(async (t) => {
+    const slug = sanitizeSlug(t.booking_slug || '');
+    return slug && (await offerings(t.id, siteOf(t))).indexable ? publicSiteUrl(slug) : '';
+  }))).filter(Boolean);
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
   res.send(sitemap(urls));

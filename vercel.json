@@ -36,8 +36,12 @@
             "destination": "/api/index.ts"
         },
         {
-            "source": "/(.*)",
-            "destination": "/index.html"
+            "source": "/(shwari|inbox|leads|products|services|marketing|orders|appointments|booking-website|support|payments|analytics|agents|agent|integrations|settings|platform|invoices|conversations|channels)",
+            "destination": "/dashboard.html"
+        },
+        {
+            "source": "/(inbox|leads|admin)/(.*)",
+            "destination": "/dashboard.html"
         }
     ]
 }

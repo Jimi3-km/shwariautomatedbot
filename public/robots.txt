@@ -1,25 +1,8 @@
-User-agent: GPTBot
-Allow: /
-User-agent: OAI-SearchBot
-Allow: /
-User-agent: ChatGPT-User
-Allow: /
-User-agent: PerplexityBot
-Allow: /
-User-agent: ClaudeBot
-Allow: /
-User-agent: Google-Extended
-Allow: /
-User-agent: Googlebot
-Allow: /
-User-agent: Bingbot
-Allow: /
-
+# Search engines and AI assistants are welcome on every public page. The
+# dashboard is marked noindex instead of blocked, so crawlers can read that.
 User-agent: *
 Allow: /
-Disallow: /app
-Disallow: /api
-Disallow: /admin
+Disallow: /api/
 
 Sitemap: https://ai.tryavora.space/sitemap.xml
 Sitemap: https://ai.tryavora.space/sitemap-booking.xml

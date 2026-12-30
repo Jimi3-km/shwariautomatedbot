@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
-import { PUBLIC_PAGES, FREE_BETA, TEST_DATA_NOTICE } from '../src/shared/publicPages.ts';
+import { PUBLIC_PAGES, PAGES_UPDATED, FREE_BETA, TEST_DATA_NOTICE } from '../src/shared/publicPages.ts';
 
 const ORIGIN = 'https://ai.tryavora.space';
 const DIST = path.resolve(process.cwd(), 'dist');
@@ -108,6 +108,15 @@ const PAGES = [
     ld: [ORG_LD],
   },
   {
+    noindex: true,
+    route: '/data-deletion',
+    title: 'Delete your data — Shwari Agents',
+    desc: 'How to ask Shwari Agents to delete your information.',
+    h1: 'Delete your data',
+    body: `<p>To ask for your information to be deleted, use the form on this page or write to ${EMAIL_LINK} or ${PHONE_LINK}.</p>`,
+    ld: [ORG_LD],
+  },
+  {
     route: '/cookies',
     title: 'Cookie Policy (DRAFT) — Shwari Agents',
     desc: 'Cookie Policy and CCPA Opt-Out — DRAFT for lawyer review.',
@@ -136,7 +145,7 @@ const PAGES = [
 // Generate sitemap.xml
 const listed = PAGES.filter((p) => !p.noindex && !/PLACEHOLDER|DRAFT/.test(p.title + (p.body ?? '')));
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(
-  (p) => `  <url><loc>${ORIGIN}${p.route}</loc></url>`
+  (p) => `  <url><loc>${ORIGIN}${p.route}</loc><lastmod>${PAGES_UPDATED}</lastmod></url>`
 ).join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'), sitemap);
 
@@ -208,6 +217,15 @@ if (fs.existsSync(path.join(DIST, 'index.html'))) {
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, 'index.html'), html);
   }
+
+  // The dashboard's addresses, and every address that does not exist, used to
+  // answer with a copy of the home page. Both start the app but stay out of
+  // search results; the host sends 404.html with a real "not found" status, so
+  // an app address missing from vercel.json still opens.
+  const shell = baseHtml.replace(/<title>.*?<\/title>/i, '<title>Shwari Agents</title>\n    <meta name="robots" content="noindex" />')
+    .replace(/<link\s+rel="canonical"[^>]*>/gi, '')
+    .replace(/<noscript>\s*<main[\s\S]*?<\/noscript>/i, '');
+  for (const f of ['dashboard.html', '404.html']) fs.writeFileSync(path.join(DIST, f), shell);
   console.log(`Prerendered ${PAGES.length} public routes + sitemap.xml`);
 } else {
   console.log('Generated public/sitemap.xml (dist/index.html not built yet)');

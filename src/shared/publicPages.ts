@@ -14,6 +14,9 @@
  */
 export const FREE_BETA: boolean = true;
 
+/** The day the public pages last changed, for the sitemap. Move it when their words change. */
+export const PAGES_UPDATED = '2026-12-29';
+
 export const BOOK_CALL_URL = 'https://shwari.tryavora.space';
 
 export const TEST_DATA_NOTICE =
