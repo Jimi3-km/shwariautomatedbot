@@ -21,6 +21,7 @@ import {
 import type { PillTone } from '../components/ui';
 import { CommentsTab } from '../components/CommentsTab';
 import { PostPreview } from '../components/PostPreview';
+import { TikTokPostSettings, tiktokChoices, tiktokForm, tiktokFormProblem } from '../components/TikTokPostSettings';
 
 /**
  * Marketing: what the business posts, and when.
@@ -53,16 +54,17 @@ const STATUS_TONE: Record<PostStatus, PillTone> = {
   failed: 'danger', rejected: 'neutral', cancelled: 'neutral',
 };
 
-const PLATFORM_LABEL: Record<PostPlatform, string> = { instagram: 'Instagram', facebook: 'Facebook' };
+const PLATFORM_LABEL: Record<PostPlatform, string> = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' };
+const ALL_PLATFORMS: PostPlatform[] = ['instagram', 'facebook', 'tiktok'];
 
-const platformLabel = (p: string | null | undefined): string => (p === 'facebook' ? 'Facebook' : 'Instagram');
+const platformLabel = (p: string | null | undefined): string => PLATFORM_LABEL[p as PostPlatform] ?? 'Instagram';
 
 /**
  * Where a library item may be posted. An item with nothing listed predates
  * Facebook and was only ever meant for Instagram.
  */
 function itemPlatforms(item: Pick<ContentItem, 'platforms'> | null | undefined): PostPlatform[] {
-  const list = (item?.platforms ?? []).filter((p): p is PostPlatform => p === 'instagram' || p === 'facebook');
+  const list = (item?.platforms ?? []).filter((p): p is PostPlatform => ALL_PLATFORMS.includes(p as PostPlatform));
   return list.length ? list : ['instagram'];
 }
 
@@ -171,6 +173,7 @@ export function Marketing() {
   const connected: PostPlatform[] = [
     ...(instagram?.connected ? ['instagram' as const] : []),
     ...(facebook?.connected ? ['facebook' as const] : []),
+    ...(status.data?.tiktok?.connected ? ['tiktok' as const] : []),
   ];
 
   return (
@@ -210,6 +213,7 @@ export function Marketing() {
                 Facebook{facebook.page_name ? ` · ${facebook.page_name}` : ' Page'}
               </Pill>
             )}
+            {status.data.tiktok?.connected && <Pill tone="success" dot>TikTok</Pill>}
             {!instagram?.connected && (
               <Link to="/integrations" style={{ textDecoration: 'underline' }}>Connect Instagram too</Link>
             )}
@@ -312,8 +316,10 @@ function CalendarTab({ tz, mode, isAdmin }: { tz?: string; mode: ApprovalMode; i
       result.approved_count ? 'success' : 'info',
       result.approved_count
         ? `${result.approved_count} ${result.approved_count === 1 ? 'post' : 'posts'} approved. They go out at their times.`
-        : 'There was nothing to approve.'
+        : result.skipped[0]?.why ?? 'There was nothing to approve.'
     );
+    // Say why anything was left behind, such as a TikTok post with no settings yet.
+    if (result.approved_count && result.skipped.length) toast.push('info', `${result.skipped.length} not approved: ${result.skipped[0].why}`);
     state.reload();
   });
 
@@ -440,7 +446,12 @@ function CalendarTab({ tz, mode, isAdmin }: { tz?: string; mode: ApprovalMode; i
 
                         {isAdmin && p.status !== 'published' && p.status !== 'publishing' && (
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                            {p.status === 'proposed' && !late && (
+                            {p.status === 'proposed' && !late && p.platform === 'tiktok' && !p.tiktok_choices && (
+                              <Button size="sm" variant="accent" disabled={busy} onClick={() => setEditing(p)}>
+                                TikTok settings
+                              </Button>
+                            )}
+                            {p.status === 'proposed' && !late && (p.platform !== 'tiktok' || p.tiktok_choices) && (
                               <Button size="sm" variant="success" icon={<Check size={12} />} disabled={busy} onClick={() => approveOne.run(p)}>
                                 Approve
                               </Button>
@@ -516,13 +527,22 @@ function PostEditor({ post, tz, onClose, onDone }: {
   const [caption, setCaption] = useState(post.caption ?? '');
   const [when, setWhen] = useState(initialWhen);
   const [confirming, setConfirming] = useState(false);
+  const isTikTok = post.platform === 'tiktok';
+  const [initialForm] = useState(() => tiktokForm(post.tiktok_choices));
+  const [form, setForm] = useState(initialForm);
+  const formChanged = JSON.stringify(form) !== JSON.stringify(initialForm);
+  const formProblem = isTikTok ? tiktokFormProblem(form) : null;
   const revived = post.status === 'failed' || post.status === 'rejected' || post.status === 'cancelled';
 
   const save = useMutation(async () => {
-    const body: { caption?: string; scheduled_for?: string } = {};
+    const body: Parameters<typeof updatePost>[1] = {};
+    if (isTikTok && formChanged) {
+      if (formProblem) throw new Error(formProblem);
+      body.tiktok = tiktokChoices(form);
+    }
     if (caption !== (post.caption ?? '')) body.caption = caption;
     if (when && when !== initialWhen) body.scheduled_for = when;
-    if (!body.caption && body.caption !== '' && !body.scheduled_for) { onClose(); return; }
+    if (!Object.keys(body).length) { onClose(); return; }
     const updated = await updatePost(post.id, body);
     onDone(updated.status === 'proposed' && post.status !== 'proposed'
       ? 'Saved. It is back on the calendar and needs approving.'
@@ -530,6 +550,8 @@ function PostEditor({ post, tz, onClose, onDone }: {
   });
 
   const publish = useMutation(async () => {
+    // TikTok settings chosen just now are saved before posting with them.
+    if (isTikTok && formChanged) await updatePost(post.id, { tiktok: tiktokChoices(form) });
     const result = await publishPostNow(post.id);
     setConfirming(false);
     if (result.outcome === 'failed') {
@@ -546,7 +568,7 @@ function PostEditor({ post, tz, onClose, onDone }: {
         open onClose={onClose} title="Edit post" width={540}
         footer={
           <>
-            <Button variant="subtle" icon={<Send size={13} />} disabled={save.busy} onClick={() => setConfirming(true)}>
+            <Button variant="subtle" icon={<Send size={13} />} disabled={save.busy || Boolean(formProblem)} onClick={() => setConfirming(true)}>
               Publish now
             </Button>
             <span style={{ flex: 1 }} />
@@ -580,6 +602,9 @@ function PostEditor({ post, tz, onClose, onDone }: {
           <Field label="Date and time" hint={tz ? `In your business timezone (${tz}).` : 'In your business timezone.'}>
             <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
           </Field>
+
+          {isTikTok && <TikTokPostSettings form={form} onChange={setForm} video={post.media_type === 'video'} />}
+          {formProblem && <p className="field-hint">{formProblem}</p>}
         </div>
       </Modal>
 
@@ -772,7 +797,7 @@ function ContentEditor({ item, isAdmin, connected, onClose, onSaved }: {
     item ? itemPlatforms(item) : connected.length ? connected : ['instagram']
   );
   const togglePlatform = (p: PostPlatform, on: boolean) =>
-    setPlatforms((cur) => (['instagram', 'facebook'] as PostPlatform[]).filter((x) => (x === p ? on : cur.includes(x))));
+    setPlatforms((cur) => ALL_PLATFORMS.filter((x) => (x === p ? on : cur.includes(x))));
 
   const catalogue = useAsync(async () => {
     const [products, services] = await Promise.all([
@@ -788,7 +813,7 @@ function ContentEditor({ item, isAdmin, connected, onClose, onSaved }: {
   const save = useMutation(async () => {
     const [kind, id] = link ? link.split(':') : ['', ''];
     const uses = maxUses.trim() === '' ? null : Number(maxUses);
-    if (!platforms.length) throw new Error('Choose where this may be posted: Instagram, Facebook, or both.');
+    if (!platforms.length) throw new Error('Choose where this may be posted.');
 
     if (item) {
       onSaved(await updateContent(item.id, {
@@ -900,6 +925,12 @@ function ContentEditor({ item, isAdmin, connected, onClose, onSaved }: {
               label="Facebook Page"
               checked={platforms.includes('facebook')} onChange={(e) => togglePlatform('facebook', e.target.checked)}
             />
+            {(connected.includes('tiktok') || platforms.includes('tiktok')) && (
+              <Checkbox
+                label="TikTok"
+                checked={platforms.includes('tiktok')} onChange={(e) => togglePlatform('tiktok', e.target.checked)}
+              />
+            )}
           </div>
         </Field>
 

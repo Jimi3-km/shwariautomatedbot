@@ -19,7 +19,7 @@ import { FREE_BETA } from '../shared/publicPages';
 
 interface LegalInfo { operator: string; contact_email: string | null; contact_phone: string | null }
 
-const UPDATED = '22 November 2026';
+const UPDATED = '30 December 2026';
 const PRODUCT = 'Shwari Agents';
 
 function useLegalInfo(): LegalInfo {
@@ -132,6 +132,7 @@ function Privacy({ info }: { info: LegalInfo }) {
       <p>When a business connects an account, the platform that owns it gives {PRODUCT} access the business has approved:</p>
       <ul>
         <li><strong>Instagram:</strong> the professional account's ID and username, messages sent to and from that account, and, if the business allows it, the ability to publish the business's own posts.</li>
+        <li><strong>TikTok:</strong> the connected account's ID and display name, the posting options TikTok allows it, the access tokens (stored encrypted), and the ability to publish the business's own posts. We do not read messages, followers or other videos. Disconnecting on the Integrations page deletes the stored tokens.</li>
         <li><strong>Facebook Pages:</strong> the Page's ID and name, Messenger conversations with that Page, and the ability to publish posts the business approves.</li>
         <li><strong>WhatsApp Business:</strong> the business phone number and its account ID, and messages sent to and from that number.</li>
         <li><strong>Telegram:</strong> the bot's identity and messages sent to and from the bot.</li>
@@ -161,7 +162,7 @@ function Privacy({ info }: { info: LegalInfo }) {
         <li>To receive customers' messages and reply to them, by an AI agent or by the business's staff.</li>
         <li>To record orders, bookings, invoices and payments, and to send confirmations, invoices and receipts.</li>
         <li>To notify the business's staff of things that need attention.</li>
-        <li>To publish posts the business has approved to its own Instagram account or Facebook Page.</li>
+        <li>To publish posts the business has approved to its own Instagram account, Facebook Page or TikTok account.</li>
         <li>To show the business figures about its own activity.</li>
         <li>To keep the service secure, find faults and prevent abuse.</li>
       </ul>
@@ -192,6 +193,7 @@ function Privacy({ info }: { info: LegalInfo }) {
         <li><strong>NVIDIA</strong> runs the AI language model that drafts replies; it receives the conversation text needed for each reply.</li>
         <li><strong>Brevo</strong> delivers emails such as receipts, invoices and booking confirmations.</li>
         <li><strong>Meta</strong> (Instagram, Facebook, WhatsApp) and <strong>Telegram</strong>, to deliver the messages a business sends on those platforms.</li>
+        <li><strong>TikTok</strong>, to publish the posts a business has approved to its own account.</li>
       </ul>
       <p>
         Information may also be disclosed where the law requires it. Staff of {info.operator} may

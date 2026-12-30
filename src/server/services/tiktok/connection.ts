@@ -6,7 +6,8 @@ import crypto from 'node:crypto';
 import { serviceClient } from '../../supabase.js';
 import { OFFICIAL_APP_URL } from '../authEmail.js';
 import { encryptToken } from '../meta/tokens.js';
-import { authorizeUrl, exchangeCode, type TikTokApp } from './oauth.js';
+import { decryptToken } from '../meta/tokens.js';
+import { authorizeUrl, exchangeCode, refreshTokens, type TikTokApp } from './oauth.js';
 
 const STATE_MAX_AGE_MS = 30 * 60_000;
 const CREATOR_URL = 'https://open.tiktokapis.com/v2/post/publish/creator_info/query/';
@@ -115,6 +116,90 @@ export async function completeConnection(input: { tenantId: string; userId: stri
   }, { onConflict: 'tenant_id' });
   if (error) throw new Error(`Could not store the TikTok connection (${error.code})`);
   return { nickname };
+}
+
+/** True when a connection is stored. Any failure reads as not connected. */
+export async function tiktokConnected(tenantId: string): Promise<boolean> {
+  try {
+    const { data, error } = await serviceClient.from('tiktok_connections')
+      .select('tenant_id').eq('tenant_id', tenantId).limit(1);
+    return !error && Array.isArray(data) && data.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A usable access token, or null when the business has to connect again.
+ * TikTok replaces the refresh token on every use, so the new pair is saved
+ * before it is handed out.
+ */
+export async function accessTokenFor(tenantId: string): Promise<string | null> {
+  const read = async () => {
+    const { data, error } = await serviceClient.from('tiktok_connections')
+      .select('access_token_encrypted, refresh_token_encrypted, access_expires_at, refresh_expires_at')
+      .eq('tenant_id', tenantId).limit(1);
+    return error ? null : data?.[0] ?? null;
+  };
+  const fresh = (row: { access_expires_at: string }) => Date.parse(row.access_expires_at) > Date.now() + 5 * 60_000;
+
+  const row = await read();
+  if (!row) return null;
+  if (fresh(row)) return decryptToken(row.access_token_encrypted);
+  if (Date.parse(row.refresh_expires_at) <= Date.now()) return null;
+
+  try {
+    const tokens = await refreshTokens(app(), decryptToken(row.refresh_token_encrypted));
+    const { error } = await serviceClient.from('tiktok_connections').update({
+      access_token_encrypted: encryptToken(tokens.accessToken),
+      refresh_token_encrypted: encryptToken(tokens.refreshToken),
+      access_expires_at: tokens.accessExpiresAt.toISOString(),
+      refresh_expires_at: tokens.refreshExpiresAt.toISOString(),
+      updated_at: new Date().toISOString(),
+    }).eq('tenant_id', tenantId);
+    if (error) console.error('[tiktok] could not save the new tokens:', error.code);
+    return tokens.accessToken;
+  } catch (e) {
+    console.warn('[tiktok] refresh failed:', e instanceof Error ? e.message : e);
+    // Another run may have refreshed a moment ago.
+    const again = await read();
+    return again && fresh(again) ? decryptToken(again.access_token_encrypted) : null;
+  }
+}
+
+export interface CreatorInfo {
+  nickname: string | null;
+  username: string | null;
+  privacyOptions: string[];
+  commentDisabled: boolean;
+  duetDisabled: boolean;
+  stitchDisabled: boolean;
+  maxVideoSeconds: number | null;
+}
+
+/** What TikTok says this account may do right now, or null when it will not say. */
+export async function creatorInfo(accessToken: string): Promise<CreatorInfo | null> {
+  try {
+    const res = await fetch(CREATOR_URL, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json; charset=UTF-8' },
+      signal: AbortSignal.timeout(8_000),
+    });
+    const body = (await res.json()) as { data?: Record<string, unknown>; error?: { code?: string } };
+    const d = body.data;
+    if (body.error?.code !== 'ok' || !d) return null;
+    return {
+      nickname: typeof d.creator_nickname === 'string' ? d.creator_nickname : null,
+      username: typeof d.creator_username === 'string' ? d.creator_username : null,
+      privacyOptions: Array.isArray(d.privacy_level_options) ? d.privacy_level_options.map(String) : [],
+      commentDisabled: d.comment_disabled === true,
+      duetDisabled: d.duet_disabled === true,
+      stitchDisabled: d.stitch_disabled === true,
+      maxVideoSeconds: Number(d.max_video_post_duration_sec) || null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function disconnect(tenantId: string): Promise<void> {

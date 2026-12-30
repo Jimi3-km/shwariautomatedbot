@@ -660,7 +660,7 @@ export type PostStatus =
   | 'proposed' | 'approved' | 'publishing' | 'published' | 'failed' | 'rejected' | 'cancelled';
 export type ApprovalMode = 'week' | 'each' | 'autopilot';
 /** Where a post goes out. */
-export type PostPlatform = 'instagram' | 'facebook';
+export type PostPlatform = 'instagram' | 'facebook' | 'tiktok';
 
 export interface ContentItem {
   id: string;
@@ -684,6 +684,10 @@ export interface ContentItem {
 }
 
 export interface ScheduledPost {
+  /** What the owner chose for a TikTok post. */
+  tiktok_choices?: import('../lib/api/tiktok').TikTokChoices | null;
+  /** TikTok's publish id while it is still processing. */
+  container_id?: string | null;
   id: string;
   content_item_id: string | null;
   platform: string;
@@ -720,6 +724,7 @@ export interface PostingStatus {
   /** Where the calendar posts to: the platforms that are connected. */
   platforms?: PostPlatform[];
   timezone: string | null;
+  tiktok?: { connected: boolean };
 }
 
 export interface WeekPlan {

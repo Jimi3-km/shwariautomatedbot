@@ -7,11 +7,13 @@ import { serviceClient } from '../supabase.js';
 import { parseInTimezone } from '../ai/time.js';
 import {
   MarketingError, NOT_SET_UP, missingTable, isUuid,
-  getSettings, saveSettings, instagramStatus, facebookStatus, postingPlatforms, isPlatform,
+  getSettings, saveSettings, instagramStatus, facebookStatus, postingPlatforms, isPlatform, PLATFORMS, platformName,
   loadGrounding, checkCaption, extraMedia, MAX_SLIDES,
   planWeek, approvePosts, updatePost, schedulePost, publishNow,
   type ContentItem, type MediaPart, type PostPatch, type Platform,
 } from '../services/marketing.js';
+import { mediaProblem } from '../services/tiktok/post.js';
+import { tiktokConnected } from '../services/tiktok/connection.js';
 import { sendReply } from '../services/comments.js';
 import { dmSettings } from '../services/commentDm.js';
 
@@ -73,7 +75,12 @@ const CAROUSELS_NOT_SET_UP = 'Carousels are not set up on this workspace yet (a 
 const VIDEO_ON_PAGE =
   'A post with several items can only include a video on Instagram. Untick Facebook Page, or use photos only.';
 
-function refuseVideoCarouselOnPage(media: Array<{ type: 'image' | 'video' }>, platforms: Platform[]): void {
+function refuseVideoCarouselOnPage(media: Array<{ type: 'image' | 'video'; url?: string }>, platforms: Platform[]): void {
+  if (platforms.includes('tiktok') && media.length) {
+    const [first, ...rest] = media.map((m) => ({ url: m.url ?? '', type: m.type }));
+    const problem = mediaProblem({ media_url: first.url, media_type: first.type, extra_media: rest });
+    if (problem) throw new MarketingError(problem);
+  }
   if (media.length > 1 && platforms.includes('facebook') && media.some((m) => m.type === 'video')) {
     throw new MarketingError(VIDEO_ON_PAGE);
   }
@@ -221,9 +228,9 @@ function platformList(value: unknown): Platform[] | null {
   const raw = Array.isArray(value) ? value : String(value).split(',');
   const wanted = raw.map((v) => String(v).trim().toLowerCase()).filter(Boolean);
   if (!wanted.length || !wanted.every(isPlatform)) {
-    throw new MarketingError('Choose where this may be posted: Instagram, Facebook, or both.');
+    throw new MarketingError('Choose where this may be posted: Instagram, Facebook or TikTok.');
   }
-  return (['instagram', 'facebook'] as Platform[]).filter((p) => wanted.includes(p));
+  return PLATFORMS.filter((p) => wanted.includes(p));
 }
 
 function maxUses(value: unknown): number | null {
@@ -421,13 +428,13 @@ marketingRouter.patch(
     if (body.max_uses !== undefined) change.max_uses = maxUses(body.max_uses);
     if (body.platforms !== undefined) {
       const platforms = platformList(body.platforms);
-      if (!platforms) throw new MarketingError('Choose where this may be posted: Instagram, Facebook, or both.');
+      if (!platforms) throw new MarketingError('Choose where this may be posted: Instagram, Facebook or TikTok.');
       change.platforms = platforms;
-      if (platforms.includes('facebook')) {
+      if (platforms.includes('facebook') || platforms.includes('tiktok')) {
         const { data: current } = await serviceClient
           .from('content_items').select('*').eq('tenant_id', ctx.tenantId).eq('id', id).limit(1);
         const item = Array.isArray(current) ? (current[0] as ContentItem | undefined) : undefined;
-        if (item) refuseVideoCarouselOnPage([{ type: item.media_type }, ...extraMedia(item)], platforms);
+        if (item) refuseVideoCarouselOnPage([{ type: item.media_type, url: item.media_url }, ...extraMedia(item)], platforms);
       }
     }
     if (body.status !== undefined) {
@@ -534,7 +541,7 @@ marketingRouter.post(
     if (!when) throw new MarketingError('Choose a date and time for the post.');
     const platform = req.body?.platform;
     if (platform !== undefined && platform !== null && platform !== '' && !isPlatform(platform)) {
-      throw new MarketingError('The platform must be instagram or facebook.');
+      throw new MarketingError('The platform must be instagram, facebook or tiktok.');
     }
     const post = await schedulePost(ctx.tenantId, {
       contentItemId: String(req.body?.content_item_id ?? ''),
@@ -589,6 +596,7 @@ marketingRouter.patch(
     }
     if (body.caption !== undefined) patch.caption = typeof body.caption === 'string' ? body.caption : '';
     if (body.content_item_id !== undefined) patch.contentItemId = String(body.content_item_id);
+    if (body.tiktok !== undefined) patch.tiktok = body.tiktok;
     if (body.scheduled_for !== undefined) {
       const when = parseWhen(body.scheduled_for, await tenantTimezone(ctx.tenantId));
       if (!when) throw new MarketingError('That is not a date and time.');
@@ -611,7 +619,7 @@ marketingRouter.post(
       post,
       message:
         outcome === 'published' ? 'Published.'
-        : outcome === 'processing' ? 'Instagram is still processing the post. It will be published as soon as it is ready.'
+        : outcome === 'processing' ? `${platformName(post.platform)} is still processing the post. It will show as published once it is ready.`
         : outcome === 'failed' ? (post.failure_reason || 'It could not be published.')
         : 'It is already being published.',
     });
@@ -627,12 +635,12 @@ marketingRouter.get(
   requireAuth,
   route(async (req, res) => {
     const ctx = req.ctx!;
-    const [settings, instagram, facebook, platforms, timezone] = await Promise.all([
+    const [settings, instagram, facebook, platforms, timezone, tiktok] = await Promise.all([
       getSettings(ctx.tenantId), instagramStatus(ctx.tenantId), facebookStatus(ctx.tenantId),
-      postingPlatforms(ctx.tenantId), tenantTimezone(ctx.tenantId),
+      postingPlatforms(ctx.tenantId), tenantTimezone(ctx.tenantId), tiktokConnected(ctx.tenantId),
     ]);
     // `platforms` is where the calendar posts to: what is connected.
-    res.json({ settings, instagram, facebook, platforms, timezone });
+    res.json({ settings, instagram, facebook, platforms, timezone, tiktok: { connected: tiktok } });
   })
 );
 
