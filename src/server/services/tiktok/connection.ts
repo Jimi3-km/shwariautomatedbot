@@ -16,8 +16,9 @@ const env = (name: string) => (process.env[name] ?? '').trim();
 
 function app(): TikTokApp {
   return {
-    clientKey: env('TIKTOK_CLIENT_KEY'),
-    clientSecret: env('TIKTOK_CLIENT_SECRET'),
+    // TIK_ is the name the keys were first saved under on the host.
+    clientKey: env('TIKTOK_CLIENT_KEY') || env('TIK_CLIENT_KEY'),
+    clientSecret: env('TIKTOK_CLIENT_SECRET') || env('TIK_CLIENT_SECRET'),
     redirectUri: env('TIKTOK_REDIRECT_URI') || `${OFFICIAL_APP_URL}/api/tiktok/callback`,
   };
 }
