@@ -10,10 +10,13 @@
  */
 import crypto from 'node:crypto';
 import { serviceClient } from '../supabase.js';
-import { MarketingError, NOT_SET_UP, isUuid, missingTable, type ContentItem } from './marketing.js';
+import { MarketingError, NOT_SET_UP, extraMedia, isUuid, missingTable, type ContentItem } from './marketing.js';
 import { RenderError, renderWithMusic, type AudioExt } from './reelRender.js';
 
 const BUCKET = 'post-media';
+/** Slides made at the same time, and how long a carousel may take in all. */
+const AT_ONCE = 3;
+const RENDER_BUDGET_MS = 40_000;
 export const TRACK_LIMIT = 15 * 1024 * 1024;
 
 export const TRACK_TYPES: Record<string, AudioExt> = {
@@ -97,52 +100,79 @@ export async function addMusic(
   }
   const item = (Array.isArray(found) ? found[0] : null) as ContentItem | null;
   if (!item) throw new MarketingError('That item could not be found.', 404);
-  if (item.extra_media?.length) {
-    throw new MarketingError('Music can be added to a single photo or video, not to a carousel.');
-  }
-  if (!item.media_path?.startsWith(`${tenantId}/`)) {
+  // A carousel stays a carousel: every slide gets the track.
+  const slides = [
+    { path: item.media_path, type: item.media_type },
+    ...extraMedia(item).map((m) => ({ path: m.path, type: m.type })),
+  ];
+  if (!slides.every((s) => s.path?.startsWith(`${tenantId}/`))) {
     throw new MarketingError('This item has no stored file. Upload the photo or video again.', 409);
   }
 
-  const [media, track] = await Promise.all([
-    download(item.media_path, 'The photo or video'),
-    download(`${folder(tenantId)}/${file[0]}`, 'The track'),
-  ]);
+  const track = await download(`${folder(tenantId)}/${file[0]}`, 'The track');
   if (track.length > TRACK_LIMIT) throw new MarketingError('That track is too large. Tracks can be up to 15 MB.', 413);
 
-  let video: Buffer;
-  try {
-    video = await renderWithMusic({
-      media,
-      mediaType: item.media_type === 'video' ? 'video' : 'image',
-      track,
-      trackExt: file[3] as AudioExt,
-      seconds: options.seconds === undefined ? undefined : Number(options.seconds),
-      keepSound: options.keepSound === true,
-    });
-  } catch (e) {
-    if (e instanceof RenderError) throw new MarketingError(e.message, 422);
-    console.error('[music] render failed:', e instanceof Error ? e.message : e);
+  const storage = serviceClient.storage.from(BUCKET);
+  const made: Array<{ url: string; path: string; type: 'video' }> = new Array(slides.length);
+  const stored: string[] = [];
+  const discard = async () => {
+    if (stored.length) await storage.remove(stored).catch(() => undefined);
+  };
+  const deadline = Date.now() + RENDER_BUDGET_MS;
+  let next = 0;
+  let failure: unknown = null;
+
+  const makeSlides = async () => {
+    while (next < slides.length && !failure) {
+      const at = next++;
+      try {
+        if (Date.now() > deadline) {
+          throw new MarketingError('That took too long to make. Use fewer slides or shorter videos.', 422);
+        }
+        const slide = slides[at];
+        const video = await renderWithMusic({
+          media: await download(slide.path!, 'The photo or video'),
+          mediaType: slide.type === 'video' ? 'video' : 'image',
+          track,
+          trackExt: file[3] as AudioExt,
+          seconds: options.seconds === undefined ? undefined : Number(options.seconds),
+          keepSound: options.keepSound === true,
+        });
+        const path = `${tenantId}/${crypto.randomUUID()}.mp4`;
+        const { error: upErr } = await storage.upload(path, video, { contentType: 'video/mp4', cacheControl: '31536000', upsert: false });
+        if (upErr) {
+          console.error('[music] storage upload failed:', upErr.message);
+          throw new MarketingError('The video was made but could not be stored. Please try again.', 502);
+        }
+        stored.push(path);
+        made[at] = { url: storage.getPublicUrl(path).data.publicUrl, path, type: 'video' };
+      } catch (e) {
+        failure ??= e;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, makeSlides));
+
+  if (failure) {
+    await discard();
+    if (failure instanceof MarketingError) throw failure;
+    if (failure instanceof RenderError) throw new MarketingError(failure.message, 422);
+    console.error('[music] render failed:', failure instanceof Error ? failure.message : failure);
     throw new MarketingError('The video with music could not be made. Please try again.', 500);
   }
 
-  const storage = serviceClient.storage.from(BUCKET);
-  const path = `${tenantId}/${crypto.randomUUID()}.mp4`;
-  const { error: upErr } = await storage.upload(path, video, { contentType: 'video/mp4', cacheControl: '31536000', upsert: false });
-  if (upErr) {
-    console.error('[music] storage upload failed:', upErr.message);
-    throw new MarketingError('The video was made but could not be stored. Please try again.', 502);
-  }
-
-  // TikTok has its own rules for sound and is not offered this copy.
-  const platforms = (item.platforms ?? []).filter((p) => p !== 'tiktok');
+  const [first, ...rest] = made;
+  // TikTok has its own rules for sound and is not offered this copy. A Page
+  // cannot take a carousel with videos in it.
+  const platforms = (item.platforms ?? []).filter((p) => p !== 'tiktok' && !(rest.length && p === 'facebook'));
   const { data: created, error } = await serviceClient
     .from('content_items')
     .insert({
       tenant_id: tenantId,
-      media_url: storage.getPublicUrl(path).data.publicUrl,
-      media_path: path,
-      media_type: 'video',
+      media_url: first.url,
+      media_path: first.path,
+      media_type: first.type,
+      ...(rest.length ? { extra_media: rest } : {}),
       caption: item.caption ?? '',
       product_id: item.product_id,
       service_id: item.service_id,
@@ -155,7 +185,7 @@ export async function addMusic(
     .select('*');
   const row = !error && Array.isArray(created) ? (created[0] as ContentItem | undefined) : undefined;
   if (!row) {
-    await storage.remove([path]).catch(() => undefined);
+    await discard();
     console.error('[music] could not save the library item:', error?.message);
     throw new MarketingError('The item could not be saved. Please try again.', 500);
   }

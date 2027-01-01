@@ -733,7 +733,7 @@ function LibraryTab({ canWrite, isAdmin, connected }: {
                   </Button>
                 )}
                 <Button size="sm" icon={<Pencil size={12} />} onClick={() => setEditing(item)}>Edit</Button>
-                {!item.extra_media?.length && item.status !== 'archived' && (
+                {item.status !== 'archived' && (
                   <Button size="sm" icon={<Music size={12} />} onClick={() => setScoring(item)}>Add music</Button>
                 )}
                 {item.status !== 'archived' ? (
@@ -875,7 +875,8 @@ function ContentEditor({ item, isAdmin, connected, onClose, onSaved }: {
         <InlineError message={save.error} />
 
         {item ? (
-          item.media_type === 'video' && !item.extra_media?.length
+          // For a carousel this plays the first slide, enough to hear the track.
+          item.media_type === 'video'
             ? <video src={item.media_url} controls playsInline preload="metadata" style={{ maxWidth: '100%', maxHeight: 320, borderRadius: 'var(--radius)' }} />
             : <div style={{ maxWidth: 160 }}><Thumb url={item.media_url} type={item.media_type} more={item.extra_media?.length} /></div>
         ) : (

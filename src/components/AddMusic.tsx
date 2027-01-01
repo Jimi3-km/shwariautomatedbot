@@ -22,6 +22,10 @@ export function AddMusic({ item, isAdmin, onClose, onMade }: {
   const [rights, setRights] = useState(false);
   const [seconds, setSeconds] = useState('15');
   const [keepSound, setKeepSound] = useState(false);
+  const slides = [item.media_type, ...(item.extra_media ?? []).map((m) => m.type)];
+  const carousel = slides.length > 1;
+  const hasPhoto = slides.includes('image');
+  const hasVideo = slides.includes('video');
 
   const upload = useMutation(async () => {
     if (!file) return;
@@ -42,9 +46,11 @@ export function AddMusic({ item, isAdmin, onClose, onMade }: {
 
   const make = useMutation(async () => {
     if (!track) return;
-    await addMusicToContent(item.id, item.media_type === 'video'
-      ? { track: track.id, keep_sound: keepSound }
-      : { track: track.id, seconds: Number(seconds) });
+    await addMusicToContent(item.id, {
+      track: track.id,
+      ...(hasPhoto ? { seconds: Number(seconds) } : {}),
+      ...(hasVideo ? { keep_sound: keepSound } : {}),
+    });
     onMade();
   });
 
@@ -63,9 +69,11 @@ export function AddMusic({ item, isAdmin, onClose, onMade }: {
       <div style={{ display: 'grid', gap: 13 }}>
         <InlineError message={make.error || upload.error || remove.error || music.error} />
         <p style={{ fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.55 }}>
-          {item.media_type === 'video'
-            ? 'A copy of this video is saved with the track as its sound.'
-            : 'The photo becomes a short video with the track, and is posted as a reel.'}{' '}
+          {carousel
+            ? 'It stays a carousel: each slide becomes a video with the track, and the song starts again on every swipe. The copy is for Instagram only, because Facebook Pages and TikTok cannot take it.'
+            : item.media_type === 'video'
+              ? 'A copy of this video is saved with the track as its sound.'
+              : 'The photo becomes a short video with the track, and is posted as a reel.'}{' '}
           The copy is a draft: play it, then approve it. The original is not changed.
         </p>
 
@@ -91,13 +99,14 @@ export function AddMusic({ item, isAdmin, onClose, onMade }: {
           </>
         )}
 
-        {item.media_type === 'video' ? (
+        {hasVideo && (
           <Checkbox
             label="Keep the video's own sound, with the music quietly underneath"
             checked={keepSound} onChange={(e) => setKeepSound(e.target.checked)}
           />
-        ) : (
-          <Field label="How long, in seconds?" hint="Between 5 and 60.">
+        )}
+        {hasPhoto && (
+          <Field label={carousel ? 'How long is each photo, in seconds?' : 'How long, in seconds?'} hint="Between 5 and 60.">
             <Input type="number" min={5} max={60} value={seconds} onChange={(e) => setSeconds(e.target.value)} />
           </Field>
         )}
