@@ -861,6 +861,28 @@ export const updateContent = (
   }
 ) => request<ContentItem>(`/content/${id}`, { method: 'PATCH', body });
 
+export interface MusicTrack { id: string; name: string; url: string }
+
+export const getMusic = () => request<{ tracks: MusicTrack[] }>('/music');
+
+/** `rights` is the person's word that the business may use this music. */
+export async function uploadTrack(file: File, rights: boolean): Promise<void> {
+  const { path, token } = await request<{ path: string; token: string }>(
+    '/music/upload-url', { method: 'POST', body: { name: file.name, type: file.type, rights } }
+  );
+  const { error } = await getSupabase().storage.from('post-media').uploadToSignedUrl(path, token, file, {
+    contentType: file.type, cacheControl: '31536000',
+  });
+  if (error) throw new Error(`${file.name} could not be uploaded: ${error.message}`);
+}
+
+export const deleteTrack = (id: string) =>
+  request<{ deleted: boolean }>(`/music/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/** Makes a new draft library item: the same photo or video, with the track in it. */
+export const addMusicToContent = (id: string, body: { track: string; seconds?: number; keep_sound?: boolean }) =>
+  request<ContentItem>(`/content/${id}/music`, { method: 'POST', body });
+
 export const deleteContent = (id: string) =>
   request<{ deleted: boolean; archived: boolean }>(`/content/${id}`, { method: 'DELETE' });
 
