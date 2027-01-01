@@ -145,10 +145,46 @@ await t('the music version is a new draft video; the original is not touched', a
   assert.ok(calls.some((c) => c.path.endsWith(`/post-media/${TENANT}/music/${TRACK}`)), 'reads the business\'s own track');
 });
 
-await t('a carousel, another business\'s file and a made-up track name are refused before any work', async () => {
+const carousel = {
+  ...item,
+  platforms: ['instagram', 'facebook'],
+  extra_media: [2, 3, 4].map((n) => ({ url: `https://x/${n}.jpg`, path: `${TENANT}/${n}.jpg`, type: 'image' })),
+};
+
+await t('a carousel stays a carousel, every slide a video with the track, for Instagram only', async () => {
   stub();
-  row = { ...item, extra_media: [{ url: 'https://x/2.jpg', type: 'image' }] };
-  await assert.rejects(addMusic(TENANT, ITEM, options), /not to a carousel/);
+  row = carousel;
+  const out = await addMusic(TENANT, ITEM, options);
+  assert.equal(out.media_type, 'video');
+  assert.equal(out.extra_media.length, 3);
+  assert.ok(out.extra_media.every((m) => m.type === 'video' && m.path.endsWith('.mp4')));
+  assert.equal(new Set([out.media_path, ...out.extra_media.map((m) => m.path)]).size, 4);
+  assert.equal(uploads().length, 4);
+  assert.deepEqual(out.platforms, ['instagram']);
+  assert.equal(out.status, 'draft');
+});
+
+await t('when one slide fails, the videos already stored are removed', async () => {
+  stub();
+  row = carousel;
+  const working = globalThis.fetch;
+  let stored = 0;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (init.method === 'POST' && url.includes('/object/post-media/') && ++stored === 3) {
+      return new Response(JSON.stringify({ message: 'full' }), { status: 400 });
+    }
+    return working(input, init);
+  };
+  await assert.rejects(addMusic(TENANT, ITEM, options), /could not be stored/);
+  assert.ok(calls.some((c) => c.method === 'DELETE' && c.path.includes('/object/post-media')));
+  assert.equal(calls.filter((c) => c.method === 'POST' && c.path.endsWith('/content_items')).length, 0);
+});
+
+await t('another business\'s file and a made-up track name are refused before any work', async () => {
+  stub();
+  row = { ...carousel, extra_media: [{ url: 'https://x/2.jpg', path: 'someone-else/2.jpg', type: 'image' }] };
+  await assert.rejects(addMusic(TENANT, ITEM, options), /no stored file/);
   row = { ...item, media_path: 'someone-else/x.jpg' };
   await assert.rejects(addMusic(TENANT, ITEM, options), /no stored file/);
   await assert.rejects(addMusic(TENANT, ITEM, { ...options, track: '../../other/music/a.mp3' }), /Choose a track/);
