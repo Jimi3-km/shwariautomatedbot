@@ -18,6 +18,7 @@ Object.assign(process.env, {
 const { createReelAgent, pieces } = await import('../agent.ts');
 const { readAnswer } = await import('../tasks.ts');
 const { browserKey } = await import('../browser.ts');
+const { videoIn, withVideos } = await import('../media.ts');
 const { openLink, postsOnly, readIncoming, readOpenLink, reelChatOn } = await import('../index.ts');
 
 const ACTIVE = ['offered', 'intro', 'running', 'asking', 'person', 'confirm', 'submitting'];
@@ -91,7 +92,6 @@ const REVIEW = [{ field: 'Name', value: 'Ada Example' }];
 async function toConfirm() {
   account.about = ME;
   await agent.found(FOUND);
-  await write('yes');
   await ends({ outcome: 'ready_to_submit', review: REVIEW });
   assert.equal(app().status, 'confirm');
 }
@@ -105,12 +105,11 @@ async function t(name, fn) {
   catch (e) { fail++; console.log(`FAIL  ${name}\n      ${e.message}`); }
 }
 
-await t('a whole application, from offer to confirmation', async () => {
+await t('a whole application, from reel to confirmation', async () => {
   await agent.found(FOUND);
-  assert.match(last(), /Green Grant[\s\S]*YES or NO/);
   assert.equal(runs.length, 0);
-  await write('Yes');
   assert.equal(app().status, 'intro');
+  assert.match(last(), /Green Grant[\s\S]*tell me about yourself/);
   await write(ME);
   assert.equal(app().status, 'running');
   assert.ok(runs[0].input.task.includes('ada@example.com'));
@@ -148,7 +147,6 @@ await t('a yes sent before the answers were shown does not submit', async () => 
 await t('a yes does not submit when the answers never arrived', async () => {
   account.about = ME;
   await agent.found(FOUND);
-  await write('yes');
   sendFails = true;
   await ends({ outcome: 'ready_to_submit', review: REVIEW });
   sendFails = false;
@@ -196,7 +194,6 @@ await t('an unclear submission is never repeated', async () => {
 await t('makes an account with a password the chat never shows', async () => {
   account.about = ME;
   await agent.found(FOUND);
-  await write('yes');
   await ends({ outcome: 'needs_account', account_host: 'https://Portal.Example.com/login' });
   const { secret, task } = runs[1].input;
   assert.equal(secret.host, 'portal.example.com');
@@ -208,7 +205,6 @@ await t('makes an account with a password the chat never shows', async () => {
 await t('hands a login to the person and carries on after DONE', async () => {
   account.about = ME;
   await agent.found(FOUND);
-  await write('yes');
   await ends({ outcome: 'needs_person', message: 'Log in with Google.' });
   assert.match(last(), /Log in with Google[\s\S]*open\.example\/app-1/);
   assert.equal(await agent.livePage('app-1'), 'https://live.browser-use.com/x');
@@ -220,7 +216,6 @@ await t('hands a login to the person and carries on after DONE', async () => {
 await t('never asks for a password or ID number in the chat', async () => {
   account.about = ME;
   await agent.found(FOUND);
-  await write('yes');
   await ends({ outcome: 'needs_info', questions: ['What is your national ID number?'] });
   assert.equal(app().status, 'person');
 });
@@ -228,20 +223,90 @@ await t('never asks for a password or ID number in the chat', async () => {
 await t('stop cancels the work', async () => {
   account.about = ME;
   await agent.found(FOUND);
-  await write('yes');
   await write('stop');
   assert.deepEqual(cancelled, ['1']);
   assert.equal(app().status, 'stopped');
 });
 
-await t('offers one at a time and then the next', async () => {
+await t('starts by itself once it knows the person, and sends nothing', async () => {
+  account.about = ME;
+  await agent.found(FOUND);
+  assert.equal(app().status, 'running');
+  assert.equal(runs.length, 1);
+  assert.equal(submissions().length, 0);
+  assert.match(last(), /Green Grant[\s\S]*STOP/);
+});
+
+await t('asks before going on when the online browser does not start', async () => {
+  account.about = ME;
+  await agent.found(FOUND);
+  await agent.found({ ...FOUND, key: 'r2', title: 'Second' });
+  await agent.found({ ...FOUND, key: 'r3', title: 'Third' });
+  startFails = true;
+  await ends({ outcome: 'cannot_apply', message: 'Closed.' });
+  assert.deepEqual(rows.map((r) => r.status), ['failed', 'failed', 'offered']);
+  assert.match(last(), /Third[\s\S]*YES or NO/);
+  startFails = false;
+  await write('yes');
+  assert.equal(rows[2].status, 'running');
+});
+
+await t('names every opportunity in a list, and asks for a recording when it saw only the caption', async () => {
+  await agent.foundSeveral(['One', 'Two']);
+  assert.match(last(), /2 opportunities:\n\S One\n\S Two/);
+  await agent.found({ ...FOUND, open: false, why: 'a tip', unwatched: true });
+  assert.match(last(), /screen recording/);
+  await agent.found({ ...FOUND, open: false, why: 'a tip', unwatched: false });
+  assert.ok(!/screen recording/.test(last()));
+});
+
+await t('looks up the video of a reel that came as a page, and keeps the login out of the logs', async () => {
+  const video = 'https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=1';
+  const reel = (url) => [{ id: 'agent', messaging: [{ message: { mid: 'a/b', attachments: [{ type: 'ig_reel', payload: { title: 'T', url } }] } }] }];
+  const urlOf = (entries) => entries[0].messaging[0].message.attachments[0].payload.url;
+  const page = 'https://www.instagram.com/reel/X/';
+  const realFetch = globalThis.fetch;
+  const realLog = console.log;
+  const asked = [];
+  const logged = [];
+  let reply = () => Response.json({ shares: { data: [{ link: video }] } });
+  globalThis.fetch = async (url) => { asked.push(String(url)); return reply(); };
+  console.log = (...a) => logged.push(a.join(' '));
+  console.warn = (...a) => logged.push(a.join(' '));
+  try {
+    const token = async () => 'login-token';
+    const given = reel(page);
+    assert.equal(urlOf(await withVideos(given, token)), video);
+    assert.equal(urlOf(given), page);
+    assert.match(asked[0], /\/a%2Fb\?/);
+    assert.equal(urlOf(await withVideos(reel(video), token)), video);
+    assert.equal(asked.length, 1);
+    reply = () => Response.json({ shares: { data: [{ link: page }] } });
+    assert.equal(urlOf(await withVideos(reel(page), token)), page);
+    reply = () => new Response('no', { status: 400 });
+    assert.equal(urlOf(await withVideos(reel(page), token)), page);
+    reply = () => { throw new Error('login-token'); };
+    assert.equal(urlOf(await withVideos(reel(page), token)), page);
+    assert.equal(urlOf(await withVideos(reel(page), async () => null)), page);
+    assert.ok(!logged.join('\n').includes('login-token'));
+  } finally {
+    globalThis.fetch = realFetch;
+    console.log = realLog;
+    console.warn = () => {};
+  }
+  assert.equal(videoIn({ attachments: { data: [{ image_data: { url: video } }, { video_data: { url: video } }] } }), video);
+  assert.equal(videoIn({ shares: { data: [{ link: 'https://fbcdn.net.example.com/x' }] } }), null);
+});
+
+await t('takes one at a time and then the next', async () => {
   await agent.found(FOUND);
   await agent.found({ ...FOUND, key: 'r2', title: 'Second' });
   await agent.found({ ...FOUND, key: 'r2', title: 'Second' });
   assert.equal(rows.length, 2);
   assert.equal(rows[1].status, 'waiting');
-  await write('no');
-  assert.equal(rows[1].status, 'offered');
+  await write('stop');
+  assert.equal(rows[0].status, 'stopped');
+  assert.equal(rows[1].status, 'intro');
 });
 
 await t('explains a reel it will not apply for', async () => {

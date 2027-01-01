@@ -27,8 +27,8 @@ export interface Split {
 export async function splitReels(
   body: unknown,
   isClientAccount: (accountId: string) => Promise<boolean>,
-  /** Which of the account's entries to send on. All of them unless given. */
-  select: (entries: unknown[]) => unknown[] = (entries) => entries
+  /** Which of the account's entries to send on, and in what form. All of them, unchanged, unless given. */
+  select: (entries: unknown[]) => unknown[] | Promise<unknown[]> = (entries) => entries
 ): Promise<Split> {
   const keep: Split = { rest: body, sending: Promise.resolve(), mine: [] };
   const id = (process.env.REEL_AGENT_IG_ID ?? '').trim();
@@ -51,12 +51,20 @@ export async function splitReels(
     return keep;
   }
 
-  const passOn = select(mine);
   return {
     rest: { ...root, entry: root.entry.filter((entry) => !isMine(entry)) },
-    sending: passOn.length ? send(url, JSON.stringify({ secret, event: { entry: passOn } })) : Promise.resolve(),
+    sending: passOn(url, secret, () => select(mine)),
     mine,
   };
+}
+
+async function passOn(url: string, secret: string, choose: () => unknown[] | Promise<unknown[]>): Promise<void> {
+  try {
+    const entry = await choose();
+    if (entry.length) await send(url, JSON.stringify({ secret, event: { entry } }));
+  } catch {
+    console.warn('[webhooks/meta] could not prepare a message for the reel agent');
+  }
 }
 
 async function send(url: string, body: string): Promise<void> {

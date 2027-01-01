@@ -9,6 +9,7 @@ import { OFFICIAL_APP_URL } from '../authEmail.js';
 import { refreshLongLivedToken, sendInstagramMessage } from '../meta/instagram.js';
 import { createReelAgent, type Incoming } from './agent.js';
 import { browserKey, cloudBrowser } from './browser.js';
+import { withVideos } from './media.js';
 import { databaseStore, loginExpiringWithin, saveLogin } from './store.js';
 
 const env = (name: string) => (process.env[name] ?? '').trim();
@@ -69,6 +70,13 @@ export function postsOnly(entries: unknown[]): unknown[] {
   return (entries as Entry[])
     .map((entry) => ({ ...entry, messaging: messages(entry).filter(hasPost) }))
     .filter((entry) => entry.messaging.length);
+}
+
+/** What the Google script is sent: posts only, each with its video where Instagram gives it. */
+export async function forScript(entries: unknown[]): Promise<unknown[]> {
+  const posts = postsOnly(entries);
+  if (!reelChatOn()) return posts;
+  return withVideos(posts, async () => (await databaseStore.account())?.accessToken ?? null);
 }
 
 /** Only the owner's own messages. Anyone else who writes to the account is ignored. */

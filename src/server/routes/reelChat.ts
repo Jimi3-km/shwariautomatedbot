@@ -24,11 +24,18 @@ reelChatRouter.post('/reels/found', async (req: Request, res: Response) => {
   if (!key) return res.status(400).json({ ok: false });
   const title = clean(req.body?.title, 200);
   const usable = /^https:\/\//i.test(url);
+  const names = (Array.isArray(req.body?.names) ? req.body.names as unknown[] : [])
+    .map((name) => clean(name, 120)).filter(Boolean).slice(0, 5);
   try {
+    if (names.length) {
+      await reelAgent.foundSeveral(names);
+      return res.json({ ok: true });
+    }
     await reelAgent.found({
       key, title: title || 'this opportunity', url: usable ? url : '',
       why: clean(req.body?.why, 300),
       open: req.body?.open === true && usable,
+      unwatched: req.body?.watched === false,
     });
     res.json({ ok: true });
   } catch (e) {
