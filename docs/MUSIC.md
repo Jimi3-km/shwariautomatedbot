@@ -2,7 +2,7 @@
 
 ## What Shwari does
 
-In Marketing, Library, **Add music** makes a copy of a single photo or video
+In Marketing, Library, **Add music** makes a copy of a photo, video or carousel
 with one of the business's own tracks inside the file. A photo becomes a video
 of 5 to 60 seconds (15 by default) and is posted as a reel; a video keeps its
 picture and length and gets the track, with its own sound underneath if asked.
@@ -14,7 +14,11 @@ The copy is a draft and is approved like any other item.
 - Tracks live in `post-media/<tenant>/music/`. There is no migration.
 - The file is made on the server with `ffmpeg-static`
   (`src/server/services/reelRender.ts`).
-- Carousels cannot have music. TikTok is not offered the copy.
+- A carousel stays swipeable: every slide becomes a video with the track, so
+  the song starts again on each swipe (Instagram's API cannot lay one song over
+  a carousel). That copy is for Instagram only: a Page cannot take videos in a
+  carousel. Slides are made three at a time, within 40 seconds in all.
+- TikTok is not offered any copy.
 
 ## Instagram's own music library (not built)
 
