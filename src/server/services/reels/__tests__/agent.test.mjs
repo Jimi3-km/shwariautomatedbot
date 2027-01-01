@@ -17,7 +17,7 @@ Object.assign(process.env, {
 
 const { createReelAgent, pieces } = await import('../agent.ts');
 const { readAnswer } = await import('../tasks.ts');
-const { browserKey } = await import('../browser.ts');
+const { browserKey, cloudBrowser, serviceUrl } = await import('../browser.ts');
 const { videoIn, withVideos } = await import('../media.ts');
 const { openLink, postsOnly, readIncoming, readOpenLink, reelChatOn } = await import('../index.ts');
 
@@ -25,10 +25,12 @@ const ACTIVE = ['offered', 'intro', 'running', 'asking', 'person', 'confirm', 's
 console.warn = () => {};
 console.error = () => {};
 
+let pages, openFails;
 let clock, rows, account, seen, sent, runs, cancelled, sendFails, startFails, passwords, agent, n;
 
 function setup() {
   clock = 1_000_000; rows = []; seen = new Set(); sent = []; runs = []; cancelled = [];
+  pages = []; openFails = false;
   sendFails = false; startFails = false; passwords = {}; n = 0;
   account = { accessToken: 'token', profileId: null, about: '' };
   const copy = (r) => (r ? structuredClone(r) : null);
@@ -64,7 +66,14 @@ function setup() {
     },
     result: async (id) => runs[id - 1].result,
     cancel: async (id) => { cancelled.push(id); },
-    liveUrl: async () => 'https://live.browser-use.com/x',
+    openPage: async (profileId, url) => {
+      if (openFails) throw new Error('HTTP 402');
+      const id = `page-${pages.length + 1}`;
+      pages.push({ id, profileId, url, open: true });
+      return { id, liveUrl: `https://live.browser-use.com/?${id}` };
+    },
+    pageUrl: async (id) => (pages.find((p) => p.id === id).open ? `https://live.browser-use.com/?${id}` : null),
+    closePage: async (id) => { pages.find((p) => p.id === id).open = false; },
   };
   agent = createReelAgent({
     store, browser, now: () => clock,
@@ -205,12 +214,82 @@ await t('makes an account with a password the chat never shows', async () => {
 await t('hands a login to the person and carries on after DONE', async () => {
   account.about = ME;
   await agent.found(FOUND);
-  await ends({ outcome: 'needs_person', message: 'Log in with Google.' });
-  assert.match(last(), /Log in with Google[\s\S]*open\.example\/app-1/);
-  assert.equal(await agent.livePage('app-1'), 'https://live.browser-use.com/x');
+  await ends({ outcome: 'needs_person', message: 'Log in with Google.', page_url: 'https://grant.example/login' });
+  assert.match(last(), /Log in with Google[\s\S]*open\.example\/app-1[\s\S]*grant\.example\/login/);
+  assert.equal(pages.length, 0);
+  assert.equal(await agent.livePage('app-1'), 'https://live.browser-use.com/?page-1');
+  assert.deepEqual(pages[0], { id: 'page-1', profileId: 'profile', url: 'https://grant.example/login', open: true });
   await write('done');
+  assert.equal(pages[0].open, false);
   assert.equal(runs.length, 2);
+  assert.ok(runs[1].input.task.includes('https://grant.example/login'));
   assert.equal(await agent.livePage('app-1'), null);
+});
+
+await t('the link keeps working: same page while it is open, a new one after it closes', async () => {
+  account.about = ME;
+  await agent.found(FOUND);
+  await ends({ outcome: 'needs_person', message: 'Log in.', page_url: 'javascript:alert(1)' });
+  const first = await agent.livePage('app-1');
+  assert.equal(pages[0].url, FOUND.url);
+  assert.equal(await agent.livePage('app-1'), first);
+  pages[0].open = false;
+  assert.equal(await agent.livePage('app-1'), 'https://live.browser-use.com/?page-2');
+  await write('open');
+  assert.match(last(), /open\.example\/app-1/);
+  assert.equal(runs.length, 1);
+  assert.equal(await agent.livePage('app-2'), null);
+  await write('stop');
+  assert.ok(pages.every((p) => !p.open));
+});
+
+await t('pressing twice leaves one page open, and a browser that will not open is reported', async () => {
+  account.about = ME;
+  await agent.found(FOUND);
+  await ends({ outcome: 'needs_person', message: 'Log in.' });
+  openFails = true;
+  await assert.rejects(agent.livePage('app-1'));
+  openFails = false;
+  const urls = await Promise.all([agent.livePage('app-1'), agent.livePage('app-1')]);
+  assert.equal(pages.filter((p) => p.open).length, 1);
+  assert.equal(urls[0], urls[1]);
+});
+
+await t('opens the real service on the right page and gives out only its own address', async () => {
+  const realFetch = globalThis.fetch;
+  const RealSocket = globalThis.WebSocket;
+  const asked = [];
+  const commands = [];
+  let liveUrl = 'https://live.browser-use.com?wss=abc';
+  globalThis.fetch = async (url, init = {}) => {
+    asked.push({ url: String(url), method: init.method, body: init.body && JSON.parse(init.body) });
+    if (String(url).endsWith('/json/version')) return Response.json({ webSocketDebuggerUrl: 'wss://x' });
+    return Response.json({ id: 'b1', status: 'active', liveUrl, cdpUrl: 'https://b1.cdp.browser-use.com' });
+  };
+  globalThis.WebSocket = class {
+    constructor() { setTimeout(() => this.onopen(), 1); }
+    close() {}
+    send(raw) {
+      const { id, method, params } = JSON.parse(raw);
+      commands.push([method, params]);
+      const result = { 'Target.getTargets': { targetInfos: [{ type: 'page', targetId: 't' }] }, 'Target.attachToTarget': { sessionId: 's' } }[method] ?? {};
+      setTimeout(() => this.onmessage({ data: JSON.stringify({ id, result }) }), 1);
+    }
+  };
+  try {
+    assert.deepEqual(await cloudBrowser.openPage('p', 'https://grant.example/login'), { id: 'b1', liveUrl });
+    assert.equal(asked[0].body.timeout, 30);
+    assert.equal(asked[0].body.profileId, 'p');
+    assert.deepEqual(commands.at(-1), ['Page.navigate', { url: 'https://grant.example/login' }]);
+    liveUrl = 'https://evil.example/?browser-use.com';
+    await assert.rejects(cloudBrowser.openPage('p', 'https://grant.example/login'));
+    assert.deepEqual(asked.at(-1).body, { action: 'stop' });
+  } finally {
+    globalThis.fetch = realFetch;
+    globalThis.WebSocket = RealSocket;
+  }
+  assert.equal(serviceUrl('http://live.browser-use.com/'), null);
+  assert.equal(serviceUrl('https://live.browser-use.com.evil.example/'), null);
 });
 
 await t('never asks for a password or ID number in the chat', async () => {
