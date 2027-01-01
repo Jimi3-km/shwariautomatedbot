@@ -10,6 +10,7 @@ import { resolveChannel, normalize, isClientAccount } from '../../services/inbou
 import { processInbound } from '../../services/pipeline.js';
 import { runInBackground } from '../../services/background.js';
 import { housekeeping } from '../../services/followUps.js';
+import { hearReelChat, postsOnly } from '../../services/reels/index.js';
 
 export const metaWebhookRouter = Router();
 
@@ -78,11 +79,12 @@ metaWebhookRouter.post('/webhooks/meta', (req: Request, res: Response) => {
   res.sendStatus(200);
 
   void runInBackground('webhooks/meta', async () => {
-    const { rest, sending } = await splitReels(payload, isClientAccount);
+    const { rest, sending, mine } = await splitReels(payload, isClientAccount, postsOnly);
+    const chatting = hearReelChat(mine);
     try {
       await handleEvents(rest);
     } finally {
-      await sending;
+      await Promise.all([sending, chatting]);
     }
     await housekeeping();
   });
