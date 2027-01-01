@@ -17,7 +17,8 @@ Object.assign(process.env, {
 
 const { createReelAgent, pieces } = await import('../agent.ts');
 const { readAnswer } = await import('../tasks.ts');
-const { openLink, postsOnly, readIncoming, readOpenLink } = await import('../index.ts');
+const { browserKey } = await import('../browser.ts');
+const { openLink, postsOnly, readIncoming, readOpenLink, reelChatOn } = await import('../index.ts');
 
 const ACTIVE = ['offered', 'intro', 'running', 'asking', 'person', 'confirm', 'submitting'];
 console.warn = () => {};
@@ -259,6 +260,20 @@ await t('only the owner is heard, and the script gets posts only', async () => {
   assert.deepEqual(readIncoming([entry]).map((m) => m.mid), ['1', '4']);
   assert.deepEqual(postsOnly([entry])[0].messaging.map((m) => m.message.mid), ['4']);
   assert.deepEqual(postsOnly([{ id: 'agent', messaging: [entry.messaging[0]] }]), []);
+});
+
+await t('takes the browser key under either name and is off without one', async () => {
+  delete process.env.BROWSER_USE_API_KEY;
+  try {
+    assert.equal(reelChatOn(), false);
+    process.env.USE_API_KEY = ' other ';
+    assert.equal(reelChatOn(), true);
+    assert.equal(browserKey(), 'other');
+  } finally {
+    delete process.env.USE_API_KEY;
+    process.env.BROWSER_USE_API_KEY = 'key';
+  }
+  assert.equal(browserKey(), 'key');
 });
 
 await t('a live-browser link cannot be forged or used late', async () => {
