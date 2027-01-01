@@ -16,6 +16,8 @@ import { mediaProblem } from '../services/tiktok/post.js';
 import { tiktokConnected } from '../services/tiktok/connection.js';
 import { sendReply } from '../services/comments.js';
 import { dmSettings } from '../services/commentDm.js';
+import { addMusic, deleteTrack, listTracks, signTrackUpload } from '../services/music.js';
+import { logAuditEvent } from '../security/audit.js';
 
 export const marketingRouter = Router();
 
@@ -503,6 +505,64 @@ marketingRouter.delete(
       .filter((p): p is string => typeof p === 'string' && p.startsWith(`${ctx.tenantId}/`));
     if (paths.length) await serviceClient.storage.from(BUCKET).remove(paths).catch(() => undefined);
     res.json({ deleted: true, archived: false });
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Music: the business's own tracks, and "with music" copies of library items
+// ---------------------------------------------------------------------------
+
+marketingRouter.get(
+  '/music',
+  requireAuth,
+  route(async (req, res) => {
+    res.json({ tracks: await listTracks(req.ctx!.tenantId) });
+  })
+);
+
+marketingRouter.post(
+  '/music/upload-url',
+  requireAuth,
+  requireAdmin,
+  route(async (req, res) => {
+    const ctx = req.ctx!;
+    if (req.body?.rights !== true) {
+      throw new MarketingError('Confirm that you own this music or have a licence to use it in your posts.');
+    }
+    const upload = await signTrackUpload(ctx.tenantId, req.body?.name, req.body?.type);
+    // Who said the business may use it, and when.
+    await logAuditEvent({
+      tenantId: ctx.tenantId, actorId: ctx.userId, actorType: 'user',
+      action: 'music.rights_confirmed', resourceType: 'music_track', details: { file: upload.path },
+    });
+    res.json(upload);
+  })
+);
+
+marketingRouter.delete(
+  '/music/:id',
+  requireAuth,
+  requireAdmin,
+  route(async (req, res) => {
+    await deleteTrack(req.ctx!.tenantId, String(req.params.id));
+    res.json({ deleted: true });
+  })
+);
+
+marketingRouter.post(
+  '/content/:id/music',
+  requireAuth,
+  requireWrite,
+  route(async (req, res) => {
+    const ctx = req.ctx!;
+    const row = await addMusic(ctx.tenantId, String(req.params.id), {
+      track: req.body?.track,
+      seconds: req.body?.seconds,
+      keepSound: req.body?.keep_sound,
+      userId: ctx.userId,
+    });
+    const check = checkCaption(await loadGrounding(ctx.tenantId), row.caption ?? '', row);
+    res.status(201).json({ ...row, review_reason: check.reason });
   })
 );
 
