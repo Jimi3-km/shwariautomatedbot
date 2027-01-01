@@ -22,6 +22,7 @@ import { operationsRouter } from './routes/operations.js';
 import { googleRouter, googleCallbackRouter } from './routes/google.js';
 import { tiktokRouter, tiktokCallbackRouter } from './routes/tiktok.js';
 import { reelLoginRouter } from './routes/reelLogin.js';
+import { reelChatRouter } from './routes/reelChat.js';
 import { internalRouter } from './routes/internal.js';
 import { webchatRouter } from './routes/webchat.js';
 import { instagramAuthRouter } from './routes/auth/instagram.js';
@@ -158,6 +159,7 @@ export function createApp() {
   // The reel agent's own Instagram login. Ahead of channelsRouter, whose
   // callback address it shares.
   app.use('/api', reelLoginRouter);
+  app.use('/api', reelChatRouter);
 
   /**
    * Machine callers, mounted ahead of the tenancy guard and the JWT routers.
