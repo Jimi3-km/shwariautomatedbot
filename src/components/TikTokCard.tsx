@@ -8,6 +8,12 @@ import { detectInAppBrowser, type InAppBrowser } from '../lib/inAppBrowser';
 import { OpenInBrowserDialog } from './ConnectHelp';
 import { Button, Card, ConfirmDialog, InlineError, Pill, useToast } from './ui';
 
+/**
+ * Connecting TikTok is hidden until the business registration documents are in.
+ * Set this to false to show the Connect button again.
+ */
+const HIDE_TIKTOK_CONNECT = true;
+
 /** The business's TikTok account, on the Integrations page. */
 export function TikTokCard({ isAdmin }: { isAdmin: boolean }) {
   const toast = useToast();
@@ -51,6 +57,8 @@ export function TikTokCard({ isAdmin }: { isAdmin: boolean }) {
   const s = state.data;
   // Nothing to offer until the platform has its TikTok keys.
   if (!s || (!s.available && !s.connected)) return null;
+  // An account that is already connected still shows, so it can be disconnected.
+  if (HIDE_TIKTOK_CONNECT && !s.connected) return null;
 
   return (
     <>
