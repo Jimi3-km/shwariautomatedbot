@@ -1,18 +1,17 @@
 /**
  * The online browser the reel agent applies with: Browser Use Cloud, API v4.
  *
- * A run is one stretch of work in a session. Logins are kept in a profile.
+ * A run is one stretch of work in a session, and a session has one browser.
+ * Logins are kept in a profile.
  *
- * A step for the person happens in a separate browser with the same profile.
- * Free accounts close the agent's own page two minutes after a run, often
- * before the person has even been told about it.
+ * The person does their step in that same browser, so nothing typed or signed
+ * in to is lost. Free accounts close it two minutes after the last run, so a
+ * run that only waits keeps it open while the person is busy.
  */
 
 const API = 'https://api.browser-use.com/api/v4';
-/** How long the agent's page waits for the next run. Free accounts always get two minutes. */
+/** How long the browser stays after a run. Free accounts always get two minutes. */
 const KEEP_OPEN_SECONDS = 60 * 60;
-/** How long the person's page stays open. It is closed sooner when they say they are done. */
-export const PERSON_MINUTES = 30;
 
 export interface RunInput {
   task: string;
@@ -33,11 +32,8 @@ export interface Browser {
   start(input: RunInput): Promise<{ runId: string; sessionId: string }>;
   result(runId: string): Promise<RunResult>;
   cancel(runId: string): Promise<void>;
-  /** Opens a browser for the person, with the agent's saved logins, on the given page. */
-  openPage(profileId: string, url: string): Promise<{ id: string; liveUrl: string }>;
-  /** Where the person can use that browser, or null once it has closed. */
-  pageUrl(id: string): Promise<string | null>;
-  closePage(id: string): Promise<void>;
+  /** Where a person can see and use the session's browser, or null while it is closed. */
+  liveUrl(sessionId: string): Promise<string | null>;
 }
 
 /** Saved in Vercel as USE_API_KEY; the service's own name for it works too. */
@@ -55,7 +51,12 @@ async function call(method: string, path: string, body?: unknown): Promise<any> 
     signal: AbortSignal.timeout(20_000),
   });
   // The answer can repeat the request, which holds personal details.
-  if (!res.ok) throw new Error(`the online browser answered HTTP ${res.status} to ${method} ${path.split(/[/?]/)[1]}`);
+  if (!res.ok) {
+    throw Object.assign(
+      new Error(`the online browser answered HTTP ${res.status} to ${method} ${path.split(/[/?]/)[1]}`),
+      { status: res.status }
+    );
+  }
   return res.json();
 }
 
@@ -72,42 +73,15 @@ export function serviceUrl(value: unknown): string | null {
   }
 }
 
-/** Sends a new browser's first tab to a page. */
-async function goTo(cdpUrl: string, url: string): Promise<void> {
-  const res = await fetch(`${cdpUrl.replace(/\/$/, '')}/json/version`, { signal: AbortSignal.timeout(10_000) });
-  const address = (await res.json() as { webSocketDebuggerUrl?: string }).webSocketDebuggerUrl;
-  if (!address) throw new Error('no control address');
-  const socket = new WebSocket(address);
-  const waiting = new Map<number, (message: any) => void>();
-  let id = 0;
-  let timer: NodeJS.Timeout | undefined;
-  const ask = (method: string, params: object, sessionId?: string) => new Promise<any>((resolve, reject) => {
-    waiting.set(++id, (m) => (m.error ? reject(new Error(`${method} was refused`)) : resolve(m.result)));
-    socket.send(JSON.stringify({ id, method, params, sessionId }));
-  });
-  const work = async () => {
-    await new Promise<void>((resolve, reject) => {
-      socket.onopen = () => resolve();
-      socket.onerror = () => reject(new Error('could not connect'));
-    });
-    socket.onmessage = (event) => {
-      const message = JSON.parse(String(event.data));
-      waiting.get(message.id)?.(message);
-      waiting.delete(message.id);
-    };
-    const { targetInfos } = await ask('Target.getTargets', {});
-    const tab = targetInfos.find((t: { type: string }) => t.type === 'page');
-    if (!tab) return void await ask('Target.createTarget', { url });
-    const { sessionId } = await ask('Target.attachToTarget', { targetId: tab.targetId, flatten: true });
-    await ask('Page.navigate', { url }, sessionId);
-  };
-  try {
-    await Promise.race([work(), new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('took too long')), 20_000);
-    })]);
-  } finally {
-    clearTimeout(timer);
-    socket.close();
+/** A session takes one run at a time, and a cancelled one needs a moment to let go. */
+async function startRun(body: unknown): Promise<any> {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await call('POST', '/runs', body);
+    } catch (e) {
+      if ((e as { status?: number }).status !== 409 || tries >= 10) throw e;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
   }
 }
 
@@ -117,7 +91,7 @@ export const cloudBrowser: Browser = {
   },
 
   async start(input) {
-    const run = await call('POST', '/runs', {
+    const run = await startRun({
       task: input.task,
       outputSchema: input.outputSchema,
       keepAlive: KEEP_OPEN_SECONDS,
@@ -159,33 +133,8 @@ export const cloudBrowser: Browser = {
     await call('POST', `/runs/${encodeURIComponent(runId)}/cancel`);
   },
 
-  async openPage(profileId, url) {
-    const made = await call('POST', '/browsers', {
-      profileId, proxyCountryCode: country(), timeout: PERSON_MINUTES, solveCaptchas: false,
-    });
-    const id = String(made.id);
-    const liveUrl = serviceUrl(made.liveUrl);
-    if (!liveUrl) {
-      await this.closePage(id).catch(() => undefined);
-      throw new Error('the online browser gave no address to open');
-    }
-    try {
-      const cdpUrl = serviceUrl(made.cdpUrl);
-      if (!cdpUrl) throw new Error('no control address');
-      await goTo(cdpUrl, url);
-    } catch (e) {
-      // Still usable: the message names the page, and they can type it in.
-      console.warn('[reels] the browser opened without its page:', e instanceof Error ? e.name : 'unknown');
-    }
-    return { id, liveUrl };
-  },
-
-  async pageUrl(id) {
-    const browser = await call('GET', `/browsers/${encodeURIComponent(id)}`);
-    return browser.status === 'active' ? serviceUrl(browser.liveUrl) : null;
-  },
-
-  async closePage(id) {
-    await call('PATCH', `/browsers/${encodeURIComponent(id)}`, { action: 'stop' });
+  async liveUrl(sessionId) {
+    const query = new URLSearchParams({ agentSessionId: sessionId, filterBy: 'active' });
+    return serviceUrl((await call('GET', `/browsers?${query}`)).items?.[0]?.liveUrl);
   },
 };

@@ -62,7 +62,7 @@ reelChatRouter.get('/reels/open/:token', (req: Request, res: Response) => {
     return page(res, 404, '<h1 style="font-size:22px">This link has expired</h1><p>Reply OPEN in the chat to get a new one.</p>');
   }
   page(res, 200, `<h1 style="font-size:22px">Your turn</h1>
-<p>This opens an online browser with the agent's saved logins. Do the step it asked for, then go back to Instagram and reply DONE. It can take half a minute to open.</p>
+<p>This opens the page the agent is working on. It can take half a minute. If it is still moving, let it settle. Then do the step it asked for, leave the page as it is, and reply DONE in Instagram. The agent carries on from there.</p>
 <form method="post" onsubmit="this.b.disabled=true;this.b.textContent='Opening...'"><button name="b" style="font:inherit;padding:12px 20px;border:0;border-radius:8px;background:#111;color:#fff">Open the page</button></form>`);
 });
 
@@ -73,7 +73,7 @@ reelChatRouter.post('/reels/open/:token', async (req: Request, res: Response) =>
     url = id ? await reelAgent.livePage(id) : null;
   } catch (e) {
     console.error('[reels] could not open the live page:', e instanceof Error ? e.message : e);
-    return page(res, 502, '<h1 style="font-size:22px">The online browser did not open</h1><p>Press the link in the chat to try again. If it keeps happening, the Browser Use account may be out of credit.</p>');
+    return page(res, 502, '<h1 style="font-size:22px">The online browser did not open</h1><p>Wait a minute, then press the link in the chat again. If it keeps happening, the Browser Use account may be out of credit.</p>');
   }
   if (!url) {
     return page(res, 404, '<h1 style="font-size:22px">Nothing is waiting for you here</h1><p>The agent has moved on from this step. Reply STATUS in the chat to see where it is.</p>');

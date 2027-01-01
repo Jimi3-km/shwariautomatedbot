@@ -17,9 +17,11 @@ export interface Detail {
   note?: string;
   questions?: string[];
   review?: ReviewLine[];
-  /** Where the person has to do their step, and the browser opened for it. */
+  /** Where the person has to do their step, and when they last opened it. */
   page?: string;
-  pageBrowser?: string;
+  openedAt?: number;
+  /** Why a reel that came in during another application was not worth applying for. */
+  skipped?: string;
 }
 
 export interface Application {
@@ -49,8 +51,11 @@ export interface Store {
   nextWaiting(): Promise<Application | null>;
   /** The newest finished application the person has not been told about. */
   untold(): Promise<Application | null>;
-  /** False when it is already there. */
-  add(input: { sourceKey: string; title: string; url: string }): Promise<boolean>;
+  /**
+   * False when it is already there. With `skipped` it is not applied for, only
+   * kept until there is a quiet moment to tell the person why.
+   */
+  add(input: { sourceKey: string; title: string; url: string; skipped?: string }): Promise<boolean>;
   /** Null when another run changed it first; the caller must then do nothing. */
   move(app: Application, change: Change): Promise<Application | null>;
   /** The password kept for a site, or the one given, once it is stored. */
@@ -122,7 +127,12 @@ export const databaseStore: Store = {
       .order('updated_at', { ascending: false }).limit(1)),
 
   async add(input) {
-    const { error } = await applications().insert({ source_key: input.sourceKey, title: input.title, url: input.url });
+    const { error } = await applications().insert({
+      source_key: input.sourceKey, title: input.title, url: input.url,
+      ...(input.skipped
+        ? { status: 'failed', detail_encrypted: encryptToken(JSON.stringify({ skipped: input.skipped } satisfies Detail)) }
+        : {}),
+    });
     if (error?.code === '23505') return false;
     fail('save an opportunity', error);
     return true;

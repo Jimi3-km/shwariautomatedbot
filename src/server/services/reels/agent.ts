@@ -6,13 +6,17 @@
  * to the exact answers shown. Replies are matched by fixed rules, not by a model, so
  * nothing but the person's own yes can start a submission.
  *
+ * One application is worked on at a time. Anything else that comes in joins the
+ * queue quietly and never interrupts it.
+ *
  * Every step is saved before it is acted on, and each change carries a version
  * number, so a repeated message or two overlapping runs cannot act twice.
  */
 import crypto from 'node:crypto';
-import { PERSON_MINUTES, type Browser } from './browser.js';
+import type { Browser } from './browser.js';
 import {
-  accountTask, ANSWER_SCHEMA, continueTask, isPrivate, readAnswer, startTask, submitTask, type Answer,
+  accountTask, afterStepTask, ANSWER_SCHEMA, continueTask, holdTask, isPrivate, PERSON_MINUTES, readAnswer,
+  startTask, submitTask, type Answer,
 } from './tasks.js';
 import type { Application, Detail, Status, Store } from './store.js';
 
@@ -24,6 +28,7 @@ export interface Deps {
   /** A private page that opens this application's live browser. */
   openLink(applicationId: string): string;
   now(): number;
+  wait(ms: number): Promise<void>;
 }
 
 export interface Incoming {
@@ -50,6 +55,9 @@ export interface Found {
 const MAX_RUNS = 25;
 const RUN_LIMIT_MS = 40 * 60_000;
 const START_LIMIT_MS = 3 * 60_000;
+/** Opening the page for the person has to fit in one web request. */
+const OPEN_LIMIT_MS = 60_000;
+const OPEN_TRIES = 14;
 /** Instagram refuses a message over 1,000 bytes. */
 const MESSAGE_BYTES = 950;
 
@@ -58,9 +66,10 @@ const YES = /^(yes|yes please|yeah|yep|ok|okay|y|go ahead|apply|submit|submit it
 const SUBMIT = /^(yes|yes please|submit|submit it|send it|yes,? (submit|send)( it)?|ndio)[.!]*$/i;
 const NO = /^(no|nope|n|skip|no thanks|not now|hapana)[.!]*$/i;
 const STOP = /^(stop|cancel|stop it|drop it)[.!]*$/i;
-const DONE = /^(done|i'?m done|finished|logged in|i'?ve logged in|signed in|i'?ve signed in)[.!]*$/i;
+const DONE = /^(i(['\u2019]?m| am|['\u2019]?ve| have)? )?(done|finished|completed|logged in|signed in|verified)( it| now)?\W*$/i;
 const OPEN = /^(open|open it|open again|reopen)[.!]*$/i;
 const LINK = /https:\/\/[^\s<>"|]+/i;
+const ONLY_LINK = /^https:\/\/[^\s<>"|]+$/i;
 
 const INTRO = `Before I start, tell me about yourself in one message. I'll use it for every application, and I'll show you the answers before I send anything:
 • Full name, email and phone
@@ -96,7 +105,7 @@ const personPage = (app: Application) => app.detail.page ?? app.url;
 
 const newPassword = () => `${crypto.randomBytes(15).toString('base64url').replace(/[-_]/g, 'x')}Aa7!`;
 
-export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
+export function createReelAgent({ store, browser, send, openLink, now, wait }: Deps) {
   /** False when the message did not get through, for example after 24 quiet hours. */
   async function say(text: string): Promise<boolean> {
     try {
@@ -122,19 +131,27 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
       case 'running': return `I'm filling in the application for ${app.title}.\n${app.url}\n\nI'll message you when I need something or it's ready to check. This can take a few minutes. Reply STOP to drop it.`;
       case 'asking': return `${app.title}:\n${questions?.[0] ?? ''}`;
       case 'person':
-        return `${app.title} needs you for a moment.\n${said}Open the page here and do that step yourself:\n${openLink(app.id)}\n\nIt stays open for ${PERSON_MINUTES} minutes, and you can press the link again if it closes. If it opens blank, go to ${personPage(app)}\n\nReply DONE when you've finished. Don't send passwords or codes in this chat, and don't share the link.`;
+        return `${app.title} needs you for a moment.\n${said}Open the page here:\n${openLink(app.id)}\n\nIt's the page I'm working on. Let it settle, then do that step yourself. I'll keep it open for ${PERSON_MINUTES} minutes without touching it.\n\nReply DONE when you've finished and I'll carry on from there. Don't send passwords or codes in this chat, and don't share the link.`;
       case 'confirm':
         return `${app.title} is filled in. Please check every answer:\n\n${(review ?? []).map((r) => `${r.field}: ${r.value || '(empty)'}`).join('\n')}\n\nReply YES and I'll submit it. To change something, tell me what. STOP drops it.`;
       case 'submitting': return `I'm submitting ${app.title} now. I'll tell you when the site confirms it.`;
       case 'submitted': return `Submitted: ${app.title}. ${note ?? ''}`.trim();
       case 'stopped': return `I've stopped ${app.title}.`;
-      case 'failed': return `I couldn't finish ${app.title}. ${note ?? ''}`.trim();
+      case 'failed': return app.detail.skipped ?? `I couldn't finish ${app.title}. ${note ?? ''}`.trim();
     }
   }
 
-  /** Tell the person, and record that they have been told. */
-  async function tell(app: Application | null): Promise<void> {
-    if (app && await say(words(app))) await store.move(app, { toldAt: now() });
+  /** Tell the person, and record that they have been told. False when it did not get through. */
+  async function tell(app: Application | null): Promise<boolean> {
+    if (!app || !(await say(words(app)))) return false;
+    return Boolean(await store.move(app, { toldAt: now() }));
+  }
+
+  /** What was kept back while another application was going on. */
+  async function catchUp(): Promise<void> {
+    for (let i = 0; i < 10; i++) {
+      if (!(await tell(await store.untold()))) return;
+    }
   }
 
   const moveTo = (app: Application, status: Status, detail: Detail = {}) =>
@@ -156,16 +173,17 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
    */
   async function startNext(askFirst = false): Promise<void> {
     if (await store.active()) return;
+    await catchUp();
     const next = await store.nextWaiting();
     if (!next) return;
-    if (askFirst) return tell(await store.move(next, { status: 'offered', toldAt: null }));
+    if (askFirst) return void await tell(await store.move(next, { status: 'offered', toldAt: null }));
     return prepare(next);
   }
 
   /** Begin, or first ask who the person is. */
   async function prepare(app: Application): Promise<void> {
     if ((await store.account())?.about) return begin(app);
-    return tell(await moveTo(app, 'intro'));
+    await tell(await moveTo(app, 'intro'));
   }
 
   async function profile(): Promise<string> {
@@ -174,11 +192,6 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
     const profileId = await browser.createProfile();
     await store.saveAccount({ profileId });
     return profileId;
-  }
-
-  /** Close the browser the person used. Its logins are kept. */
-  async function closePage(app: Application): Promise<void> {
-    if (app.detail.pageBrowser) await browser.closePage(app.detail.pageBrowser).catch(() => undefined);
   }
 
   /**
@@ -221,7 +234,7 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
         // A question that should never be answered in a chat is done on the page.
         const hidden = answer.questions.filter(isPrivate);
         if (hidden.length) return needPerson(app, `The form asks for: ${hidden.join('; ')}`, answer.page);
-        return tell(await moveTo(app, 'asking', { questions: answer.questions }));
+        return void await tell(await moveTo(app, 'asking', { questions: answer.questions }));
       }
       case 'needs_account': {
         if (!answer.accountHost) return needPerson(app, note, answer.page);
@@ -233,19 +246,33 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
       case 'needs_person': return needPerson(app, note, answer.page);
       case 'ready_to_submit':
         if (!answer.review.length) return needPerson(app, 'I couldn\'t list the answers for you to check, so please look at the page.', answer.page);
-        return tell(await moveTo(app, 'confirm', { review: answer.review }));
+        return void await tell(await moveTo(app, 'confirm', { review: answer.review }));
       case 'submitted':
         return finish(app, 'submitted', app.status === 'submitting' ? note
-          : `The site sent it before I could ask you. I'm sorry. Please check it there. ${note ?? ''}`.trim());
+          : `The site shows it as sent. If you didn't send it yourself, it went before I could ask you, and I'm sorry. Please check it there. ${note ?? ''}`.trim());
       case 'cannot_apply': return finish(app, 'failed', note);
     }
   }
 
-  const needPerson = async (app: Application, note?: string, page?: string | null) =>
-    tell(await moveTo(app, 'person', { note, page: page ?? undefined }));
+  const needPerson = async (app: Application, note?: string, page?: string | null): Promise<void> =>
+    void await tell(await moveTo(app, 'person', { note, page: page ?? undefined }));
+
+  /** The run that keeps the browser open for the person. Its ending is not news to them. */
+  async function checkHold(app: Application): Promise<void> {
+    if (!app.runId) return;
+    const result = await browser.result(app.runId);
+    if (result.state === 'working') {
+      if (now() - app.updatedAt <= RUN_LIMIT_MS) return;
+      await browser.cancel(app.runId);
+    }
+    const answer = result.state === 'done' ? readAnswer(result.output) : null;
+    if (answer?.outcome === 'submitted' || answer?.outcome === 'cannot_apply') return act(app, answer);
+    await store.move(app, { runId: null });
+  }
 
   /** Look at the work in progress and act on it if it has ended. */
   async function check(app: Application): Promise<void> {
+    if (app.status === 'person') return checkHold(app);
     if (app.status !== 'running' && app.status !== 'submitting') return;
     const lost = app.status === 'submitting' ? UNSURE : 'The online browser stopped before it finished. Send me the link again to retry.';
     const age = now() - app.updatedAt;
@@ -279,7 +306,9 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
 
   async function answerText(app: Application, text: string, at: number): Promise<void> {
     // They have not seen the current question, so this cannot be its answer.
-    if (app.toldAt === null || at <= app.toldAt) return tell(app);
+    // Someone who has opened the page for their step has seen it.
+    const seen = app.toldAt !== null && at > app.toldAt;
+    if (!seen && !(app.status === 'person' && app.detail.openedAt)) return void await tell(app);
 
     switch (app.status) {
       case 'offered':
@@ -297,16 +326,17 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
       case 'asking': {
         const [question, ...rest] = app.detail.questions ?? [];
         await remember(`Question: ${question}\nAnswer: ${text}`);
-        if (rest.length) return tell(await moveTo(app, 'asking', { questions: rest }));
+        if (rest.length) return void await tell(await moveTo(app, 'asking', { questions: rest }));
         return resume(app, 'The person has answered your questions; the answers are at the end of what they told you.');
       }
 
       case 'person':
         if (DONE.test(text)) {
-          await closePage(app);
-          return resume(app, `The person says they have done the step you asked them for, in another browser that shares your saved logins. Load ${personPage(app)} again and check that it worked before you carry on. If the site shows they have already sent this application, do not send it again: finish with submitted.`);
+          // Its browser stays open for at least two minutes, for the next run to take over.
+          if (app.runId) await browser.cancel(app.runId).catch(() => undefined);
+          return run(app, afterStepTask((await store.account())?.about ?? '', personPage(app)));
         }
-        if (OPEN.test(text)) return tell(app);
+        if (OPEN.test(text)) return void await tell(app);
         return void await say('Reply DONE when you\'ve finished that step, OPEN to get the link again, or STOP to drop this application.');
 
       case 'confirm':
@@ -321,7 +351,8 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
     let title = url;
     try { title = new URL(url).hostname.replace(/^www\./, ''); } catch { /* keep the link */ }
     await store.add({ sourceKey: `link-${mid}`, title, url });
-    if (await store.active()) await say('Added to the queue. I\'ll start it when the current one is finished.');
+    const current = await store.active();
+    if (current) await say(`Added to the queue. I'll start it when ${current.title} is finished.`);
     else await startNext();
   }
 
@@ -331,7 +362,10 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
       const text = message.text.trim();
 
       if (message.hasPost) {
-        await say('Got it. I\'ll go through it and look for the official page. It can take up to 15 minutes.');
+        const current = await store.active();
+        await say(current
+          ? `Got it. I'll look it up quietly and add it to the queue if it's open. I'm staying on ${current.title} until that's finished.`
+          : 'Got it. I\'ll go through it and look for the official page. It can take up to 15 minutes.');
         return;
       }
       if (!text) return;
@@ -346,7 +380,6 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
       if (app && STOP.test(text)) {
         const { runId, status } = app;
         if (runId) await browser.cancel(runId).catch(() => undefined);
-        await closePage(app);
         if (status === 'submitting') return finish(app, 'failed', UNSURE);
         return finish(app, 'stopped');
       }
@@ -367,6 +400,8 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
         else await say('Nothing is in progress. ' + HELP);
         return;
       }
+      // A link on its own is another opportunity, unless it answers a question.
+      if (app && app.status !== 'asking' && ONLY_LINK.test(text)) return addLink(message.mid, text);
       if (app) return answerText(app, text, message.at);
 
       const missed = await store.untold();
@@ -376,24 +411,26 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
       if (!missed) await say(HELP);
     },
 
-    /** What the Google script found in a reel. */
+    /** What the Google script found in a reel. Says nothing while an application is going on. */
     async found(reel: Found): Promise<void> {
+      const busy = Boolean(await store.active());
       if (!reel.open) {
-        await say([
+        const why = [
           reel.title ? `I looked at ${reel.title}.` : 'I read that reel.',
           reel.why ? `I won't apply: ${reel.why}.` : 'There is nothing to apply for.',
           reel.url ? `The page is ${reel.url}. Paste the link here if you want me to try anyway.` : '',
           reel.unwatched ? 'Instagram gave me only the caption, not the video. Send me a screen recording of it, or a screenshot that shows the names, and I\'ll read that.' : '',
-        ].filter(Boolean).join(' '));
+        ].filter(Boolean).join(' ');
+        if (busy) await store.add({ sourceKey: reel.key, title: reel.title, url: reel.url, skipped: why });
+        else await say(why);
         return;
       }
-      if (!(await store.add({ sourceKey: reel.key, title: reel.title, url: reel.url }))) return;
-      if (await store.active()) await say(`I found ${reel.title} too. It's next in the queue.`);
-      else await startNext();
+      if (await store.add({ sourceKey: reel.key, title: reel.title, url: reel.url }) && !busy) await startNext();
     },
 
     /** A reel that lists several. The script then looks each one up and reports it by itself. */
     async foundSeveral(names: string[]): Promise<void> {
+      if (await store.active()) return;
       await say(`That one lists ${names.length} opportunities:\n${names.map((name) => `• ${name}`).join('\n')}\n\nI'll look each one up, which can take a while, and apply for the ones that are open, one at a time.`);
     },
 
@@ -405,27 +442,50 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
     },
 
     /**
-     * A page for the step that is waiting for the person: the one already open,
-     * or a new one. Null when nothing is waiting for them. Rejects when the
-     * online browser does not open.
+     * The agent's own browser, for the step that is waiting for the person. The
+     * agent is put to waiting in it, which keeps it open. Null when nothing is
+     * waiting for them. Rejects when the browser does not open.
      */
     async livePage(applicationId: string): Promise<string | null> {
       const waiting = async () => {
         const app = await store.active();
         return app?.id === applicationId && app.status === 'person' ? app : null;
       };
-      const opened = async (app: Application | null) =>
-        (app?.detail.pageBrowser ? browser.pageUrl(app.detail.pageBrowser) : null);
 
-      const app = await waiting();
+      let app = await waiting();
       if (!app) return null;
-      const already = await opened(app);
-      if (already) return already;
-      const page = await browser.openPage(await profile(), personPage(app));
-      if (await store.move(app, { detail: { ...app.detail, pageBrowser: page.id } })) return page.liveUrl;
-      // Pressed twice, or finished meanwhile: keep only the browser that is on record.
-      await browser.closePage(page.id).catch(() => undefined);
-      return opened(await waiting());
+      await checkHold(app);
+      app = await waiting();
+      if (!app) return null;
+
+      const opening = app.detail.openedAt !== undefined && now() - app.detail.openedAt < OPEN_LIMIT_MS;
+      if (!app.runId && !opening) {
+        const { detail } = app;
+        // Pressed twice: only one of them gets to start it.
+        const claimed = await store.move(app, { detail: { ...detail, openedAt: now() } });
+        if (claimed) {
+          try {
+            const started = await browser.start({
+              task: holdTask((await store.account())?.about ?? '', detail.note ?? '', personPage(app)),
+              outputSchema: ANSWER_SCHEMA, profileId: await profile(), sessionId: app.sessionId,
+            });
+            // They finished or stopped it meanwhile.
+            if (!(await store.move(claimed, started))) await browser.cancel(started.runId);
+          } catch (e) {
+            await store.move(claimed, { detail });
+            throw e;
+          }
+        }
+      }
+
+      for (let i = 0; i < OPEN_TRIES; i++) {
+        app = await waiting();
+        if (!app) return null;
+        const url = app.runId && app.sessionId ? await browser.liveUrl(app.sessionId) : null;
+        if (url) return url;
+        await wait(2000);
+      }
+      throw new Error('the browser took too long to open');
     },
   };
 }

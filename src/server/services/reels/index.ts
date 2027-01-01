@@ -44,6 +44,7 @@ export const reelAgent = createReelAgent({
   send: (token, text) => sendInstagramMessage(token, env('REEL_AGENT_IG_ID'), env('REEL_AGENT_SENDER_ID'), text),
   openLink,
   now: Date.now,
+  wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 });
 
 // --- messages from Instagram --------------------------------------------------
