@@ -20,6 +20,7 @@ import {
 } from '../components/ui';
 import type { PillTone } from '../components/ui';
 import { AddMusic } from '../components/AddMusic';
+import { InstagramSong } from '../components/InstagramSong';
 import { CommentsTab } from '../components/CommentsTab';
 import { PostPreview } from '../components/PostPreview';
 import { TikTokPostSettings, tiktokChoices, tiktokForm, tiktokFormProblem } from '../components/TikTokPostSettings';
@@ -636,6 +637,7 @@ function LibraryTab({ canWrite, isAdmin, connected }: {
   const [editing, setEditing] = useState<ContentItem | null>(null);
   const [deleting, setDeleting] = useState<ContentItem | null>(null);
   const [scoring, setScoring] = useState<ContentItem | null>(null);
+  const [picking, setPicking] = useState<ContentItem | null>(null);
   const [showArchived, setShowArchived] = useState(false);
 
   const setStatus = useMutation(async (item: ContentItem, status: ContentItem['status']) => {
@@ -714,6 +716,11 @@ function LibraryTab({ canWrite, isAdmin, connected }: {
             <div style={{ fontSize: 13, fontWeight: 600, overflowWrap: 'anywhere' }}>
               {item.about || <span style={{ color: 'var(--text-3)', fontWeight: 400 }}>Not linked to anything</span>}
             </div>
+            {item.ig_audio && (
+              <p style={{ fontSize: 11.5, color: 'var(--text-3)', overflowWrap: 'anywhere' }}>
+                Instagram song: {item.ig_audio.title}{item.ig_audio.artist ? `, ${item.ig_audio.artist}` : ''}
+              </p>
+            )}
             <p style={{
               fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.5, overflowWrap: 'anywhere',
               display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden',
@@ -735,6 +742,9 @@ function LibraryTab({ canWrite, isAdmin, connected }: {
                 <Button size="sm" icon={<Pencil size={12} />} onClick={() => setEditing(item)}>Edit</Button>
                 {item.status !== 'archived' && (
                   <Button size="sm" icon={<Music size={12} />} onClick={() => setScoring(item)}>Add music</Button>
+                )}
+                {item.status !== 'archived' && item.media_type === 'video' && !item.extra_media?.length && (
+                  <Button size="sm" icon={<Music size={12} />} onClick={() => setPicking(item)}>Instagram song</Button>
                 )}
                 {item.status !== 'archived' ? (
                   <Button size="sm" variant="subtle" disabled={setStatus.busy} onClick={() => setStatus.run(item, 'archived')}>Archive</Button>
@@ -759,6 +769,13 @@ function LibraryTab({ canWrite, isAdmin, connected }: {
             setUploading(false);
             state.reload();
           }}
+        />
+      )}
+      {picking && (
+        <InstagramSong
+          item={picking}
+          onClose={() => setPicking(null)}
+          onSaved={(message) => { toast.push('success', message); setPicking(null); state.reload(); }}
         />
       )}
       {scoring && (
