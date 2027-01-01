@@ -25,12 +25,12 @@ const ACTIVE = ['offered', 'intro', 'running', 'asking', 'person', 'confirm', 's
 console.warn = () => {};
 console.error = () => {};
 
-let pages, openFails;
+let openAfter;
 let clock, rows, account, seen, sent, runs, cancelled, sendFails, startFails, passwords, agent, n;
 
 function setup() {
   clock = 1_000_000; rows = []; seen = new Set(); sent = []; runs = []; cancelled = [];
-  pages = []; openFails = false;
+  openAfter = 0;
   sendFails = false; startFails = false; passwords = {}; n = 0;
   account = { accessToken: 'token', profileId: null, about: '' };
   const copy = (r) => (r ? structuredClone(r) : null);
@@ -41,11 +41,11 @@ function setup() {
     active: async () => copy(rows.find((r) => ACTIVE.includes(r.status))),
     nextWaiting: async () => copy(rows.find((r) => r.status === 'waiting')),
     untold: async () => copy(rows.find((r) => ['submitted', 'failed'].includes(r.status) && r.toldAt === null)),
-    add: async ({ sourceKey, title, url }) => {
+    add: async ({ sourceKey, title, url, skipped }) => {
       if (rows.some((r) => r.sourceKey === sourceKey)) return false;
       rows.push({
-        id: `app-${rows.length + 1}`, sourceKey, title, url, status: 'waiting', sessionId: null, runId: null,
-        runs: 0, detail: {}, toldAt: null, version: 0, updatedAt: clock,
+        id: `app-${rows.length + 1}`, sourceKey, title, url, status: skipped ? 'failed' : 'waiting', sessionId: null, runId: null,
+        runs: 0, detail: skipped ? { skipped } : {}, toldAt: null, version: 0, updatedAt: clock,
       });
       return true;
     },
@@ -66,17 +66,10 @@ function setup() {
     },
     result: async (id) => runs[id - 1].result,
     cancel: async (id) => { cancelled.push(id); },
-    openPage: async (profileId, url) => {
-      if (openFails) throw new Error('HTTP 402');
-      const id = `page-${pages.length + 1}`;
-      pages.push({ id, profileId, url, open: true });
-      return { id, liveUrl: `https://live.browser-use.com/?${id}` };
-    },
-    pageUrl: async (id) => (pages.find((p) => p.id === id).open ? `https://live.browser-use.com/?${id}` : null),
-    closePage: async (id) => { pages.find((p) => p.id === id).open = false; },
+    liveUrl: async () => (openAfter-- > 0 ? null : 'https://live.browser-use.com/?x'),
   };
   agent = createReelAgent({
-    store, browser, now: () => clock,
+    store, browser, now: () => clock, wait: async () => {},
     openLink: (id) => `https://open.example/${id}`,
     send: async (_token, text) => { if (sendFails) throw new Error('window closed'); sent.push(text); },
   });
@@ -211,82 +204,121 @@ await t('makes an account with a password the chat never shows', async () => {
   assert.ok(!sent.join('\n').includes(secret.value));
 });
 
-await t('hands a login to the person and carries on after DONE', async () => {
+const LIVE = 'https://live.browser-use.com/?x';
+async function toPerson() {
   account.about = ME;
   await agent.found(FOUND);
   await ends({ outcome: 'needs_person', message: 'Log in with Google.', page_url: 'https://grant.example/login' });
-  assert.match(last(), /Log in with Google[\s\S]*open\.example\/app-1[\s\S]*grant\.example\/login/);
-  assert.equal(pages.length, 0);
-  assert.equal(await agent.livePage('app-1'), 'https://live.browser-use.com/?page-1');
-  assert.deepEqual(pages[0], { id: 'page-1', profileId: 'profile', url: 'https://grant.example/login', open: true });
-  await write('done');
-  assert.equal(pages[0].open, false);
-  assert.equal(runs.length, 2);
-  assert.ok(runs[1].input.task.includes('https://grant.example/login'));
+  assert.equal(app().status, 'person');
+}
+
+await t('the person does their step in the agent\'s own browser, and DONE carries on from there', async () => {
+  await toPerson();
+  assert.match(last(), /Log in with Google[\s\S]*open\.example\/app-1/);
+  assert.equal(runs.length, 1);
+  openAfter = 3;
+  assert.equal(await agent.livePage('app-1'), LIVE);
+  assert.equal(runs[1].input.sessionId, 'session');
+  assert.match(runs[1].input.task, /Log in with Google\.[\s\S]*grant\.example\/login[\s\S]*hands off/);
+  assert.equal(app().status, 'person');
+  await write('Done ✅');
+  assert.deepEqual(cancelled, ['2']);
+  assert.equal(runs.length, 3);
+  assert.equal(runs[2].input.sessionId, 'session');
+  assert.match(runs[2].input.task, /carry on from exactly there/);
+  assert.equal(app().status, 'running');
   assert.equal(await agent.livePage('app-1'), null);
 });
 
-await t('the link keeps working: same page while it is open, a new one after it closes', async () => {
-  account.about = ME;
-  await agent.found(FOUND);
-  await ends({ outcome: 'needs_person', message: 'Log in.', page_url: 'javascript:alert(1)' });
-  const first = await agent.livePage('app-1');
-  assert.equal(pages[0].url, FOUND.url);
-  assert.equal(await agent.livePage('app-1'), first);
-  pages[0].open = false;
-  assert.equal(await agent.livePage('app-1'), 'https://live.browser-use.com/?page-2');
+await t('pressing the link again, or twice at once, uses the same page', async () => {
+  await toPerson();
+  assert.deepEqual(await Promise.all([agent.livePage('app-1'), agent.livePage('app-1')]), [LIVE, LIVE]);
+  assert.equal(await agent.livePage('app-1'), LIVE);
+  assert.equal(runs.length, 2);
+  assert.equal(await agent.livePage('app-2'), null);
+});
+
+await t('when the wait runs out nobody is messaged, and the link and DONE still work', async () => {
+  await toPerson();
+  await agent.livePage('app-1');
+  const before = sent.length;
+  await ends({ outcome: 'needs_person', message: 'Nobody came.' });
+  assert.equal(sent.length, before);
+  assert.equal(app().status, 'person');
+  clock += 120_000;
+  assert.equal(await agent.livePage('app-1'), LIVE);
+  assert.equal(runs.length, 3);
+  assert.match(runs[2].input.task, /Log in with Google/);
+  runs[2].result = { state: 'failed' };
+  await agent.tick();
+  assert.equal(app().status, 'person');
+  await write('done');
+  assert.equal(app().status, 'running');
+});
+
+await t('a browser that will not open is reported and can be tried again', async () => {
+  await toPerson();
+  startFails = true;
+  await assert.rejects(agent.livePage('app-1'));
+  assert.equal(app().status, 'person');
+  startFails = false;
+  assert.equal(await agent.livePage('app-1'), LIVE);
   await write('open');
   assert.match(last(), /open\.example\/app-1/);
-  assert.equal(runs.length, 1);
-  assert.equal(await agent.livePage('app-2'), null);
   await write('stop');
-  assert.ok(pages.every((p) => !p.open));
+  assert.equal(app().status, 'stopped');
+  assert.equal(cancelled.length, 1);
 });
 
-await t('pressing twice leaves one page open, and a browser that will not open is reported', async () => {
-  account.about = ME;
-  await agent.found(FOUND);
-  await ends({ outcome: 'needs_person', message: 'Log in.' });
-  openFails = true;
-  await assert.rejects(agent.livePage('app-1'));
-  openFails = false;
-  const urls = await Promise.all([agent.livePage('app-1'), agent.livePage('app-1')]);
-  assert.equal(pages.filter((p) => p.open).length, 1);
-  assert.equal(urls[0], urls[1]);
+await t('other reels wait quietly while an application is going on', async () => {
+  await toPerson();
+  await agent.livePage('app-1');
+  const before = { ...app() };
+  const count = sent.length;
+  await agent.found({ ...FOUND, key: 'r2', title: 'Second' });
+  await agent.found({ ...FOUND, key: 'r3', title: 'Third', open: false, why: 'it closed' });
+  await agent.foundSeveral(['One', 'Two']);
+  assert.equal(sent.length, count);
+  await write('', { hasPost: true });
+  assert.match(last(), /staying on Green Grant/);
+  await write('https://other.example/apply');
+  assert.match(last(), /Added to the queue/);
+  assert.deepEqual({ ...app() }, before);
+  await write('done');
+  assert.equal(app().status, 'running');
+  await ends({ outcome: 'cannot_apply', message: 'Closed.' });
+  assert.ok(sent.some((m) => /Third[\s\S]*it closed/.test(m)));
+  assert.equal(sent.filter((m) => /Third/.test(m)).length, 1);
+  assert.equal(rows[1].status, 'running');
+  assert.match(last(), /Second/);
 });
 
-await t('opens the real service on the right page and gives out only its own address', async () => {
+await t('asks the service for the session\'s browser, waits for a busy session, and gives out only its own address', async () => {
   const realFetch = globalThis.fetch;
-  const RealSocket = globalThis.WebSocket;
   const asked = [];
-  const commands = [];
   let liveUrl = 'https://live.browser-use.com?wss=abc';
+  let busy = 1;
   globalThis.fetch = async (url, init = {}) => {
-    asked.push({ url: String(url), method: init.method, body: init.body && JSON.parse(init.body) });
-    if (String(url).endsWith('/json/version')) return Response.json({ webSocketDebuggerUrl: 'wss://x' });
-    return Response.json({ id: 'b1', status: 'active', liveUrl, cdpUrl: 'https://b1.cdp.browser-use.com' });
-  };
-  globalThis.WebSocket = class {
-    constructor() { setTimeout(() => this.onopen(), 1); }
-    close() {}
-    send(raw) {
-      const { id, method, params } = JSON.parse(raw);
-      commands.push([method, params]);
-      const result = { 'Target.getTargets': { targetInfos: [{ type: 'page', targetId: 't' }] }, 'Target.attachToTarget': { sessionId: 's' } }[method] ?? {};
-      setTimeout(() => this.onmessage({ data: JSON.stringify({ id, result }) }), 1);
+    asked.push({ url: String(url), body: init.body && JSON.parse(init.body) });
+    if (init.method === 'POST') {
+      return busy-- > 0 ? new Response('busy', { status: 409 }) : Response.json({ id: 'r', sessionId: 's' });
     }
+    return Response.json({ items: [{ liveUrl }] });
   };
   try {
-    assert.deepEqual(await cloudBrowser.openPage('p', 'https://grant.example/login'), { id: 'b1', liveUrl });
-    assert.equal(asked[0].body.timeout, 30);
-    assert.equal(asked[0].body.profileId, 'p');
-    assert.deepEqual(commands.at(-1), ['Page.navigate', { url: 'https://grant.example/login' }]);
+    assert.equal(await cloudBrowser.liveUrl('s'), liveUrl);
+    assert.match(asked[0].url, /agentSessionId=s&filterBy=active/);
     liveUrl = 'https://evil.example/?browser-use.com';
-    await assert.rejects(cloudBrowser.openPage('p', 'https://grant.example/login'));
-    assert.deepEqual(asked.at(-1).body, { action: 'stop' });
+    assert.equal(await cloudBrowser.liveUrl('s'), null);
+    const input = { task: 't', outputSchema: {}, profileId: 'p', sessionId: 's' };
+    assert.deepEqual(await cloudBrowser.start(input), { runId: 'r', sessionId: 's' });
+    assert.equal(asked.length, 4);
+    assert.equal(asked[3].body.sessionId, 's');
+    globalThis.fetch = async () => { asked.push({}); return new Response('no', { status: 402 }); };
+    await assert.rejects(cloudBrowser.start(input));
+    assert.equal(asked.length, 5);
   } finally {
     globalThis.fetch = realFetch;
-    globalThis.WebSocket = RealSocket;
   }
   assert.equal(serviceUrl('http://live.browser-use.com/'), null);
   assert.equal(serviceUrl('https://live.browser-use.com.evil.example/'), null);
