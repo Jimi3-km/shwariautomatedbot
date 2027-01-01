@@ -17,6 +17,9 @@ export interface Detail {
   note?: string;
   questions?: string[];
   review?: ReviewLine[];
+  /** Where the person has to do their step, and the browser opened for it. */
+  page?: string;
+  pageBrowser?: string;
 }
 
 export interface Application {
