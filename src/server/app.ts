@@ -21,6 +21,7 @@ import { guideRouter } from './routes/guide.js';
 import { operationsRouter } from './routes/operations.js';
 import { googleRouter, googleCallbackRouter } from './routes/google.js';
 import { tiktokRouter, tiktokCallbackRouter } from './routes/tiktok.js';
+import { reelLoginRouter } from './routes/reelLogin.js';
 import { internalRouter } from './routes/internal.js';
 import { webchatRouter } from './routes/webchat.js';
 import { instagramAuthRouter } from './routes/auth/instagram.js';
@@ -154,6 +155,9 @@ export function createApp() {
   // Google's redirect back is the same kind of request.
   app.use('/api', googleCallbackRouter);
   app.use('/api', tiktokCallbackRouter);
+  // The reel agent's own Instagram login. Ahead of channelsRouter, whose
+  // callback address it shares.
+  app.use('/api', reelLoginRouter);
 
   /**
    * Machine callers, mounted ahead of the tenancy guard and the JWT routers.

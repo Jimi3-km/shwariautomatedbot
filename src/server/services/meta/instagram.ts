@@ -136,12 +136,12 @@ export function verifyState(state: string, maxAgeMs = 10 * 60 * 1000): boolean {
  * existing workspace uses a different callback, and Meta requires the same URI
  * on both the authorize and the exchange leg, so it is threaded through both.
  */
-export function buildAuthorizeUrl(state: string, redirectUri?: string): string {
+export function buildAuthorizeUrl(state: string, redirectUri?: string, scopes: string[] = SCOPES): string {
   const params = new URLSearchParams({
     client_id: metaConfig.instagram.clientId,
     redirect_uri: redirectUri || metaConfig.instagram.redirectUri,
     response_type: 'code',
-    scope: SCOPES.join(','),
+    scope: scopes.join(','),
     state,
   });
   // `force_reauth=true` (always ask which account) was tried here on
@@ -504,9 +504,12 @@ export async function sendInstagramPrivateReply(
  * is subscribed to the `messages` field, Meta delivers no DMs to the webhook
  * and the channel looks connected while staying silent.
  */
-export async function subscribeToMessages(accessToken: string): Promise<void> {
+export async function subscribeToMessages(
+  accessToken: string,
+  fields: string[] = COMMENTS_ON ? ['messages', 'comments'] : ['messages']
+): Promise<void> {
   const params = new URLSearchParams({
-    subscribed_fields: COMMENTS_ON ? 'messages,comments' : 'messages',
+    subscribed_fields: fields.join(','),
     access_token: accessToken,
   });
   const res = await fetch(`${INSTAGRAM_GRAPH_URL}/me/subscribed_apps?${params}`, {
