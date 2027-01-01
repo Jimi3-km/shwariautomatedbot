@@ -133,6 +133,9 @@ await t('pressing the button records one unverified claim, even twice', async ()
   assert.equal('verification_status' in inserted.payments[0], false);
 });
 
+server.closeAllConnections();
 server.close();
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+// Let Node finish on its own: process.exit() right after local requests can
+// crash it on Windows (a libuv assertion while handles are still closing).
+process.exitCode = fail ? 1 : 0;

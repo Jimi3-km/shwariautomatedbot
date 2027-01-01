@@ -283,6 +283,9 @@ await t('any other booking still emails the customer a confirmation', async () =
   assert.match(mail[0].subject, /^Confirmed: Consult with Glow/);
 });
 
+server.closeAllConnections();
 server.close();
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+// Let Node finish on its own: process.exit() right after local requests can
+// crash it on Windows (a libuv assertion while handles are still closing).
+process.exitCode = fail ? 1 : 0;

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, ExternalLink,
-  Images, Megaphone, MessageSquare, Pause, Pencil, Play, Plus, Send, Sparkles, Trash2, Upload, X,
+  Images, Megaphone, MessageSquare, Music, Pause, Pencil, Play, Plus, Send, Sparkles, Trash2, Upload, X,
 } from 'lucide-react';
 import {
   getContent, uploadContent, updateContent, deleteContent,
@@ -19,6 +19,7 @@ import {
   LoadingState, Modal, PageHeader, Pill, Select, Textarea, useToast,
 } from '../components/ui';
 import type { PillTone } from '../components/ui';
+import { AddMusic } from '../components/AddMusic';
 import { CommentsTab } from '../components/CommentsTab';
 import { PostPreview } from '../components/PostPreview';
 import { TikTokPostSettings, tiktokChoices, tiktokForm, tiktokFormProblem } from '../components/TikTokPostSettings';
@@ -634,6 +635,7 @@ function LibraryTab({ canWrite, isAdmin, connected }: {
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState<ContentItem | null>(null);
   const [deleting, setDeleting] = useState<ContentItem | null>(null);
+  const [scoring, setScoring] = useState<ContentItem | null>(null);
   const [showArchived, setShowArchived] = useState(false);
 
   const setStatus = useMutation(async (item: ContentItem, status: ContentItem['status']) => {
@@ -731,6 +733,9 @@ function LibraryTab({ canWrite, isAdmin, connected }: {
                   </Button>
                 )}
                 <Button size="sm" icon={<Pencil size={12} />} onClick={() => setEditing(item)}>Edit</Button>
+                {!item.extra_media?.length && item.status !== 'archived' && (
+                  <Button size="sm" icon={<Music size={12} />} onClick={() => setScoring(item)}>Add music</Button>
+                )}
                 {item.status !== 'archived' ? (
                   <Button size="sm" variant="subtle" disabled={setStatus.busy} onClick={() => setStatus.run(item, 'archived')}>Archive</Button>
                 ) : (
@@ -752,6 +757,17 @@ function LibraryTab({ canWrite, isAdmin, connected }: {
           onSaved={(saved) => {
             toast.push(saved.note ? 'info' : 'success', saved.note ?? (saved.status === 'approved' ? 'Uploaded and approved.' : 'Uploaded as a draft.'));
             setUploading(false);
+            state.reload();
+          }}
+        />
+      )}
+      {scoring && (
+        <AddMusic
+          item={scoring} isAdmin={isAdmin}
+          onClose={() => setScoring(null)}
+          onMade={() => {
+            toast.push('success', 'Saved as a new draft. Open it to play it, then approve it.');
+            setScoring(null);
             state.reload();
           }}
         />
@@ -859,7 +875,9 @@ function ContentEditor({ item, isAdmin, connected, onClose, onSaved }: {
         <InlineError message={save.error} />
 
         {item ? (
-          <div style={{ maxWidth: 160 }}><Thumb url={item.media_url} type={item.media_type} more={item.extra_media?.length} /></div>
+          item.media_type === 'video' && !item.extra_media?.length
+            ? <video src={item.media_url} controls playsInline preload="metadata" style={{ maxWidth: '100%', maxHeight: 320, borderRadius: 'var(--radius)' }} />
+            : <div style={{ maxWidth: 160 }}><Thumb url={item.media_url} type={item.media_type} more={item.extra_media?.length} /></div>
         ) : (
           <Field
             label="Photos or videos" required
