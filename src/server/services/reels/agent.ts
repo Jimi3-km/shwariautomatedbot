@@ -1,9 +1,9 @@
 /**
  * The reel agent's side of the Instagram chat.
  *
- * It offers each opportunity, fills in the application in an online browser,
- * asks for what is missing, and sends it only after a clear yes to the exact
- * answers shown. Replies are matched by fixed rules, not by a model, so
+ * It starts on each opportunity by itself, fills in the application in an
+ * online browser, asks for what is missing, and sends it only after a clear yes
+ * to the exact answers shown. Replies are matched by fixed rules, not by a model, so
  * nothing but the person's own yes can start a submission.
  *
  * Every step is saved before it is acted on, and each change carries a version
@@ -42,6 +42,8 @@ export interface Found {
   /** False when it has closed, looks like a scam, or has no official page. */
   open: boolean;
   why: string;
+  /** Instagram gave only the caption, so the video has not been watched. */
+  unwatched?: boolean;
 }
 
 /** More than any real application needs; stops a loop from spending money. */
@@ -60,7 +62,7 @@ const DONE = /^(done|i'?m done|finished|logged in|i'?ve logged in|signed in|i'?v
 const OPEN = /^(open|open it|open again|reopen)[.!]*$/i;
 const LINK = /https:\/\/[^\s<>"|]+/i;
 
-const INTRO = `Before I start, tell me about yourself in one message. I'll use it for every application:
+const INTRO = `Before I start, tell me about yourself in one message. I'll use it for every application, and I'll show you the answers before I send anything:
 • Full name, email and phone
 • City and country
 • What you do or study, and your experience
@@ -69,7 +71,7 @@ const INTRO = `Before I start, tell me about yourself in one message. I'll use i
 
 Please don't send passwords, ID numbers or card details here.`;
 
-const HELP = 'Send me a reel about an opportunity, or paste a link to one. I\'ll find the official page and offer to apply. STATUS shows where things are, STOP drops the current application, and FORGET ME deletes what I know about you.';
+const HELP = 'Send me a reel about an opportunity, or paste a link to one. I\'ll find the official page and fill in the application. Nothing is sent until you\'ve seen every answer and replied YES. STATUS shows where things are, STOP drops the current application, and FORGET ME deletes what I know about you.';
 
 /** Split for Instagram, on line breaks where possible. */
 export function pieces(text: string): string[] {
@@ -114,8 +116,8 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
       case 'waiting': return `${app.title} is in the queue.`;
       case 'offered':
         return `${said}${app.title}\n${app.url}\n\nShall I apply for you? If it needs an account, I'll make one with your email. I'll show you every answer before I send anything.\n\nReply YES or NO.`;
-      case 'intro': return INTRO;
-      case 'running': return `I'm working on ${app.title}. I'll message you when I need something or it's ready to check. This can take a few minutes.`;
+      case 'intro': return `I'm going to apply for ${app.title}.\n${app.url}\n\n${INTRO}`;
+      case 'running': return `I'm filling in the application for ${app.title}.\n${app.url}\n\nI'll message you when I need something or it's ready to check. This can take a few minutes. Reply STOP to drop it.`;
       case 'asking': return `${app.title}:\n${questions?.[0] ?? ''}`;
       case 'person':
         return `${app.title} needs you for a moment.\n${said}Open the page here and do that step yourself:\n${openLink(app.id)}\n\nReply DONE when you've finished. If the page has closed, reply OPEN. Don't send passwords or codes in this chat, and don't share the link.`;
@@ -136,18 +138,32 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
   const moveTo = (app: Application, status: Status, detail: Detail = {}) =>
     store.move(app, { status, detail, runId: null, toldAt: null });
 
-  /** Finish with one application and offer the next. */
-  async function finish(app: Application, status: 'submitted' | 'stopped' | 'failed', note?: string): Promise<void> {
+  /** Finish with one application and go on to the next. */
+  async function finish(
+    app: Application, status: 'submitted' | 'stopped' | 'failed', note?: string, askFirst = false
+  ): Promise<void> {
     const done = await moveTo(app, status, { note });
     if (!done) return;
     await tell(done);
-    await offerNext();
+    await startNext(askFirst);
   }
 
-  async function offerNext(): Promise<void> {
+  /**
+   * Starts the next application in the queue. `askFirst` is for when the online
+   * browser is not working: starting the rest would only fail them one by one.
+   */
+  async function startNext(askFirst = false): Promise<void> {
     if (await store.active()) return;
     const next = await store.nextWaiting();
-    if (next) await tell(await store.move(next, { status: 'offered', toldAt: null }));
+    if (!next) return;
+    if (askFirst) return tell(await store.move(next, { status: 'offered', toldAt: null }));
+    return prepare(next);
+  }
+
+  /** Begin, or first ask who the person is. */
+  async function prepare(app: Application): Promise<void> {
+    if ((await store.account())?.about) return begin(app);
+    return tell(await moveTo(app, 'intro'));
   }
 
   /**
@@ -181,7 +197,7 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
     } catch (e) {
       console.error('[reels] could not start the online browser:', e instanceof Error ? e.message : e);
       await finish(claimed, 'failed', status === 'submitting' ? UNSURE
-        : 'The online browser did not start. Its account may be out of credit. Send me the link again to retry.');
+        : 'The online browser did not start. Its account may be out of credit. Send me the link again to retry.', true);
     }
   }
 
@@ -258,8 +274,7 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
       case 'offered':
         if (NO.test(text)) return finish(app, 'stopped');
         if (!YES.test(text)) return void await say('Reply YES to apply or NO to skip.');
-        if ((await store.account())?.about) return begin(app);
-        return tell(await moveTo(app, 'intro'));
+        return prepare(app);
 
       case 'intro':
         if (text.length < 40 || !/\S+@\S+\.\S+/.test(text)) {
@@ -294,8 +309,8 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
     let title = url;
     try { title = new URL(url).hostname.replace(/^www\./, ''); } catch { /* keep the link */ }
     await store.add({ sourceKey: `link-${mid}`, title, url });
-    if (await store.active()) await say('Added to the queue. I\'ll offer it when the current one is finished.');
-    else await offerNext();
+    if (await store.active()) await say('Added to the queue. I\'ll start it when the current one is finished.');
+    else await startNext();
   }
 
   return {
@@ -304,7 +319,7 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
       const text = message.text.trim();
 
       if (message.hasPost) {
-        await say('Got it. I\'m reading this now and looking for the official page. It can take up to 15 minutes.');
+        await say('Got it. I\'ll go through it and look for the official page. It can take up to 15 minutes.');
         return;
       }
       if (!text) return;
@@ -355,19 +370,25 @@ export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
           reel.title ? `I looked at ${reel.title}.` : 'I read that reel.',
           reel.why ? `I won't apply: ${reel.why}.` : 'There is nothing to apply for.',
           reel.url ? `The page is ${reel.url}. Paste the link here if you want me to try anyway.` : '',
+          reel.unwatched ? 'Instagram gave me only the caption, not the video. Send me a screen recording of it, or a screenshot that shows the names, and I\'ll read that.' : '',
         ].filter(Boolean).join(' '));
         return;
       }
       if (!(await store.add({ sourceKey: reel.key, title: reel.title, url: reel.url }))) return;
       if (await store.active()) await say(`I found ${reel.title} too. It's next in the queue.`);
-      else await offerNext();
+      else await startNext();
+    },
+
+    /** A reel that lists several. The script then looks each one up and reports it by itself. */
+    async foundSeveral(names: string[]): Promise<void> {
+      await say(`That one lists ${names.length} opportunities:\n${names.map((name) => `• ${name}`).join('\n')}\n\nI'll look each one up, which can take a while, and apply for the ones that are open, one at a time.`);
     },
 
     /** Scheduled: pick up work that has ended since the last look. */
     async tick(): Promise<void> {
       const app = await store.active();
       if (app) await check(app);
-      else await offerNext();
+      else await startNext();
     },
 
     /** The live page for an application that is waiting for the person. */
