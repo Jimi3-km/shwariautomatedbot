@@ -1,0 +1,380 @@
+/**
+ * The reel agent's side of the Instagram chat.
+ *
+ * It offers each opportunity, fills in the application in an online browser,
+ * asks for what is missing, and sends it only after a clear yes to the exact
+ * answers shown. Replies are matched by fixed rules, not by a model, so
+ * nothing but the person's own yes can start a submission.
+ *
+ * Every step is saved before it is acted on, and each change carries a version
+ * number, so a repeated message or two overlapping runs cannot act twice.
+ */
+import crypto from 'node:crypto';
+import type { Browser } from './browser.js';
+import {
+  accountTask, ANSWER_SCHEMA, continueTask, isPrivate, readAnswer, startTask, submitTask, type Answer,
+} from './tasks.js';
+import { ACTIVE, type Application, type Detail, type Status, type Store } from './store.js';
+
+export interface Deps {
+  store: Store;
+  browser: Browser;
+  /** Sends one Instagram message. Rejects when Instagram refuses it. */
+  send(accessToken: string, text: string): Promise<void>;
+  /** A private page that opens this application's live browser. */
+  openLink(applicationId: string): string;
+  now(): number;
+}
+
+export interface Incoming {
+  mid: string;
+  text: string;
+  /** When the person sent it, in milliseconds. */
+  at: number;
+  /** A shared reel, post or picture. */
+  hasPost: boolean;
+}
+
+export interface Found {
+  key: string;
+  title: string;
+  url: string;
+  /** False when it has closed, looks like a scam, or has no official page. */
+  open: boolean;
+  why: string;
+}
+
+/** More than any real application needs; stops a loop from spending money. */
+const MAX_RUNS = 25;
+const RUN_LIMIT_MS = 40 * 60_000;
+const START_LIMIT_MS = 3 * 60_000;
+/** Instagram refuses a message over 1,000 bytes. */
+const MESSAGE_BYTES = 950;
+
+const YES = /^(yes|yes please|yeah|yep|ok|okay|y|go ahead|apply|submit|submit it|send it|yes,? (submit|send|apply)( it)?|ndio|sawa)[.!]*$/i;
+/** Sending an application takes more than an "ok". */
+const SUBMIT = /^(yes|yes please|submit|submit it|send it|yes,? (submit|send)( it)?|ndio)[.!]*$/i;
+const NO = /^(no|nope|n|skip|no thanks|not now|hapana)[.!]*$/i;
+const STOP = /^(stop|cancel|stop it|drop it)[.!]*$/i;
+const DONE = /^(done|i'?m done|finished|logged in|i'?ve logged in|signed in|i'?ve signed in)[.!]*$/i;
+const OPEN = /^(open|open it|open again|reopen)[.!]*$/i;
+const LINK = /https:\/\/[^\s<>"|]+/i;
+
+const INTRO = `Before I start, tell me about yourself in one message. I'll use it for every application:
+• Full name, email and phone
+• City and country
+• What you do or study, and your experience
+• Anything you're proud of
+• A link to your CV, if you have one (for example Google Drive, set to "anyone with the link")
+
+Please don't send passwords, ID numbers or card details here.`;
+
+const HELP = 'Send me a reel about an opportunity, or paste a link to one. I\'ll find the official page and offer to apply. STATUS shows where things are, STOP drops the current application, and FORGET ME deletes what I know about you.';
+
+/** Split for Instagram, on line breaks where possible. */
+export function pieces(text: string): string[] {
+  const out: string[] = [];
+  let current = '';
+  const size = (s: string) => Buffer.byteLength(s, 'utf8');
+  for (const line of text.split('\n')) {
+    const joined = current ? `${current}\n${line}` : line;
+    if (size(joined) <= MESSAGE_BYTES) { current = joined; continue; }
+    if (current.trim()) out.push(current);
+    current = '';
+    for (const char of line) {
+      if (size(current + char) > MESSAGE_BYTES) { out.push(current); current = ''; }
+      current += char;
+    }
+  }
+  if (current.trim()) out.push(current);
+  return out;
+}
+
+const newPassword = () => `${crypto.randomBytes(15).toString('base64url').replace(/[-_]/g, 'x')}Aa7!`;
+
+export function createReelAgent({ store, browser, send, openLink, now }: Deps) {
+  /** False when the message did not get through, for example after 24 quiet hours. */
+  async function say(text: string): Promise<boolean> {
+    try {
+      const account = await store.account();
+      if (!account) return false;
+      for (const piece of pieces(text)) await send(account.accessToken, piece);
+      return true;
+    } catch (e) {
+      console.warn('[reels] a message was not delivered:', e instanceof Error ? e.message : e);
+      return false;
+    }
+  }
+
+  /** Where an application stands, in words. */
+  function words(app: Application): string {
+    const { note, questions, review } = app.detail;
+    const said = note ? `${note}\n\n` : '';
+    switch (app.status) {
+      case 'waiting': return `${app.title} is in the queue.`;
+      case 'offered':
+        return `${said}${app.title}\n${app.url}\n\nShall I apply for you? If it needs an account, I'll make one with your email. I'll show you every answer before I send anything.\n\nReply YES or NO.`;
+      case 'intro': return INTRO;
+      case 'running': return `I'm working on ${app.title}. I'll message you when I need something or it's ready to check. This can take a few minutes.`;
+      case 'asking': return `${app.title}:\n${questions?.[0] ?? ''}`;
+      case 'person':
+        return `${app.title} needs you for a moment.\n${said}Open the page here and do that step yourself:\n${openLink(app.id)}\n\nReply DONE when you've finished. If the page has closed, reply OPEN. Don't send passwords or codes in this chat, and don't share the link.`;
+      case 'confirm':
+        return `${app.title} is filled in. Please check every answer:\n\n${(review ?? []).map((r) => `${r.field}: ${r.value || '(empty)'}`).join('\n')}\n\nReply YES and I'll submit it. To change something, tell me what. STOP drops it.`;
+      case 'submitting': return `I'm submitting ${app.title} now. I'll tell you when the site confirms it.`;
+      case 'submitted': return `Submitted: ${app.title}. ${note ?? ''}`.trim();
+      case 'stopped': return `I've stopped ${app.title}.`;
+      case 'failed': return `I couldn't finish ${app.title}. ${note ?? ''}`.trim();
+    }
+  }
+
+  /** Tell the person, and record that they have been told. */
+  async function tell(app: Application | null): Promise<void> {
+    if (app && await say(words(app))) await store.move(app, { toldAt: now() });
+  }
+
+  const moveTo = (app: Application, status: Status, detail: Detail = {}) =>
+    store.move(app, { status, detail, runId: null, toldAt: null });
+
+  /** Finish with one application and offer the next. */
+  async function finish(app: Application, status: 'submitted' | 'stopped' | 'failed', note?: string): Promise<void> {
+    const done = await moveTo(app, status, { note });
+    if (!done) return;
+    await tell(done);
+    await offerNext();
+  }
+
+  async function offerNext(): Promise<void> {
+    if (await store.active()) return;
+    const next = await store.nextWaiting();
+    if (next) await tell(await store.move(next, { status: 'offered', toldAt: null }));
+  }
+
+  /**
+   * Start a stretch of browser work. The step is saved first: if this stops
+   * halfway, the work is reported as unclear and never started twice.
+   */
+  async function run(
+    app: Application,
+    task: string,
+    options: { status?: 'running' | 'submitting'; secret?: { alias: string; value: string; host: string }; quiet?: boolean } = {}
+  ): Promise<void> {
+    const status = options.status ?? 'running';
+    if (app.runs >= MAX_RUNS) {
+      return finish(app, 'failed', 'It went back and forth too many times. You can finish it yourself on the site.');
+    }
+    const claimed = await store.move(app, { status, runId: null, runs: app.runs + 1, toldAt: null });
+    if (!claimed) return;
+    try {
+      let profileId = (await store.account())?.profileId;
+      if (!profileId) {
+        profileId = await browser.createProfile();
+        await store.saveAccount({ profileId });
+      }
+      const started = await browser.start({
+        task, outputSchema: ANSWER_SCHEMA, profileId, sessionId: app.sessionId, secret: options.secret,
+      });
+      const going = await store.move(claimed, started);
+      // Stopped while it was starting.
+      if (!going) return void await browser.cancel(started.runId);
+      if (!options.quiet) await tell(going);
+    } catch (e) {
+      console.error('[reels] could not start the online browser:', e instanceof Error ? e.message : e);
+      await finish(claimed, 'failed', status === 'submitting' ? UNSURE
+        : 'The online browser did not start. Its account may be out of credit. Send me the link again to retry.');
+    }
+  }
+
+  const UNSURE = 'I can\'t tell whether it was sent. Check your email and the site before trying again, so you don\'t apply twice.';
+
+  async function act(app: Application, answer: Answer): Promise<void> {
+    const note = answer.message || undefined;
+    switch (answer.outcome) {
+      case 'needs_info': {
+        if (!answer.questions.length) return needPerson(app, note);
+        // A question that should never be answered in a chat is done on the page.
+        const hidden = answer.questions.filter(isPrivate);
+        if (hidden.length) return needPerson(app, `The form asks for: ${hidden.join('; ')}`);
+        return tell(await moveTo(app, 'asking', { questions: answer.questions }));
+      }
+      case 'needs_account': {
+        if (!answer.accountHost) return needPerson(app, note);
+        const host = answer.accountHost;
+        const facts = (await store.account())?.about ?? '';
+        const value = await store.passwordFor(host, newPassword());
+        return run(app, accountTask(facts, host, 'site-password'), { secret: { alias: 'site-password', value, host }, quiet: true });
+      }
+      case 'needs_person': return needPerson(app, note);
+      case 'ready_to_submit':
+        if (!answer.review.length) return needPerson(app, 'I couldn\'t list the answers for you to check, so please look at the page.');
+        return tell(await moveTo(app, 'confirm', { review: answer.review }));
+      case 'submitted':
+        return finish(app, 'submitted', app.status === 'submitting' ? note
+          : `The site sent it before I could ask you. I'm sorry. Please check it there. ${note ?? ''}`.trim());
+      case 'cannot_apply': return finish(app, 'failed', note);
+    }
+  }
+
+  const needPerson = async (app: Application, note?: string) => tell(await moveTo(app, 'person', { note }));
+
+  /** Look at the work in progress and act on it if it has ended. */
+  async function check(app: Application): Promise<void> {
+    if (app.status !== 'running' && app.status !== 'submitting') return;
+    const lost = app.status === 'submitting' ? UNSURE : 'The online browser stopped before it finished. Send me the link again to retry.';
+    const age = now() - app.updatedAt;
+    if (!app.runId) {
+      if (age > START_LIMIT_MS) await finish(app, 'failed', lost);
+      return;
+    }
+    const result = await browser.result(app.runId);
+    if (result.state === 'working') {
+      if (age <= RUN_LIMIT_MS) return;
+      await browser.cancel(app.runId);
+      return finish(app, 'failed', lost);
+    }
+    const answer = result.state === 'done' ? readAnswer(result.output) : null;
+    if (!answer) return finish(app, 'failed', lost);
+    return act(app, answer);
+  }
+
+  async function resume(app: Application, what: string, quiet = false): Promise<void> {
+    await run(app, continueTask((await store.account())?.about ?? '', what), { quiet });
+  }
+
+  async function begin(app: Application): Promise<void> {
+    await run(app, startTask(app, (await store.account())?.about ?? ''));
+  }
+
+  async function remember(line: string): Promise<void> {
+    const before = (await store.account())?.about ?? '';
+    await store.saveAccount({ about: `${before}\n${line}`.trim().slice(-20_000) });
+  }
+
+  async function answerText(app: Application, text: string, at: number): Promise<void> {
+    // They have not seen the current question, so this cannot be its answer.
+    if (app.toldAt === null || at <= app.toldAt) return tell(app);
+
+    switch (app.status) {
+      case 'offered':
+        if (NO.test(text)) return finish(app, 'stopped');
+        if (!YES.test(text)) return void await say('Reply YES to apply or NO to skip.');
+        if ((await store.account())?.about) return begin(app);
+        return tell(await moveTo(app, 'intro'));
+
+      case 'intro':
+        if (text.length < 40 || !/\S+@\S+\.\S+/.test(text)) {
+          return void await say('I need a bit more than that, including your full name and email address, in one message.');
+        }
+        await remember(text);
+        return begin(app);
+
+      case 'asking': {
+        const [question, ...rest] = app.detail.questions ?? [];
+        await remember(`Question: ${question}\nAnswer: ${text}`);
+        if (rest.length) return tell(await moveTo(app, 'asking', { questions: rest }));
+        return resume(app, 'The person has answered your questions; the answers are at the end of what they told you.');
+      }
+
+      case 'person':
+        if (DONE.test(text)) return resume(app, 'The person says they have done the step you asked them for.');
+        if (OPEN.test(text)) {
+          return resume(app, 'The page closed before the person could do their step. Open that page again, leave it open, and finish with needs_person straight away.');
+        }
+        return void await say('Reply DONE when you\'ve finished that step, OPEN to open the page again, or STOP to drop this application.');
+
+      case 'confirm':
+        if (SUBMIT.test(text)) return run(app, submitTask(app.detail.review ?? []), { status: 'submitting' });
+        if (YES.test(text)) return void await say('To be sure: reply YES and I\'ll submit it.');
+        if (NO.test(text)) return void await say('OK, I haven\'t sent it. Tell me what to change, or reply STOP to drop it.');
+        return resume(app, `The person read your answers and asked for this change: ${JSON.stringify(text)}. Make it, then finish with ready_to_submit and the full review.`);
+    }
+  }
+
+  async function addLink(mid: string, url: string): Promise<void> {
+    let title = url;
+    try { title = new URL(url).hostname.replace(/^www\./, ''); } catch { /* keep the link */ }
+    await store.add({ sourceKey: `link-${mid}`, title, url });
+    if (await store.active()) await say('Added to the queue. I\'ll offer it when the current one is finished.');
+    else await offerNext();
+  }
+
+  return {
+    async hear(message: Incoming): Promise<void> {
+      if (!(await store.firstTime(message.mid))) return;
+      const text = message.text.trim();
+
+      if (message.hasPost) {
+        await say('Got it. I\'m reading this now and looking for the official page. It can take up to 15 minutes.');
+        return;
+      }
+      if (!text) return;
+
+      if (/^forget me[.!]*$/i.test(text)) {
+        await store.saveAccount({ about: '' });
+        await say('I\'ve deleted what you told me about yourself. Accounts already made on other sites stay there.');
+        return;
+      }
+
+      let app = await store.active();
+      if (app && STOP.test(text)) {
+        const { runId, status } = app;
+        if (runId) await browser.cancel(runId).catch(() => undefined);
+        if (status === 'submitting') return finish(app, 'failed', UNSURE);
+        return finish(app, 'stopped');
+      }
+      if (app && (app.status === 'running' || app.status === 'submitting')) {
+        const before = app.version;
+        await check(app);
+        app = await store.active();
+        // It moved on, and the person has just been told.
+        if (!app || app.version !== before) return;
+        const link = text.match(LINK)?.[0];
+        if (link) return addLink(message.mid, link);
+        await say(words(app));
+        return;
+      }
+      if (/^status[.!?]*$/i.test(text)) {
+        const last = app ?? await store.untold();
+        if (last) await tell(last);
+        else await say('Nothing is in progress. ' + HELP);
+        return;
+      }
+      if (app) return answerText(app, text, message.at);
+
+      const missed = await store.untold();
+      if (missed) await tell(missed);
+      const link = text.match(LINK)?.[0];
+      if (link) return addLink(message.mid, link);
+      if (!missed) await say(HELP);
+    },
+
+    /** What the Google script found in a reel. */
+    async found(reel: Found): Promise<void> {
+      if (!reel.open) {
+        await say([
+          reel.title ? `I looked at ${reel.title}.` : 'I read that reel.',
+          reel.why ? `I won't apply: ${reel.why}.` : 'There is nothing to apply for.',
+          reel.url ? `The page is ${reel.url}. Paste the link here if you want me to try anyway.` : '',
+        ].filter(Boolean).join(' '));
+        return;
+      }
+      if (!(await store.add({ sourceKey: reel.key, title: reel.title, url: reel.url }))) return;
+      if (await store.active()) await say(`I found ${reel.title} too. It's next in the queue.`);
+      else await offerNext();
+    },
+
+    /** Scheduled: pick up work that has ended since the last look. */
+    async tick(): Promise<void> {
+      const app = await store.active();
+      if (app) await check(app);
+      else await offerNext();
+    },
+
+    /** The live page for an application that is waiting for the person. */
+    async livePage(applicationId: string): Promise<string | null> {
+      const app = await store.active();
+      if (!app || app.id !== applicationId || !app.sessionId || !ACTIVE.includes(app.status)) return null;
+      return app.status === 'person' ? browser.liveUrl(app.sessionId) : null;
+    },
+  };
+}
