@@ -662,8 +662,23 @@ export type ApprovalMode = 'week' | 'each' | 'autopilot';
 /** Where a post goes out. */
 export type PostPlatform = 'instagram' | 'facebook' | 'tiktok';
 
+/** A song in Instagram's library, chosen for a reel. */
+export interface IgSong {
+  audio_id: string;
+  title: string;
+  artist: string | null;
+}
+
+export interface IgSongResult extends IgSong {
+  seconds: number | null;
+  preview: string | null;
+  link: string | null;
+  cover: string | null;
+}
+
 export interface ContentItem {
   id: string;
+  ig_audio?: IgSong | null;
   media_url: string;
   media_type: 'image' | 'video';
   /** The slides after the first. Any at all makes it a carousel. */
