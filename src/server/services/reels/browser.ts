@@ -36,11 +36,15 @@ export interface Browser {
   liveUrl(sessionId: string): Promise<string | null>;
 }
 
+/** Saved in Vercel as USE_API_KEY; the service's own name for it works too. */
+export const browserKey = () =>
+  (process.env.BROWSER_USE_API_KEY ?? '').trim() || (process.env.USE_API_KEY ?? '').trim();
+
 async function call(method: string, path: string, body?: unknown): Promise<any> {
   const res = await fetch(`${API}${path}`, {
     method,
     headers: {
-      'X-Browser-Use-API-Key': (process.env.BROWSER_USE_API_KEY ?? '').trim(),
+      'X-Browser-Use-API-Key': browserKey(),
       ...(body ? { 'content-type': 'application/json' } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,

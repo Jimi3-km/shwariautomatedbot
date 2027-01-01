@@ -8,13 +8,13 @@ import crypto from 'node:crypto';
 import { OFFICIAL_APP_URL } from '../authEmail.js';
 import { refreshLongLivedToken, sendInstagramMessage } from '../meta/instagram.js';
 import { createReelAgent, type Incoming } from './agent.js';
-import { cloudBrowser } from './browser.js';
+import { browserKey, cloudBrowser } from './browser.js';
 import { databaseStore, loginExpiringWithin, saveLogin } from './store.js';
 
 const env = (name: string) => (process.env[name] ?? '').trim();
 
-export const reelChatOn = () => [
-  'REEL_AGENT_IG_ID', 'REEL_AGENT_SECRET', 'REEL_AGENT_SENDER_ID', 'BROWSER_USE_API_KEY', 'META_TOKEN_ENCRYPTION_KEY',
+export const reelChatOn = () => Boolean(browserKey()) && [
+  'REEL_AGENT_IG_ID', 'REEL_AGENT_SECRET', 'REEL_AGENT_SENDER_ID', 'META_TOKEN_ENCRYPTION_KEY',
 ].every((name) => env(name));
 
 // --- the private link to a live browser -------------------------------------
