@@ -19,14 +19,18 @@ export interface Split {
   rest: unknown;
   /** Delivery to the agent. Never rejects. Run it beside the handling of `rest`, not before. */
   sending: Promise<void>;
+  /** The agent account's own entries, for its chat. Empty when nothing was taken out. */
+  mine: unknown[];
 }
 
 /** Never throws. When it cannot tell whether the account is a client's, nothing is sent on. */
 export async function splitReels(
   body: unknown,
-  isClientAccount: (accountId: string) => Promise<boolean>
+  isClientAccount: (accountId: string) => Promise<boolean>,
+  /** Which of the account's entries to send on. All of them unless given. */
+  select: (entries: unknown[]) => unknown[] = (entries) => entries
 ): Promise<Split> {
-  const keep: Split = { rest: body, sending: Promise.resolve() };
+  const keep: Split = { rest: body, sending: Promise.resolve(), mine: [] };
   const id = (process.env.REEL_AGENT_IG_ID ?? '').trim();
   const url = (process.env.REEL_AGENT_URL ?? '').trim();
   const secret = (process.env.REEL_AGENT_SECRET ?? '').trim();
@@ -47,9 +51,11 @@ export async function splitReels(
     return keep;
   }
 
+  const passOn = select(mine);
   return {
     rest: { ...root, entry: root.entry.filter((entry) => !isMine(entry)) },
-    sending: send(url, JSON.stringify({ secret, event: { entry: mine } })),
+    sending: passOn.length ? send(url, JSON.stringify({ secret, event: { entry: passOn } })) : Promise.resolve(),
+    mine,
   };
 }
 

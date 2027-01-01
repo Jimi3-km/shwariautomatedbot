@@ -15,6 +15,7 @@ import { sweepCollections } from '../services/collect.js';
 import { sweepStk } from '../services/daraja.js';
 import { publishDuePosts, planDueWeeks } from '../services/marketing.js';
 import { syncDirtyAppointments } from '../services/google/sync.js';
+import { refreshReelLogin, tickReelAgent } from '../services/reels/index.js';
 
 export const internalRouter = Router();
 
@@ -227,6 +228,10 @@ internalRouter.get(
   '/internal/cron/dispatch',
   requireScheduler,
   handler(async (_req, res) => {
+    // Beside the rest, so the personal reel agent never takes a business's time.
+    const reels = tickReelAgent().catch((e) => {
+      console.error('[internal] reel agent failed:', e instanceof Error ? e.message : e);
+    });
     const events = await retryInterruptedEvents(10).catch((e) => {
       console.error('[internal] event retry failed:', e instanceof Error ? e.message : e);
       return null;
@@ -262,6 +267,7 @@ internalRouter.get(
       console.error('[internal] calendar sync failed:', e instanceof Error ? e.message : e);
       return 0;
     });
+    await reels;
     res.json({ ok: true, events, nurture, follow_ups: followUps, posts, post_plans: postPlans, collected, charged, calendar });
   })
 );
@@ -274,6 +280,9 @@ internalRouter.get(
     const instagram = await refreshInstagramTokens().catch((e) => {
       console.error('[internal] token refresh failed:', e instanceof Error ? e.message : e);
       return null;
+    });
+    await refreshReelLogin().catch((e) => {
+      console.error('[internal] reel agent login refresh failed:', e instanceof Error ? e.message : e);
     });
     await announceExpiredTokens().catch(() => 0);
     const prune = await pruneWebhookEvents().catch(() => ({ pruned: false }));

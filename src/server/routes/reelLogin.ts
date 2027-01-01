@@ -5,13 +5,15 @@ import { createOAuthState, verifyOAuthState } from '../services/meta/oauthState.
 import {
   buildAuthorizeUrl, exchangeCodeForToken, exchangeForLongLivedToken, fetchProfile, subscribeToMessages,
 } from '../services/meta/instagram.js';
+import { keepReelLogin } from '../services/reels/index.js';
 
 /**
  * Instagram sign-in for the personal reel agent, and nothing else.
  *
  * It turns on message delivery for one account and shows that account's id,
  * which goes in REEL_AGENT_IG_ID so forwardReels.ts can pass its messages on.
- * It creates no business, no channel and no session, and keeps no token.
+ * It creates no business, no channel and no session. The token is kept,
+ * encrypted, only when the agent's chat is switched on, so it can reply.
  *
  * Off unless REEL_AGENT_USERNAME is set. The page is open to anyone who has
  * the link, so any other account is refused before anything is turned on.
@@ -70,7 +72,7 @@ reelLoginRouter.get('/channels/oauth/instagram/callback', async (req: Request, r
   try {
     const short = await exchangeCodeForToken(code, metaConfig.instagram.connectRedirectUri);
     step = 'get a long-lived token';
-    const { accessToken } = await exchangeForLongLivedToken(short.accessToken);
+    const { accessToken, expiresAt } = await exchangeForLongLivedToken(short.accessToken);
     step = 'read the account';
     const profile = await fetchProfile(accessToken);
 
@@ -83,8 +85,12 @@ reelLoginRouter.get('/channels/oauth/instagram/callback', async (req: Request, r
 
     step = 'turn on message delivery';
     await subscribeToMessages(accessToken, ['messages']);
+    step = 'save the sign-in so the agent can reply';
+    const replies = await keepReelLogin(profile.professionalAccountId, accessToken, expiresAt);
     return page(res, 200, `@${profile.username} is connected`,
-      'Instagram messages to this account can now reach the reel agent. Send this account ID to the person setting it up, then close this page.',
+      replies
+        ? 'The reel agent can now read and answer messages on this account. Send it a message on Instagram to start. You can close this page.'
+        : 'Instagram messages to this account can now reach the reel agent. Send this account ID to the person setting it up, then close this page.',
       profile.professionalAccountId);
   } catch (e) {
     console.error(`[reels] could not ${step}:`, e instanceof Error ? e.message : e);
