@@ -90,21 +90,37 @@ export async function renderWithMusic(input: RenderInput): Promise<Buffer> {
     if (!song.audio || song.seconds <= 0) throw new RenderError('That music file could not be read. Upload it again as an MP3.');
 
     const safe = ['-protocol_whitelist', 'file'];
+    const encode = async (args: string[]) => {
+      const { code, log } = await run(['-hide_banner', '-y', ...args], TIMEOUT_MS);
+      if (code !== 0) {
+        console.error('[music] ffmpeg failed:', log.split('\n').slice(-6).join(' | '));
+        throw new RenderError('The video with music could not be made from these files.');
+      }
+    };
     let seconds: number;
     let args: string[];
 
     if (input.mediaType === 'image') {
       const wanted = Math.round(input.seconds ?? PHOTO_SECONDS.default);
       seconds = Math.min(PHOTO_SECONDS.max, Math.max(PHOTO_SECONDS.min, wanted || PHOTO_SECONDS.default));
-      args = [
+      // One second of picture is encoded and then repeated, so a long video of
+      // a still photo costs no more than a short one. A carousel needs that.
+      const still = path.join(dir, 'still.mp4');
+      await encode([
         ...safe, '-f', 'image2', '-loop', '1', '-framerate', '30', '-i', media,
-        // A track shorter than the video starts again.
-        ...safe, '-stream_loop', '-1', '-f', audioFormat, '-i', track,
         // The photo keeps its own shape: nothing is cropped off or painted in.
         '-vf', "scale='min(1080,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,format=yuv420p",
+        '-frames:v', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage', '-crf', '20',
+        '-bf', '0', '-g', '30',
+        still,
+      ]);
+      args = [
+        ...safe, '-stream_loop', '-1', '-f', 'mov', '-i', still,
+        // A track shorter than the video starts again.
+        ...safe, '-stream_loop', '-1', '-f', audioFormat, '-i', track,
         '-map', '0:v:0', '-map', '1:a:0',
         '-af', fade(seconds),
-        '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage', '-crf', '20', '-r', '30',
+        '-c:v', 'copy',
       ];
     } else {
       const clip = await probe(media, 'mov');
@@ -124,17 +140,13 @@ export async function renderWithMusic(input: RenderInput): Promise<Buffer> {
       ];
     }
 
-    const { code, log } = await run([
-      '-hide_banner', '-y', ...args,
+    await encode([
+      ...args,
       '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2',
       '-t', seconds.toFixed(3),
       '-movflags', '+faststart', '-use_editlist', '0',
       out,
-    ], TIMEOUT_MS);
-    if (code !== 0) {
-      console.error('[music] ffmpeg failed:', log.split('\n').slice(-6).join(' | '));
-      throw new RenderError('The video with music could not be made from these files.');
-    }
+    ]);
     return await readFile(out);
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
