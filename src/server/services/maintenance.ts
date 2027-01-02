@@ -90,6 +90,9 @@ export async function announceExpiredTokens(): Promise<number> {
   return told;
 }
 
+/** Temporary copies of Drive files that no post is waiting on. */
+export { sweepStaged } from './google/drive.js';
+
 /** Drop idempotency records past their useful life (7 days). */
 export async function pruneWebhookEvents(): Promise<{ pruned: boolean }> {
   const { error } = await serviceClient.rpc('prune_webhook_events');

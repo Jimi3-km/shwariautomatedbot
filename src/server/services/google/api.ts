@@ -39,7 +39,7 @@ export class GoogleError extends Error {
 
 // --- the round trip through Google ------------------------------------------
 
-export interface OAuthState { tenantId: string; userId: string; returnTo: string; issued: number }
+export interface OAuthState { tenantId: string; userId: string; returnTo: string; issued: number; purpose?: 'drive' }
 
 const sign = (payload: string) =>
   crypto.createHmac('sha256', clientSecret()).update(payload).digest('base64url');
@@ -64,12 +64,12 @@ export function readOAuthState(state: string): OAuthState | null {
   }
 }
 
-export function authorizeUrl(state: string): string {
+export function authorizeUrl(state: string, scopes: string[] = SCOPES): string {
   const q = new URLSearchParams({
     client_id: clientId(),
     redirect_uri: redirectUri(),
     response_type: 'code',
-    scope: SCOPES.join(' '),
+    scope: scopes.join(' '),
     // A refresh token is only returned with both of these.
     access_type: 'offline',
     prompt: 'consent',

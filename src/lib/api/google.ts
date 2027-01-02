@@ -21,3 +21,16 @@ export const completeGoogleConnect = (code: string, state: string) =>
 
 export const disconnectGoogle = () =>
   request<{ connected: boolean }>('/google/disconnect', { method: 'POST', body: {} });
+
+export type DriveStatus = Omit<GoogleStatus, 'waiting'>;
+
+export const getDriveStatus = () => request<DriveStatus>('/drive/status');
+
+export const startDriveConnect = () =>
+  request<{ authorize_url: string }>('/drive/connect', { method: 'POST', body: {} });
+
+export const completeDriveConnect = (code: string, state: string) =>
+  request<{ connected: boolean; email: string }>('/drive/complete', { method: 'POST', body: { code, state } });
+
+export const disconnectDrive = () =>
+  request<{ connected: boolean }>('/drive/disconnect', { method: 'POST', body: {} });

@@ -29,6 +29,7 @@ import { TikTokPostError, choicesProblem, cleanChoices, mediaProblem, sendToTikT
  * Every function tolerates migration 0024 not being applied: reads come back
  * empty and writes say plainly that posting is not set up yet.
  */
+import { DriveError, stageForPublish, unstage, backUpPosted } from './google/drive.js';
 
 export type Platform = 'instagram' | 'facebook' | 'tiktok';
 export type ApprovalMode = 'week' | 'each' | 'autopilot';
@@ -1322,6 +1323,7 @@ async function failPost(
     return false;
   }
   if (!Array.isArray(data) || !data.length) return false;
+  await unstage(post);
   await notify({
     tenantId: post.tenant_id,
     kind: 'post_failed',
@@ -1355,7 +1357,8 @@ async function publishOne(post: ScheduledPost, waitMs: number): Promise<Outcome>
   const where = platformName(post.platform);
   let failure: { userMessage: string };
   try {
-    const result = await sendToPlatform(post, waitMs);
+    // A file kept in Drive is copied out only now, and removed once it is posted.
+    const result = await sendToPlatform(await stageForPublish(post), waitMs);
 
     if (result.state === 'processing') {
       if ((post.attempt_count ?? 0) + 1 >= MAX_VIDEO_ATTEMPTS) {
@@ -1410,6 +1413,9 @@ async function publishOne(post: ScheduledPost, waitMs: number): Promise<Outcome>
       }
     }
 
+    await unstage(post);
+    await backUpPosted(post);
+
     await notify({
       tenantId: post.tenant_id,
       kind: 'post_published',
@@ -1421,16 +1427,17 @@ async function publishOne(post: ScheduledPost, waitMs: number): Promise<Outcome>
     return 'published';
   } catch (e) {
     // TikTok said the fault is a passing one and nothing was posted: try again later.
-    if (e instanceof TikTokPublishError && e.retry && (post.attempt_count ?? 0) + 1 < MAX_VIDEO_ATTEMPTS) {
+    if ((e instanceof TikTokPublishError || e instanceof DriveError) && e.retry && (post.attempt_count ?? 0) + 1 < MAX_VIDEO_ATTEMPTS) {
       await serviceClient
         .from('scheduled_posts')
-        .update({ status: 'approved', container_id: null, updated_at: new Date().toISOString() })
+        // Drive failing says nothing about a video already being processed.
+        .update({ status: 'approved', ...(e instanceof DriveError ? {} : { container_id: null }), updated_at: new Date().toISOString() })
         .eq('id', post.id).eq('status', 'publishing');
       return 'processing';
     }
     failure = e instanceof InstagramPublishError || e instanceof FacebookPublishError
       ? e
-      : e instanceof TikTokPostError ? { userMessage: e.message }
+      : e instanceof TikTokPostError || e instanceof DriveError ? { userMessage: e.message }
       : e instanceof TikTokPublishError ? { userMessage: tiktokMessage(e.reason, e.uncertain) }
       : new InstagramPublishError('unreachable', `Something went wrong while posting. It may or may not have gone out - check ${where} before posting it again.`, { uncertain: true });
     console.error(`[marketing] publish failed for ${post.id}:`, e instanceof Error ? e.message : e);

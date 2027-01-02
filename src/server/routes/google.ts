@@ -25,7 +25,9 @@ googleCallbackRouter.get('/auth/google/callback', (req, res) => {
     ? 'google_error=expired'
     : !code
       ? 'google_error=cancelled'
-      : new URLSearchParams({ google_code: code, google_state: state }).toString();
+      : parsed.purpose === 'drive'
+        ? new URLSearchParams({ drive_code: code, drive_state: state }).toString()
+        : new URLSearchParams({ google_code: code, google_state: state }).toString();
   res.setHeader('Cache-Control', 'no-store');
   res.redirect(302, `${origin}/integrations#${back}`);
 });
