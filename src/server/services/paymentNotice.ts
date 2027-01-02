@@ -32,6 +32,8 @@ export interface PaymentNoticeInput {
    * notification: the customer asked for another copy, nothing new happened.
    */
   resend?: boolean;
+  /** The staff member who asked for another copy. */
+  issuedBy?: string | null;
 }
 
 export interface PaymentNoticeResult {
@@ -188,6 +190,8 @@ export async function notifyPaymentVerified(input: PaymentNoticeInput): Promise<
         orderRef: (order as any)?.order_ref ?? null, amount: payment.amount,
         currency: payment.currency || (business as any)?.currency || null,
         textBody: `[Resent on request]\n${chat.text ?? ''}`,
+        htmlBody: business ? renderReceiptHtml({ business, payment, order: order ?? null, lead: lead ?? null }) : null,
+        issuedBy: input.issuedBy ?? null,
         sentInChat: chat.notified, sentByEmail: result.receipt_emailed,
         recipientEmail: result.receipt_emailed ? email : null,
       });
