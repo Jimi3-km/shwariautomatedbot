@@ -9,6 +9,7 @@
 import { META_GRAPH_URL } from '../config/meta.js';
 import { serviceClient } from '../supabase.js';
 import { loadConnectedPage } from './meta/facebook.js';
+import { withAppSecretProof } from './meta/whatsapp.js';
 
 /** A chosen song, as stored on a library item and on a post. */
 export interface IgAudio {
@@ -45,10 +46,8 @@ const NO_ACCESS =
 async function graph(path: string, token: string): Promise<Record<string, any>> {
   let res: Response;
   try {
-    res = await fetch(`${META_GRAPH_URL}/${path}`, {
-      headers: { authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(15_000),
-    });
+    const init = { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15_000) };
+    res = await fetch(withAppSecretProof(`${META_GRAPH_URL}/${path}`, init), init);
   } catch {
     throw new AudioError('Meta could not be reached. Please try again.', 502);
   }
