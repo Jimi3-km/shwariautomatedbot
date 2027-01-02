@@ -20,6 +20,7 @@ import { shwariRouter } from './routes/shwari.js';
 import { guideRouter } from './routes/guide.js';
 import { operationsRouter } from './routes/operations.js';
 import { googleRouter, googleCallbackRouter } from './routes/google.js';
+import { driveRouter, driveMediaRouter } from './routes/drive.js';
 import { tiktokRouter, tiktokCallbackRouter } from './routes/tiktok.js';
 import { reelLoginRouter } from './routes/reelLogin.js';
 import { reelChatRouter } from './routes/reelChat.js';
@@ -155,6 +156,8 @@ export function createApp() {
   app.use('/api', instagramAuthRouter);
   // Google's redirect back is the same kind of request.
   app.use('/api', googleCallbackRouter);
+  // Library files kept in a business's Drive, opened by signed address.
+  app.use('/api', driveMediaRouter);
   app.use('/api', tiktokCallbackRouter);
   // The reel agent's own Instagram login. Ahead of channelsRouter, whose
   // callback address it shares.
@@ -225,6 +228,7 @@ export function createApp() {
   app.use('/api', guideRouter);
   app.use('/api', operationsRouter);
   app.use('/api', googleRouter);
+  app.use('/api', driveRouter);
   app.use('/api', tiktokRouter);
   app.use('/api', adminRouter);
   app.use('/api', marketingRouter);

@@ -32,6 +32,12 @@ export const marketingRouter = Router();
  * owner or admin.
  */
 
+import {
+  DriveError, createUploadSession, drivePath, inspectFile, liveDrive, mediaUrl, parseDrivePath, uploadBuffer,
+} from '../services/google/drive.js';
+import { safeReturnOrigin, requestOrigin } from '../config/origins.js';
+import { OFFICIAL_APP_URL } from '../services/authEmail.js';
+
 const BUCKET = 'post-media';
 const IMAGE_LIMIT = 8 * 1024 * 1024;
 const VIDEO_LIMIT = 100 * 1024 * 1024;
@@ -94,6 +100,8 @@ function refuseVideoCarouselOnPage(media: Array<{ type: 'image' | 'video'; url?:
  * size are read from storage itself, not taken from the browser's word.
  */
 async function storedMedia(tenantId: string, path: string): Promise<MediaPart> {
+  const inDrive = parseDrivePath(path);
+  if (inDrive) return driveMedia(tenantId, inDrive.fileId, inDrive.ext);
   const match = /^([0-9a-f-]{36})\/[0-9a-f-]{36}\.(jpg|png|mp4)$/i.exec(path);
   if (!match || match[1] !== tenantId) throw new MarketingError('That upload was not valid.');
   const mime = match[2] === 'jpg' ? 'image/jpeg' : match[2] === 'png' ? 'image/png' : 'video/mp4';
@@ -111,6 +119,21 @@ async function storedMedia(tenantId: string, path: string): Promise<MediaPart> {
     throw new MarketingError('A file is too large. Photos can be up to 8 MB and videos up to 100 MB.', 413);
   }
   return { url, path, type: kind };
+}
+
+/** The same checks for a file the browser put into the business's Drive. */
+async function driveMedia(tenantId: string, fileId: string, ext: string): Promise<MediaPart> {
+  const drive = await liveDrive(tenantId);
+  if (!drive) throw new MarketingError('Google Drive is not connected. Reconnect it on the Integrations page.', 409);
+  const file = await inspectFile(drive, fileId);
+  const type = TYPES[file.mime];
+  if (!type || type.ext !== ext || !file.parents.includes(drive.folder_id!) || !looksLike(file.head, file.mime)) {
+    throw new MarketingError('That file is not a JPEG or PNG photo or an MP4 video.', 415);
+  }
+  if (!(file.size <= (type.kind === 'image' ? IMAGE_LIMIT : VIDEO_LIMIT))) {
+    throw new MarketingError('A file is too large. Photos can be up to 8 MB and videos up to 100 MB.', 413);
+  }
+  return { url: mediaUrl(tenantId, fileId, ext), path: drivePath(fileId, ext), type: type.kind };
 }
 
 // --- comments on posts -------------------------------------------------------
@@ -175,6 +198,7 @@ function route(fn: (req: Request, res: Response) => Promise<unknown>) {
       await fn(req, res);
     } catch (e) {
       if (e instanceof MarketingError) return res.status(e.status).json({ error: e.message });
+      if (e instanceof DriveError) return res.status(502).json({ error: e.message });
       throw e;
     }
   });
@@ -289,9 +313,14 @@ marketingRouter.post(
       throw new MarketingError(`Choose between 1 and ${MAX_SLIDES} photos or videos.`);
     }
     const storage = serviceClient.storage.from(BUCKET);
+    // A business with Drive connected uploads straight into its own Drive.
+    const drive = await liveDrive(req.ctx!.tenantId);
+    const origin = safeReturnOrigin(requestOrigin(req)) ?? OFFICIAL_APP_URL;
     const uploads = await Promise.all(files.map(async (file) => {
       const type = TYPES[String((file as { type?: unknown } | null)?.type)];
       if (!type) throw new MarketingError('Upload JPEG or PNG photos, or MP4 videos.', 415);
+      const mime = String((file as { type?: unknown }).type);
+      if (drive) return { drive_url: await createUploadSession(drive, mime, origin) };
       const path = `${req.ctx!.tenantId}/${crypto.randomUUID()}.${type.ext}`;
       const { data, error } = await storage.createSignedUploadUrl(path);
       if (error || !data) {
@@ -343,13 +372,18 @@ marketingRouter.post(
     // Only files under this business's own folder are ever removed.
     const mine = paths.filter((p) => p.startsWith(`${ctx.tenantId}/`));
     const discard = async () => {
-      const stored = file ? media.map((m) => String(m.path)) : mine;
+      // A file that reached Drive stays there: it is the owner's own copy.
+      const stored = file ? media.map((m) => String(m.path)).filter((p) => !parseDrivePath(p)) : mine;
       if (stored.length) await storage.remove(stored).catch(() => undefined);
     };
 
     let row: ContentItem | undefined;
     try {
-      if (file && type) {
+      const drive = file ? await liveDrive(ctx.tenantId) : null;
+      if (file && type && drive) {
+        const id = await uploadBuffer(drive, file.buffer, file.mimetype);
+        media.push({ url: mediaUrl(ctx.tenantId, id, type.ext), path: drivePath(id, type.ext), type: type.kind });
+      } else if (file && type) {
         const path = `${ctx.tenantId}/${crypto.randomUUID()}.${type.ext}`;
         const { error: upErr } = await storage.upload(path, file.buffer, {
           contentType: file.mimetype,

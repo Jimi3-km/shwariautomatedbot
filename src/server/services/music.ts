@@ -8,6 +8,7 @@
  * The music version is a new draft item. The original stays as it was, and the
  * new one has to be approved like any other before it can be posted.
  */
+import { liveDrive, downloadFile, uploadBuffer, mediaUrl, drivePath, parseDrivePath } from './google/drive.js';
 import crypto from 'node:crypto';
 import { serviceClient } from '../supabase.js';
 import { MarketingError, NOT_SET_UP, extraMedia, isUuid, missingTable, type ContentItem } from './marketing.js';
@@ -105,7 +106,8 @@ export async function addMusic(
     { path: item.media_path, type: item.media_type },
     ...extraMedia(item).map((m) => ({ path: m.path, type: m.type })),
   ];
-  if (!slides.every((s) => s.path?.startsWith(`${tenantId}/`))) {
+  const drive = slides.some((s) => parseDrivePath(s.path)) ? await liveDrive(tenantId) : null;
+  if (!slides.every((s) => s.path?.startsWith(`${tenantId}/`) || (drive && parseDrivePath(s.path)))) {
     throw new MarketingError('This item has no stored file. Upload the photo or video again.', 409);
   }
 
@@ -131,13 +133,20 @@ export async function addMusic(
         }
         const slide = slides[at];
         const video = await renderWithMusic({
-          media: await download(slide.path!, 'The photo or video'),
+          media: parseDrivePath(slide.path)
+            ? await downloadFile(drive!, parseDrivePath(slide.path)!.fileId)
+            : await download(slide.path!, 'The photo or video'),
           mediaType: slide.type === 'video' ? 'video' : 'image',
           track,
           trackExt: file[3] as AudioExt,
           seconds: options.seconds === undefined ? undefined : Number(options.seconds),
           keepSound: options.keepSound === true,
         });
+        if (drive) {
+          const id = await uploadBuffer(drive, video, 'video/mp4');
+          made[at] = { url: mediaUrl(tenantId, id, 'mp4'), path: drivePath(id, 'mp4'), type: 'video' };
+          continue;
+        }
         const path = `${tenantId}/${crypto.randomUUID()}.mp4`;
         const { error: upErr } = await storage.upload(path, video, { contentType: 'video/mp4', cacheControl: '31536000', upsert: false });
         if (upErr) {

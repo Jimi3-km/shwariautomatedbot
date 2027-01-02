@@ -415,7 +415,10 @@ export async function disconnect(tenantId: string): Promise<void> {
   if (conn.refresh_token_encrypted) {
     let token = '';
     try { token = decryptToken(conn.refresh_token_encrypted); } catch { /* nothing to revoke */ }
-    if (token) await google.revokeToken(token);
+    // Revoking would end the Drive connection too: both belong to one grant.
+    const { data: drive } = await serviceClient
+      .from('drive_connections').select('status').eq('tenant_id', tenantId).maybeSingle();
+    if (token && drive?.status !== 'active') await google.revokeToken(token);
   }
   const { error } = await serviceClient.from('google_connections')
     .update({ refresh_token_encrypted: null, status: 'disconnected', updated_at: new Date().toISOString() })
