@@ -32,6 +32,10 @@ export interface PaymentNoticeInput {
    * notification: the customer asked for another copy, nothing new happened.
    */
   resend?: boolean;
+  /** The staff member who asked for another copy. */
+  issuedBy?: string | null;
+  /** Send it in this conversation instead: the one the customer is asking in. */
+  conversationId?: string;
 }
 
 export interface PaymentNoticeResult {
@@ -188,6 +192,8 @@ export async function notifyPaymentVerified(input: PaymentNoticeInput): Promise<
         orderRef: (order as any)?.order_ref ?? null, amount: payment.amount,
         currency: payment.currency || (business as any)?.currency || null,
         textBody: `[Resent on request]\n${chat.text ?? ''}`,
+        htmlBody: business ? renderReceiptHtml({ business, payment, order: order ?? null, lead: lead ?? null }) : null,
+        issuedBy: input.issuedBy ?? null,
         sentInChat: chat.notified, sentByEmail: result.receipt_emailed,
         recipientEmail: result.receipt_emailed ? email : null,
       });
@@ -263,10 +269,11 @@ async function sendInChat(
 ): Promise<Pick<PaymentNoticeResult, 'notified' | 'channel' | 'reason'> & { text?: string; image?: boolean }> {
   // The conversation the claim was made in, or else the customer's latest.
   let conv: any = null;
-  if (payment.conversation_id) {
+  const asked = input.conversationId ?? payment.conversation_id;
+  if (asked) {
     const { data } = await serviceClient
       .from('conversations').select('id, channel_id, channel_type, customer_id, customer_name')
-      .eq('tenant_id', input.tenantId).eq('id', payment.conversation_id).maybeSingle();
+      .eq('tenant_id', input.tenantId).eq('id', asked).maybeSingle();
     conv = data;
   }
   if (!conv && payment.lead_id !== null && payment.lead_id !== undefined) {

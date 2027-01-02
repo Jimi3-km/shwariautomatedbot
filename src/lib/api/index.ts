@@ -259,10 +259,14 @@ export const verifyPayment = (id: string, decision: 'verified' | 'rejected', rea
     `/payments/${id}/verify`, { method: 'POST', body: { decision, reason } }
   );
 
-export const issueReceipt = (id: string) =>
-  request<{ order_ref: string | null; recipient: string | null; html: string; delivery: { sent: boolean; reason: string } }>(
-    `/payments/${id}/receipt`, { method: 'POST' }
-  );
+export interface ReceiptPreview { order_ref: string | null; recipient: string | null; html: string }
+
+export const getReceipt = (id: string) => request<ReceiptPreview>(`/payments/${id}/receipt`);
+
+export const sendReceipt = (id: string) =>
+  request<ReceiptPreview & {
+    delivery: { sent: boolean; in_chat: boolean; as_photo: boolean; emailed: boolean; reason?: string };
+  }>(`/payments/${id}/receipt`, { method: 'POST' });
 
 // ---------------------------------------------------------------------------
 // AI agent

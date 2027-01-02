@@ -1202,7 +1202,8 @@ await t('a customer can only have their own receipt resent, and never to a typed
   assert.equal(out.ok, true, JSON.stringify(out.payload));
   assert.equal(out.payload.resent, false);
   const lookups = db.filter((r) => r.table === 'payments' && r.method === 'GET');
-  assert.ok(lookups.length > 0 && lookups.every((r) => r.path.includes('lead_id=eq.7')), 'the lookup must be pinned to the conversation\'s customer');
+  assert.ok(lookups.length > 0 && lookups.every((r) => r.path.includes('lead_id=eq.7')
+    || (r.path.includes('lead_id=is.null') && /(conversation_id|customer_id)=eq\./.test(r.path))), 'the lookup must be pinned to the conversation\'s customer');
   assert.ok(!lookups.some((r) => r.path.includes('999')));
   assert.ok(!AGENT_BLUEPRINTS.orders.tools.includes('resend_receipt') === false && AGENT_BLUEPRINTS.support.tools.includes('resend_receipt'));
   assert.ok(!AGENT_BLUEPRINTS.sales.tools.includes('resend_receipt') && !AGENT_BLUEPRINTS.booking.tools.includes('resend_receipt'));

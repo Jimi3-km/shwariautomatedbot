@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CreditCard, Check, X, Receipt, ShieldCheck } from 'lucide-react';
-import { getPayments, verifyPayment, issueReceipt } from '../lib/api';
+import { getPayments, verifyPayment, getReceipt, sendReceipt } from '../lib/api';
 import type { Payment, VerificationStatus } from '../types';
 import { useAsync, useIsMobile, useMutation, useVisiblePolling } from '../hooks';
 import { useSession } from '../app/SessionContext';
@@ -42,7 +42,7 @@ export function Payments() {
   const [confirming, setConfirming] = useState<Payment | null>(null);
   const [rejecting, setRejecting] = useState<Payment | null>(null);
   const [rejectReason, setRejectReason] = useState('');
-  const [receiptHtml, setReceiptHtml] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ id: string; html: string } | null>(null);
 
   const decide = useMutation(async (id: string, decision: 'verified' | 'rejected', reason?: string) => {
     const result = await verifyPayment(id, decision, reason);
@@ -65,12 +65,27 @@ export function Payments() {
     refreshCounts();
   });
 
+  // Looking at a receipt sends nothing; sending is its own button.
   const receipt = useMutation(async (id: string) => {
-    const r = await issueReceipt(id);
-    setReceiptHtml(r.html);
-    if (!r.delivery.sent) {
-      toast.push('info', 'Receipt generated. Automatic delivery is not configured yet.');
+    const r = await getReceipt(id);
+    send.clearError();
+    setPreview({ id, html: r.html });
+  });
+
+  const send = useMutation(async (id: string) => {
+    const { delivery } = await sendReceipt(id);
+    if (delivery.in_chat) {
+      const how = [
+        delivery.as_photo ? 'as a photo in the chat' : 'in the chat',
+        ...(delivery.emailed ? ['by email'] : []),
+      ].join(' and ');
+      toast.push('success', `The receipt was sent ${how}.`);
+    } else if (delivery.emailed) {
+      toast.push('info', `The receipt was emailed, but the chat message was not sent: ${delivery.reason ?? 'they could not be reached.'}`);
+    } else {
+      toast.push('info', `The receipt was not sent: ${delivery.reason ?? 'the customer could not be reached.'}`);
     }
+    if (delivery.sent) setPreview(null);
     state.reload();
   });
 
@@ -217,10 +232,19 @@ export function Payments() {
         </Field>
       </Modal>
 
-      <Modal open={Boolean(receiptHtml)} onClose={() => setReceiptHtml(null)} title="Receipt" width={620}>
-        {receiptHtml && (
+      <Modal
+        open={Boolean(preview)} onClose={() => setPreview(null)} title="Receipt" width={620}
+        footer={
+          <>
+            <Button variant="subtle" onClick={() => setPreview(null)}>Close</Button>
+            <Button loading={send.busy} onClick={() => preview && send.run(preview.id)}>Send to customer</Button>
+          </>
+        }
+      >
+        <InlineError message={send.error} />
+        {preview && (
           <iframe
-            title="Receipt preview" srcDoc={receiptHtml} sandbox=""
+            title="Receipt preview" srcDoc={preview.html} sandbox=""
             style={{ width: '100%', height: '60vh', border: 0, borderRadius: 'var(--radius)', background: '#fff' }}
           />
         )}
