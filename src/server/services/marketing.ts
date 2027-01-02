@@ -912,6 +912,9 @@ export async function listPosts(
   if (opts.from) q = q.gte('scheduled_for', opts.from.toISOString());
   if (opts.to) q = q.lt('scheduled_for', opts.to.toISOString());
   if (opts.status) q = q.eq('status', opts.status);
+  // A post taken off the calendar is listed only when asked for by name. Left in,
+  // they would also use up the limit ahead of the posts that are still coming.
+  else q = q.neq('status', 'cancelled').neq('status', 'rejected');
   const { data, error } = await q.order('scheduled_for', { ascending: true }).limit(Math.min(opts.limit ?? 200, 500));
   if (error) {
     if (missingTable(error)) return { available: false, posts: [] };
