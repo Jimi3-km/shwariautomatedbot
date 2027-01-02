@@ -30,6 +30,7 @@ export const ORDERS_SKILL: Skill = {
       when: 'a customer asks for their receipt, or asks for it again',
       steps: [
         'Call resend_receipt in this turn. It sends the receipt in the chat as text and a photo, and to the email on file.',
+        'Never say there is no payment on file unless resend_receipt said so in this turn. If it returns several under choose, ask which one by amount, date and reference, then call it again with payment.',
         'If they want it at a different email address, save the new address with save_customer_details first, then call resend_receipt.',
         'Tell them where it went, from the result. If there is no verified payment yet, say the receipt comes once a colleague has verified the payment.',
       ],

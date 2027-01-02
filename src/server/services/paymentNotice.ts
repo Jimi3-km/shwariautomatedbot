@@ -34,6 +34,8 @@ export interface PaymentNoticeInput {
   resend?: boolean;
   /** The staff member who asked for another copy. */
   issuedBy?: string | null;
+  /** Send it in this conversation instead: the one the customer is asking in. */
+  conversationId?: string;
 }
 
 export interface PaymentNoticeResult {
@@ -267,10 +269,11 @@ async function sendInChat(
 ): Promise<Pick<PaymentNoticeResult, 'notified' | 'channel' | 'reason'> & { text?: string; image?: boolean }> {
   // The conversation the claim was made in, or else the customer's latest.
   let conv: any = null;
-  if (payment.conversation_id) {
+  const asked = input.conversationId ?? payment.conversation_id;
+  if (asked) {
     const { data } = await serviceClient
       .from('conversations').select('id, channel_id, channel_type, customer_id, customer_name')
-      .eq('tenant_id', input.tenantId).eq('id', payment.conversation_id).maybeSingle();
+      .eq('tenant_id', input.tenantId).eq('id', asked).maybeSingle();
     conv = data;
   }
   if (!conv && payment.lead_id !== null && payment.lead_id !== undefined) {

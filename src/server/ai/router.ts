@@ -105,7 +105,7 @@ async function threadOf(tenantId: string, conversationId: string): Promise<Threa
  */
 const OBVIOUS: Array<[AgentRole, RegExp]> = [
   ['support', /\b(complain|complaint|refund|rudisha pesa|not working|broken|faulty|damaged|wrong (item|order|size)|speak to (a |the )?(manager|human|person)|talk to (a |the )?(human|person|someone))\b/i],
-  ['orders', /\b(where is my (order|parcel|package|delivery)|track(ing)? (my )?order|order status|i have paid|nimelipa|nimetuma|mpesa code|m-pesa code|transaction code|delivery status)\b/i],
+  ['orders', /\b(where is my (order|parcel|package|delivery)|track(ing)? (my )?order|order status|i have paid|nimelipa|nimetuma|mpesa code|m-pesa code|transaction code|delivery status|receipts?|risiti)\b/i],
   ['booking', /\b(book (an? )?(appointment|slot|session|consultation)|reschedul\w*|cancel my (appointment|booking)|move my (appointment|booking)|what times? (are|is) (free|available)|niwekee appointment)\b/i],
 ];
 

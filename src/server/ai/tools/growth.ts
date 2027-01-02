@@ -2,6 +2,7 @@ import { serviceClient } from '../../supabase.js';
 import {
   ToolInputError, str, num, oneOf, isCustomerTurn, customerScope, type Tool,
 } from './types.js';
+import { customerPayments } from './customerPayments.js';
 import { DEPARTMENTS, ALL_ROLES, AGENT_BLUEPRINTS, type AgentRole } from '../roles.js';
 import { saveLesson } from '../learning.js';
 import { toLocalIso } from '../time.js';
@@ -25,7 +26,7 @@ import { untrustedText } from '../prompts.js';
 export const getCustomerHistory: Tool = {
   name: 'get_customer_history',
   description:
-    "Everything on file for a customer in one call: their appointments, orders and open support tickets. In a customer's own conversation it always returns that customer's records and nobody else's. Use it at the start when a returning customer asks about \"my booking\", \"my order\" or \"what happened with...\", and before changing anything of theirs.",
+    "Everything on file for a customer in one call: their payments, appointments, orders and open support tickets. In a customer's own conversation it always returns that customer's records and nobody else's. Use it at the start when a returning customer asks about \"my booking\", \"my order\" or \"what happened with...\", and before changing anything of theirs.",
   parameters: {
     type: 'object',
     properties: {
@@ -57,7 +58,11 @@ export const getCustomerHistory: Tool = {
 
     const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
 
-    const [appts, orders, tickets, lead] = await Promise.all([
+    const [payments, appts, orders, tickets, lead] = await Promise.all([
+      customerPayments(ctx.tenantId, {
+        leadId, customerId,
+        conversationId: isCustomerTurn(ctx) ? ctx.conversationId ?? null : null,
+      }, ctx.timezone),
       own(serviceClient.from('appointments')
         .select('id, service_name, starts_at, duration_minutes, status')
         .eq('tenant_id', ctx.tenantId) as any)
@@ -88,10 +93,12 @@ export const getCustomerHistory: Tool = {
     }));
 
     const result: Record<string, unknown> = {
+      // First, so a long history is never trimmed at the expense of the money.
+      payments: payments.slice(0, 5),
       appointments,
       orders: (orders as any).data ?? [],
       tickets: (tickets as any).data ?? [],
-      note: 'Times are local to the business. These are this customer\'s own records.',
+      note: 'Times are local to the business. These are this customer\'s own records. A receipt exists for every verified payment: send one with resend_receipt, or pass them to orders with hand_to_department if you do not have that tool.',
     };
 
     // Staff notes are written for colleagues, not for the customer they are
@@ -419,10 +426,11 @@ export const reviewAgentQuality: Tool = {
 export const resendReceipt: Tool = {
   name: 'resend_receipt',
   description:
-    "Send a customer their receipt again: in the chat (as text and as a photo) and to the email address on file. Only works for a payment a person has already verified. In a customer's own conversation it always resends that customer's most recent verified payment. It cannot send to an address given in the message: if the customer wants it at a different email, save the new address with save_customer_details first, then call this.",
+    "Send a customer the receipt for a verified payment: in the chat (as text and as a photo) and to the email address on file. It looks the payments up itself, so call it whenever a receipt is asked for, before saying anything about what is or is not on file. With one verified payment it sends it. With several it sends nothing and returns them under choose: ask which one, then call again with payment. In a customer's own conversation it only ever finds that customer's payments. It cannot send to an address given in the message: if the customer wants it at a different email, save the new address with save_customer_details first, then call this.",
   parameters: {
     type: 'object',
     properties: {
+      payment: { type: 'string', description: 'Which payment, when there are several: its payment id or its transaction reference, taken from choose or from the customer.' },
       lead_id: { type: 'number', description: 'Which customer, when you are helping staff. Ignored in a customer conversation.' },
     },
     additionalProperties: false,
@@ -430,9 +438,10 @@ export const resendReceipt: Tool = {
   mutates: true,
 
   async run(args, ctx) {
+    const customerTurn = isCustomerTurn(ctx);
     let leadId: number | null;
     let customerId: string | null = null;
-    if (isCustomerTurn(ctx)) {
+    if (customerTurn) {
       const scope = await customerScope(ctx);
       leadId = scope.leadId;
       customerId = scope.customerId;
@@ -440,27 +449,36 @@ export const resendReceipt: Tool = {
       leadId = num(args, 'lead_id');
       if (leadId === null) throw new ToolInputError('Say which customer by passing lead_id. Use find_customers to get it.');
     }
-    if (leadId === null && !customerId) {
-      return { resent: false, note: 'This customer has no verified payment on file, so there is no receipt to send.' };
-    }
+    const conversationId = customerTurn ? ctx.conversationId ?? null : null;
 
-    let q = serviceClient
-      .from('payments').select('id, verified_at')
-      .eq('tenant_id', ctx.tenantId).eq('verification_status', 'verified')
-      .order('verified_at', { ascending: false }).limit(1);
-    q = leadId !== null ? q.eq('lead_id', leadId) : q.eq('customer_id', customerId);
-    const { data: payments, error } = await q;
-    if (error) throw new Error(error.message);
-    const payment = Array.isArray(payments) ? payments[0] : null;
-    if (!payment) {
+    const payments = await customerPayments(ctx.tenantId, { leadId, customerId, conversationId }, ctx.timezone);
+    const verified = payments.filter((p) => p.status === 'verified');
+    if (!verified.length) {
       return {
         resent: false,
-        note: 'There is no verified payment for this customer yet, so there is no receipt to send. If they have paid, a colleague still has to verify it.',
+        awaiting_check: payments.filter((p) => p.status !== 'not accepted'),
+        note: 'There is no verified payment for this customer yet, so there is no receipt to send. If a payment is listed under awaiting_check, say it is logged and the receipt follows once a colleague has checked it.',
+      };
+    }
+
+    const wanted = str(args, 'payment', { max: 80 }).toLowerCase();
+    const matches = wanted
+      ? verified.filter((p) => p.payment.toLowerCase() === wanted || p.reference?.toLowerCase() === wanted)
+      : verified;
+    if (matches.length !== 1) {
+      return {
+        resent: false,
+        choose: verified,
+        note: `${wanted && !matches.length ? 'None of this customer\'s verified payments matches that. ' : ''}Nothing has been sent. Ask which receipt they want, naming the amount, date and reference of each, then call resend_receipt again with payment.`,
       };
     }
 
     const { notifyPaymentVerified } = await import('../../services/paymentNotice.js');
-    const out = await notifyPaymentVerified({ tenantId: ctx.tenantId, paymentId: payment.id, resend: true });
+    const out = await notifyPaymentVerified({
+      tenantId: ctx.tenantId, paymentId: matches[0].payment, resend: true,
+      // Send it where they are asking, which may not be where they paid.
+      ...(conversationId ? { conversationId } : {}),
+    });
 
     let emailOnFile: string | null = null;
     if (leadId !== null) {
@@ -471,6 +489,7 @@ export const resendReceipt: Tool = {
 
     return {
       resent: out.notified || out.receipt_emailed,
+      sent_for: matches[0],
       in_chat: out.notified,
       as_photo: out.receipt_image,
       emailed: out.receipt_emailed,

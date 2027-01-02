@@ -757,6 +757,9 @@ export async function runAgentTurn(input: AgentTurnInput): Promise<AgentTurnResu
 
   if (customerFacing && input.conversationId) {
     const wanted = prereadFor(signals?.intent ?? detectIntent(input.text), ctx.allowedTools);
+    // A receipt is about money on record, whatever else the message sounds like.
+    if (/\b(receipts?|risiti)\b/i.test(input.text) && !wanted.includes('get_customer_history')
+      && ctx.allowedTools.includes('get_customer_history')) wanted.push('get_customer_history');
     if (wanted.length) {
       const calls = wanted.map((name, i) => ({ id: `pre_${i}`, name, argumentsJson: '{}' }));
       const results = await Promise.all(calls.map((c) => runTool(TOOLS, c.name, c.argumentsJson, ctx)));
