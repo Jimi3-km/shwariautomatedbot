@@ -8,6 +8,9 @@
  */
 
 import assert from 'node:assert';
+import { createHmac } from 'node:crypto';
+
+const signed = createHmac('sha256', 'test-app-secret').update('page-token').digest('hex');
 
 process.env.SUPABASE_URL = 'https://stub.supabase.co';
 process.env.SUPABASE_ANON_KEY = 'stub-anon-key';
@@ -51,7 +54,9 @@ function reset() {
   globalThis.fetch = async (input, init = {}) => {
     const url = new URL(String(input instanceof Request ? input.url : input));
     const params = Object.fromEntries(init.body instanceof URLSearchParams ? init.body : url.searchParams);
-    calls.push({ method: init.method ?? 'GET', host: url.host, path: url.pathname, params });
+    const proof = url.searchParams.get('appsecret_proof');
+    delete params.appsecret_proof;
+    calls.push({ method: init.method ?? 'GET', host: url.host, path: url.pathname, params, proof });
     const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
     if (url.host === 'stub.supabase.co') {
@@ -74,6 +79,7 @@ await t('songs are searched on the Facebook host, for the Instagram account behi
   const search = calls.find((c) => c.path.endsWith('/ig_audio'));
   assert.equal(search.host, 'graph.facebook.com');
   assert.deepEqual(search.params, { audio_type: 'music', user_id: '1789', search_query: 'sun' });
+  assert.ok(calls.filter((c) => c.host === 'graph.facebook.com').every((c) => c.proof === signed), 'signed with the app secret');
 });
 
 await t('a Page linked to another Instagram account, or to none, is refused', async () => {
@@ -98,6 +104,7 @@ await t('the reel is published with the song, every call on the Facebook host', 
   });
   assert.equal(out.state, 'published');
   assert.ok(calls.every((c) => c.host === 'graph.facebook.com'));
+  assert.ok(calls.every((c) => c.proof === signed), 'every call is signed');
   const made = calls.find((c) => c.method === 'POST' && c.path.endsWith('/media'));
   assert.equal(made.params.media_type, 'REELS');
   assert.deepEqual(JSON.parse(made.params.audio_configuration), { audio_id: '55' });
@@ -108,6 +115,7 @@ await t('without a song nothing changes: Instagram Login, and no audio', async (
   await publishToInstagram({ accessToken: 'tok', igUserId: '1', caption: '', mediaType: 'video', mediaUrl: 'https://x.test/v.mp4', pollMs: 1, waitMs: 50 });
   assert.ok(calls.every((c) => c.host === 'graph.instagram.com'));
   assert.ok(calls.every((c) => c.params.audio_configuration === undefined));
+  assert.ok(calls.every((c) => c.proof === null), "Instagram Login's calls are left as they were");
 });
 
 await t('only a real choice from the list is kept', async () => {

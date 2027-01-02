@@ -1,4 +1,5 @@
 import { INSTAGRAM_GRAPH_URL } from '../../config/meta.js';
+import { withAppSecretProof } from './whatsapp.js';
 
 /**
  * Publishing to Instagram (Instagram Login for Business, graph.instagram.com).
@@ -85,7 +86,10 @@ async function call(
 ): Promise<Record<string, unknown>> {
   const params = new URLSearchParams(init.params ?? {});
   const query = params.toString();
-  const url = init.method === 'GET' && query ? `${base}/${path}?${query}` : `${base}/${path}`;
+  let url = init.method === 'GET' && query ? `${base}/${path}?${query}` : `${base}/${path}`;
+  // The Facebook host wants each call signed with the Meta app secret. Instagram
+  // Login's host has its own app and secret, so nothing is added there.
+  if (base !== INSTAGRAM_GRAPH_URL) url = withAppSecretProof(url, { headers: { authorization: `Bearer ${token}` } });
 
   const res = await fetch(url, {
     method: init.method,
