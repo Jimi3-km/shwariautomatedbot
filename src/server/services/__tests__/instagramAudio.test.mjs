@@ -35,6 +35,7 @@ async function t(name, fn) {
 const { searchAudio, audioAccount, cleanAudio } = await import('../instagramAudio.ts');
 const { publishToInstagram } = await import('../meta/instagramPublish.ts');
 const { encryptToken } = await import('../meta/tokens.ts');
+const { songToPosts } = await import('../marketing.ts');
 
 let calls;
 let linked;
@@ -116,6 +117,27 @@ await t('without a song nothing changes: Instagram Login, and no audio', async (
   assert.ok(calls.every((c) => c.host === 'graph.instagram.com'));
   assert.ok(calls.every((c) => c.params.audio_configuration === undefined));
   assert.ok(calls.every((c) => c.proof === null), "Instagram Login's calls are left as they were");
+});
+
+await t('a chosen song reaches the Instagram posts already on the calendar, and no others', async () => {
+  reset();
+  const writes = [];
+  const stub = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(String(input instanceof Request ? input.url : input));
+    if (url.pathname.endsWith('/scheduled_posts')) {
+      writes.push({ method: init.method, query: decodeURIComponent(url.search), body: JSON.parse(init.body) });
+      return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    return stub(input, init);
+  };
+  await songToPosts('t1', 'item1', { audio_id: '55', title: 'Sunny', artist: null });
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].method, 'PATCH');
+  for (const part of ['tenant_id=eq.t1', 'content_item_id=eq.item1', 'platform=eq.instagram']) assert.ok(writes[0].query.includes(part), part);
+  assert.ok(!/publish/.test(writes[0].query), 'posts going out or already out are left alone');
+  assert.equal(writes[0].body.ig_audio.audio_id, '55');
+  assert.equal(writes[0].body.container_id, null);
 });
 
 await t('only a real choice from the list is kept', async () => {
