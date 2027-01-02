@@ -567,6 +567,20 @@ export interface PlanResult {
   note?: string;
 }
 
+/**
+ * A song chosen (or removed) on a library item goes onto its Instagram posts
+ * that have not gone out, including ones already on the calendar. Any upload
+ * Instagram was still preparing is dropped, because it holds the old sound.
+ */
+export async function songToPosts(tenantId: string, contentItemId: string, song: IgAudio | null): Promise<void> {
+  const { error } = await serviceClient
+    .from('scheduled_posts')
+    .update({ ig_audio: song, container_id: null, updated_at: new Date().toISOString() })
+    .eq('tenant_id', tenantId).eq('content_item_id', contentItemId).eq('platform', 'instagram')
+    .in('status', ['proposed', 'approved', 'failed', 'rejected', 'cancelled']);
+  if (error) throw new Error(error.message);
+}
+
 const LIVE: PostStatus[] = ['proposed', 'approved', 'publishing', 'published', 'failed'];
 const PENDING: PostStatus[] = ['proposed', 'approved', 'publishing'];
 

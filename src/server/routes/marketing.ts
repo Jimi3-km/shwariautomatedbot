@@ -9,7 +9,7 @@ import {
   MarketingError, NOT_SET_UP, missingTable, isUuid,
   getSettings, saveSettings, instagramStatus, facebookStatus, postingPlatforms, isPlatform, PLATFORMS, platformName,
   loadGrounding, checkCaption, extraMedia, MAX_SLIDES,
-  planWeek, approvePosts, updatePost, schedulePost, publishNow,
+  planWeek, approvePosts, updatePost, schedulePost, publishNow, songToPosts,
   type ContentItem, type MediaPart, type PostPatch, type Platform,
 } from '../services/marketing.js';
 import { mediaProblem } from '../services/tiktok/post.js';
@@ -566,6 +566,7 @@ marketingRouter.put(
     }
     const row = Array.isArray(data) ? (data[0] as ContentItem | undefined) : undefined;
     if (!row) throw new MarketingError('That item could not be found.', 404);
+    await songToPosts(ctx.tenantId, id, song);
     res.json(row);
   })
 );
