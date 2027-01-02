@@ -18,6 +18,7 @@ import { sendReply } from '../services/comments.js';
 import { dmSettings } from '../services/commentDm.js';
 import { addMusic, deleteTrack, listTracks, signTrackUpload } from '../services/music.js';
 import { logAuditEvent } from '../security/audit.js';
+import { AudioError, cleanAudio, searchAudio } from '../services/instagramAudio.js';
 
 export const marketingRouter = Router();
 
@@ -511,6 +512,63 @@ marketingRouter.delete(
 // ---------------------------------------------------------------------------
 // Music: the business's own tracks, and "with music" copies of library items
 // ---------------------------------------------------------------------------
+
+/** Songs in Instagram's own library: the words searched for, or what is trending. */
+marketingRouter.get(
+  '/instagram-audio',
+  requireAuth,
+  requireWrite,
+  route(async (req, res) => {
+    try {
+      res.json({ songs: await searchAudio(req.ctx!.tenantId, String(req.query.q ?? '')) });
+    } catch (e) {
+      if (e instanceof AudioError) return res.status(e.status).json({ error: e.message });
+      throw e;
+    }
+  })
+);
+
+/** Choose, or with a null clear, the Instagram song a reel goes out with. */
+marketingRouter.put(
+  '/content/:id/song',
+  requireAuth,
+  requireWrite,
+  route(async (req, res) => {
+    const ctx = req.ctx!;
+    const id = String(req.params.id);
+    if (!isUuid(id)) throw new MarketingError('That item could not be found.', 404);
+    let song;
+    try {
+      song = cleanAudio(req.body?.song);
+    } catch (e) {
+      if (e instanceof AudioError) throw new MarketingError(e.message, e.status);
+      throw e;
+    }
+
+    const { data: found } = await serviceClient
+      .from('content_items').select('*').eq('tenant_id', ctx.tenantId).eq('id', id).limit(1);
+    const item = Array.isArray(found) ? (found[0] as ContentItem | undefined) : undefined;
+    if (!item) throw new MarketingError('That item could not be found.', 404);
+    if (song && (item.media_type !== 'video' || extraMedia(item).length)) {
+      throw new MarketingError('Instagram songs can only be added to a single video, which posts as a reel.');
+    }
+    if (item.status === 'approved' && !isAdmin(req)) {
+      throw new MarketingError('Only an owner or admin can change approved content.', 403);
+    }
+
+    const { data, error } = await serviceClient
+      .from('content_items').update({ ig_audio: song, updated_at: new Date().toISOString() })
+      .eq('tenant_id', ctx.tenantId).eq('id', id)
+      .select('*');
+    if (error) {
+      if (/ig_audio/.test(error.message ?? '')) throw new MarketingError('Instagram songs are not set up on this system yet.', 503);
+      throw new Error(error.message);
+    }
+    const row = Array.isArray(data) ? (data[0] as ContentItem | undefined) : undefined;
+    if (!row) throw new MarketingError('That item could not be found.', 404);
+    res.json(row);
+  })
+);
 
 marketingRouter.get(
   '/music',

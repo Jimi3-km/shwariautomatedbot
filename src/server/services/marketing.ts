@@ -3,6 +3,8 @@ import { serviceClient } from '../supabase.js';
 import { notify } from './notify.js';
 import { loadToken } from './meta/tokens.js';
 import { InstagramPublishError, publishToInstagram } from './meta/instagramPublish.js';
+import { AudioError, audioAccount, type IgAudio } from './instagramAudio.js';
+import { META_GRAPH_URL } from '../config/meta.js';
 import { FacebookPublishError, publishToFacebookPage } from './meta/facebookPublish.js';
 import { loadConnectedPage, pageCanPublish } from './meta/facebook.js';
 import { parseInTimezone, safeTimezone, wallClock } from '../ai/time.js';
@@ -74,9 +76,13 @@ export function extraMedia(row: { extra_media?: MediaPart[] | null }): MediaPart
 }
 
 /** What a new post takes from its library item besides the first slide. */
-function carried(item: { extra_media?: MediaPart[] | null }): { extra_media?: MediaPart[] } {
+function carried(item: { extra_media?: MediaPart[] | null; ig_audio?: IgAudio | null }): { extra_media?: MediaPart[]; ig_audio?: IgAudio } {
   const extra = extraMedia(item);
-  return extra.length ? { extra_media: extra } : {};
+  // Left out when there is none, so posting works before migrations 0047 and 0051.
+  return {
+    ...(extra.length ? { extra_media: extra } : {}),
+    ...(item.ig_audio ? { ig_audio: item.ig_audio } : {}),
+  };
 }
 
 export interface ContentItem {
@@ -86,6 +92,8 @@ export interface ContentItem {
   media_path: string | null;
   media_type: 'image' | 'video';
   extra_media?: MediaPart[] | null;
+  /** A song from Instagram's library, for a reel. Absent before migration 0051. */
+  ig_audio?: IgAudio | null;
   caption: string;
   product_id: string | null;
   service_id: string | null;
@@ -107,6 +115,7 @@ export interface ScheduledPost {
   media_url: string;
   media_type: 'image' | 'video';
   extra_media?: MediaPart[] | null;
+  ig_audio?: IgAudio | null;
   about: string | null;
   scheduled_for: string;
   status: PostStatus;
@@ -1046,6 +1055,7 @@ export async function updatePost(
       change.about = item.about ?? null;
       // Cleared as well as set, so a single photo does not keep old slides.
       if ('extra_media' in item) change.extra_media = extraMedia(item);
+      if ('ig_audio' in item) change.ig_audio = item.ig_audio ?? null;
       change.container_id = null;
       caption = item.caption ?? '';
       linked = item;
@@ -1257,9 +1267,22 @@ async function sendToPlatform(
     throw new InstagramPublishError('token', 'The Instagram connection has expired. Reconnect Instagram on the Integrations page, then reschedule this post.');
   }
 
+  // A reel with a library song goes through the Facebook connection. If that
+  // cannot be used the post fails: it is never sent out without its song.
+  let via = { accessToken: token.accessToken, igUserId: token.instagramUserId, graphUrl: undefined as string | undefined };
+  const song = post.media_type === 'video' && !extraMedia(post).length ? post.ig_audio : null;
+  if (song) {
+    try {
+      via = { ...(await audioAccount(post.tenant_id)), graphUrl: META_GRAPH_URL };
+    } catch (e) {
+      if (!(e instanceof AudioError)) throw e;
+      throw new InstagramPublishError('not_connected', `"${song.title}" could not be added, so nothing was posted. ${e.message}`);
+    }
+  }
+
   return publishToInstagram({
-    accessToken: token.accessToken,
-    igUserId: token.instagramUserId,
+    ...via,
+    audioId: song?.audio_id,
     mediaUrl: post.media_url,
     mediaType: post.media_type,
     extra: extraMedia(post),

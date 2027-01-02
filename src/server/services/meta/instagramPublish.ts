@@ -53,6 +53,13 @@ export interface PublishInput {
   /** How long to wait for the media to finish processing, in total. */
   waitMs?: number;
   pollMs?: number;
+  /** A song from Instagram's library, for a reel. */
+  audioId?: string | null;
+  /**
+   * Which of Meta's hosts the token is for. Instagram Login's unless said
+   * otherwise; library songs need the Facebook one.
+   */
+  graphUrl?: string;
 }
 
 export type PublishResult =
@@ -73,13 +80,12 @@ async function call(
   path: string,
   token: string,
   init: { method: 'GET' | 'POST'; params?: Record<string, string> },
-  fallback: string
+  fallback: string,
+  base: string = INSTAGRAM_GRAPH_URL
 ): Promise<Record<string, unknown>> {
   const params = new URLSearchParams(init.params ?? {});
   const query = params.toString();
-  const url = init.method === 'GET' && query
-    ? `${INSTAGRAM_GRAPH_URL}/${path}?${query}`
-    : `${INSTAGRAM_GRAPH_URL}/${path}`;
+  const url = init.method === 'GET' && query ? `${base}/${path}?${query}` : `${base}/${path}`;
 
   const res = await fetch(url, {
     method: init.method,
@@ -156,10 +162,13 @@ export async function createMediaContainer(input: PublishInput): Promise<string>
     ? { media_type: 'REELS', video_url: input.mediaUrl }
     : { image_url: input.mediaUrl };
   if (input.caption.trim()) params.caption = input.caption.slice(0, 2200);
+  if (input.audioId && input.mediaType === 'video') {
+    params.audio_configuration = JSON.stringify({ audio_id: input.audioId });
+  }
 
   let out: Record<string, unknown>;
   try {
-    out = await call(`${account}/media`, input.accessToken, { method: 'POST', params }, 'Instagram rejected the post.');
+    out = await call(`${account}/media`, input.accessToken, { method: 'POST', params }, 'Instagram rejected the post.', input.graphUrl);
   } catch (e) {
     throw unreachable(e, false);
   }
@@ -186,10 +195,10 @@ async function createContainer(input: PublishInput, params: Record<string, strin
 
 export type ContainerStatus = 'FINISHED' | 'IN_PROGRESS' | 'ERROR' | 'EXPIRED' | 'PUBLISHED' | 'UNKNOWN';
 
-export async function containerStatus(accessToken: string, containerId: string): Promise<{ status: ContainerStatus; detail: string }> {
+export async function containerStatus(accessToken: string, containerId: string, graphUrl?: string): Promise<{ status: ContainerStatus; detail: string }> {
   let out: Record<string, unknown>;
   try {
-    out = await call(containerId, accessToken, { method: 'GET', params: { fields: 'status_code,status' } }, 'Instagram could not say whether the media is ready.');
+    out = await call(containerId, accessToken, { method: 'GET', params: { fields: 'status_code,status' } }, 'Instagram could not say whether the media is ready.', graphUrl);
   } catch (e) {
     throw unreachable(e, false);
   }
@@ -206,7 +215,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Wait for one container. False when the time ran out and it is still processing. */
 async function waitUntilReady(input: PublishInput, id: string, deadline: number, pollMs: number): Promise<boolean> {
   for (;;) {
-    const { status, detail } = await containerStatus(input.accessToken, id);
+    const { status, detail } = await containerStatus(input.accessToken, id, input.graphUrl);
     if (status === 'FINISHED') return true;
     if (status === 'PUBLISHED') {
       // Published on an earlier run that never heard back. Do not publish again.
@@ -295,7 +304,7 @@ export async function publishToInstagram(input: PublishInput): Promise<PublishRe
   let published: Record<string, unknown>;
   try {
     published = await call(`${account}/media_publish`, input.accessToken,
-      { method: 'POST', params: { creation_id: containerId } }, 'Instagram rejected the post.');
+      { method: 'POST', params: { creation_id: containerId } }, 'Instagram rejected the post.', input.graphUrl);
   } catch (e) {
     if (isNotReady(e)) return { state: 'processing', containerId };
     if (e instanceof InstagramPublishError && e.code !== 'unreachable') throw e;
@@ -312,7 +321,7 @@ export async function publishToInstagram(input: PublishInput): Promise<PublishRe
   // The link is a courtesy. The post is out whether or not this answers.
   let permalink: string | null = null;
   try {
-    const media = await call(postId, input.accessToken, { method: 'GET', params: { fields: 'permalink' } }, '');
+    const media = await call(postId, input.accessToken, { method: 'GET', params: { fields: 'permalink' } }, '', input.graphUrl);
     permalink = typeof media.permalink === 'string' ? media.permalink : null;
   } catch { /* published; just no link */ }
 

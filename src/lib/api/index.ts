@@ -11,7 +11,7 @@ import type {
   FollowUp, FollowUpStatus, AttentionReport,
   AgentConfig, AgentLesson, AgentRole, AgentStatus, Service, ServiceInput,
   ContentItem, ContentStatus, ScheduledPost, PostingSettings, PostingStatus, WeekPlan,
-  FacebookPageChoice, PostPlatform,
+  FacebookPageChoice, PostPlatform, IgSong, IgSongResult,
 } from '../../types';
 
 export * from './client';
@@ -882,6 +882,12 @@ export const deleteTrack = (id: string) =>
 /** Makes a new draft library item: the same photo or video, with the track in it. */
 export const addMusicToContent = (id: string, body: { track: string; seconds?: number; keep_sound?: boolean }) =>
   request<ContentItem>(`/content/${id}/music`, { method: 'POST', body });
+
+export const searchInstagramSongs = (q: string) =>
+  request<{ songs: IgSongResult[] }>(`/instagram-audio${qs({ q })}`);
+
+export const setInstagramSong = (id: string, song: IgSong | null) =>
+  request<ContentItem>(`/content/${id}/song`, { method: 'PUT', body: { song } });
 
 export const deleteContent = (id: string) =>
   request<{ deleted: boolean; archived: boolean }>(`/content/${id}`, { method: 'DELETE' });
