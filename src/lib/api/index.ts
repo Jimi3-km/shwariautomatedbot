@@ -842,19 +842,26 @@ export async function uploadContent(
     max_uses?: number; status?: ContentStatus; platforms: PostPlatform[];
   }
 ): Promise<ContentItem> {
-  const { uploads } = await request<{ uploads: Array<{ path: string; token: string }> }>(
+  const { uploads } = await request<{ uploads: Array<{ path?: string; token?: string; drive_url?: string }> }>(
     '/content/upload-urls', { method: 'POST', body: { files: files.map((f) => ({ type: f.type })) } }
   );
   const bucket = getSupabase().storage.from('post-media');
-  await Promise.all(uploads.map(async ({ path, token }, i) => {
-    const { error } = await bucket.uploadToSignedUrl(path, token, files[i], {
+  const media = await Promise.all(uploads.map(async ({ path, token, drive_url }, i) => {
+    // With Google Drive connected the file goes to Google, not to Shwari.
+    if (drive_url) {
+      const res = await fetch(drive_url, { method: 'PUT', headers: { 'content-type': files[i].type }, body: files[i] });
+      if (!res.ok) throw new Error(`${files[i].name} could not be uploaded to Google Drive.`);
+      const { id } = (await res.json()) as { id: string };
+      const ext = files[i].type === 'video/mp4' ? 'mp4' : files[i].type === 'image/png' ? 'png' : 'jpg';
+      return `drive:${id}.${ext}`;
+    }
+    const { error } = await bucket.uploadToSignedUrl(path!, token!, files[i], {
       contentType: files[i].type, cacheControl: '31536000',
     });
     if (error) throw new Error(`${files[i].name} could not be uploaded: ${error.message}`);
+    return path!;
   }));
-  return request<ContentItem>('/content', {
-    method: 'POST', body: { ...details, media: uploads.map((u) => u.path) },
-  });
+  return request<ContentItem>('/content', { method: 'POST', body: { ...details, media } });
 }
 
 export const updateContent = (
